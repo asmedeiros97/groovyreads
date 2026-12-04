@@ -937,6 +937,9 @@ export default function App() {
   const [dnfBookModal, setDnfBookModal] = useState(null);
   const [dnfForm, setDnfForm] = useState({ stoppedPage: 0, reason: DNF_REASONS[0].pt });
 
+  // Modal Confirmar Remoção de Livro da Estante
+  const [removeBookModal, setRemoveBookModal] = useState(null);
+
   // Modal Nova Lista Temática & Objetivo
   const [showNewListModal, setShowNewListModal] = useState(false);
   const [newListName, setNewListName] = useState('');
@@ -947,6 +950,16 @@ export default function App() {
   const [buddySpoilerLimit, setBuddySpoilerLimit] = useState(150);
   const [buddyCommentInput, setBuddyCommentInput] = useState({ page: 50, text: '' });
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
+  const [buddySearchQuery, setBuddySearchQuery] = useState('');
+  const [memberSearchQuery, setMemberSearchQuery] = useState('');
+  const [selectedMemberProfile, setSelectedMemberProfile] = useState(null);
+  const [showCreateBuddyModal, setShowCreateBuddyModal] = useState(false);
+  const [newBuddyForm, setNewBuddyForm] = useState({
+    bookTitle: '',
+    bookAuthor: '',
+    coverUrl: '',
+    invitedHandle: ''
+  });
 
   // Estúdio Criador & Afiliados
   const [showAddAffiliateModal, setShowAddAffiliateModal] = useState(false);
@@ -1790,6 +1803,22 @@ export default function App() {
     }));
     setDnfBookModal(null);
     showNotification('Movido para DNF sem culpa 💜');
+  };
+
+  const handleConfirmRemoveBook = () => {
+    if (!removeBookModal) return;
+    const removedTitle = removeBookModal.title;
+    setAppState((prev) => ({
+      ...prev,
+      books: prev.books.filter((b) => b.id !== removeBookModal.id)
+    }));
+    setRemoveBookModal(null);
+    setShowBookModal(false);
+    showNotification(
+      lang === 'en'
+        ? `"${removedTitle}" removed from your shelf.`
+        : `"${removedTitle}" retirado da estante!`
+    );
   };
 
   // ==========================================================================
@@ -2796,9 +2825,18 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => openEditBook(book)}
+                              title={lang === 'en' ? 'Edit Book' : 'Editar Livro'}
                               className="p-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] text-[#C4B5FD]"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRemoveBookModal(book)}
+                              title={lang === 'en' ? 'Remove from Shelf' : 'Retirar da Estante'}
+                              className="p-1.5 rounded-lg bg-[#0E0918] hover:bg-[#EC4899]/20 text-[#F472B6]"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
@@ -2960,18 +2998,186 @@ export default function App() {
            ==================================================================== */}
         {activeTab === 'community' && (
           <div className="space-y-8">
-            {/* Bloco 1: Buddy Reads com Escudo Anti-Spoiler */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
-                  📖 {t.buddyReads}
-                </h2>
-                <span className="font-mono text-[11px] text-[#E879F9]">
-                  Leitura Conjunta com Escudo Anti-Spoiler
-                </span>
+            {/* Bloco 0: Procurar Leitores & Criadores pelo @ */}
+            <section className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
+                    {lang === 'en' ? 'Club Directory' : 'Diretório do Clube'}
+                  </span>
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+                    🔍 {lang === 'en' ? 'Find Readers & Creators by @' : 'Procurar Leitores & Criadores pelo @'}
+                  </h2>
+                </div>
+                <div className="relative w-full sm:w-80">
+                  <Search className="w-4 h-4 text-[#E879F9] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={memberSearchQuery}
+                    onChange={(e) => setMemberSearchQuery(e.target.value)}
+                    placeholder={
+                      lang === 'en'
+                        ? 'Search @handle, Instagram, TikTok or name...'
+                        : 'Pesquisar @handle, Instagram, TikTok ou nome...'
+                    }
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                  />
+                </div>
               </div>
 
-              {appState.buddyReads.map((br) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {appState.users
+                  .filter((u) => {
+                    const q = memberSearchQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    const cleanQ = q.replace(/^@/, '');
+                    return (
+                      u.name.toLowerCase().includes(cleanQ) ||
+                      (u.handle || '').toLowerCase().includes(cleanQ) ||
+                      (u.instagramHandle || '').toLowerCase().includes(cleanQ) ||
+                      (u.tiktokHandle || '').toLowerCase().includes(cleanQ) ||
+                      (u.youtubeHandle || '').toLowerCase().includes(cleanQ)
+                    );
+                  })
+                  .map((member) => {
+                    const mAvatar = AVATARS.find((a) => a.id === member.avatarId) || AVATARS[0];
+                    const memberPublicBooks = appState.books.filter(
+                      (b) => b.userId === member.id && !b.isPrivate
+                    );
+                    const readingNow = memberPublicBooks.find((b) => b.status === 'reading');
+                    return (
+                      <div
+                        key={member.id}
+                        className="bg-[#0E0918] border border-[#2D1D49] hover:border-[#E879F9]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`w-11 h-11 rounded-xl bg-gradient-to-br ${mAvatar.bg} flex items-center justify-center text-xl shrink-0`}
+                          >
+                            {mAvatar.emoji}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="font-serif text-sm font-black text-[#FAF5FF] truncate">
+                                {member.name}
+                              </h3>
+                              {member.role === 'founder' && <span className="text-xs">👑</span>}
+                              {member.role === 'creator' && <span className="text-xs">🎙️</span>}
+                            </div>
+                            <p className="font-mono text-[11px] text-[#E879F9] truncate">
+                              {member.handle}
+                            </p>
+                            <div className="flex flex-wrap gap-1 mt-1 font-mono text-[9px] text-[#38BDF8]">
+                              {member.instagramHandle && <span>📸 {member.instagramHandle}</span>}
+                              {member.tiktokHandle && <span>🎵 {member.tiktokHandle}</span>}
+                              {member.youtubeHandle && <span>▶️ {member.youtubeHandle}</span>}
+                            </div>
+                          </div>
+                        </div>
+
+                        {readingNow ? (
+                          <div className="px-2.5 py-1.5 rounded-xl bg-[#181028] border border-[#26183E] text-[10px] text-[#C4B5FD] truncate">
+                            📖 {lang === 'en' ? 'Reading:' : 'A ler:'}{' '}
+                            <strong className="text-[#FAF5FF]">{readingNow.title}</strong>
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-[#A78BFA] line-clamp-1">{member.bio}</p>
+                        )}
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedMemberProfile(member)}
+                            className="flex-1 py-1.5 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] text-[11px] font-bold text-[#FAF5FF]"
+                          >
+                            {lang === 'en'
+                              ? `View Shelf (${memberPublicBooks.length})`
+                              : `Ver Estante (${memberPublicBooks.length})`}
+                          </button>
+                          {member.id !== currentUser.id && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNewBuddyForm({
+                                  bookTitle: readingNow?.title || '',
+                                  bookAuthor: readingNow?.author || '',
+                                  coverUrl: readingNow?.coverUrl || '',
+                                  invitedHandle: member.handle
+                                });
+                                setShowCreateBuddyModal(true);
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white text-[11px] font-black"
+                            >
+                              + Buddy Read
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </section>
+
+            {/* Bloco 1: Buddy Reads com Escudo Anti-Spoiler */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+                    📖 {t.buddyReads}
+                  </h2>
+                  <span className="font-mono text-[11px] text-[#E879F9]">
+                    {lang === 'en'
+                      ? 'Joint reading rooms with Anti-Spoiler Shield'
+                      : 'Leitura Conjunta com Escudo Anti-Spoiler'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative w-56 sm:w-64">
+                    <Search className="w-3.5 h-3.5 text-[#A78BFA] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={buddySearchQuery}
+                      onChange={(e) => setBuddySearchQuery(e.target.value)}
+                      placeholder={
+                        lang === 'en'
+                          ? 'Search Buddy Read book or host...'
+                          : 'Procurar Buddy Read por livro ou host...'
+                      }
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewBuddyForm({
+                        bookTitle: '',
+                        bookAuthor: '',
+                        coverUrl: '',
+                        invitedHandle: ''
+                      });
+                      setShowCreateBuddyModal(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {lang === 'en' ? 'New Buddy Read' : 'Criar Buddy Read'}
+                  </button>
+                </div>
+              </div>
+
+              {appState.buddyReads
+                .filter((br) => {
+                  const q = buddySearchQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    br.bookTitle.toLowerCase().includes(q) ||
+                    br.bookAuthor.toLowerCase().includes(q) ||
+                    br.hostName.toLowerCase().includes(q) ||
+                    (br.invitedHandle || '').toLowerCase().includes(q)
+                  );
+                })
+                .map((br) => (
                 <div
                   key={br.id}
                   className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-5"
@@ -2986,7 +3192,8 @@ export default function App() {
                       />
                       <div>
                         <span className="font-mono text-[10px] uppercase text-[#EC4899] font-bold">
-                          Buddy Read Oficial • Host: {br.hostName}
+                          Buddy Read • Host: {br.hostName}
+                          {br.invitedHandle ? ` • Com ${br.invitedHandle}` : ''}
                         </span>
                         <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
                           {br.bookTitle}
@@ -3971,999 +4178,205 @@ export default function App() {
       </main>
 
       {/* ======================================================================
-          MODAL: TBR JAR (ROLETA SORTEADORA DA TBR)
+          MODAL: PERFIL PÚBLICO DE OUTRO MEMBRO (ESTANTE PÚBLICA)
          ====================================================================== */}
-      {showTbrJarModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-[0_0_40px_rgba(232,121,249,0.25)]">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Dices className="w-5 h-5 text-[#38BDF8]" />
-                <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                  {lang === 'en' ? 'TBR Jar • Pick Next Read' : 'TBR Jar • Sortear Próxima Leitura'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowTbrJarModal(false)}
-                className="p-1 text-[#A78BFA]"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
-                  {lang === 'en' ? 'Max Pages (optional):' : 'Máx. Páginas (opcional):'}
-                </label>
-                <input
-                  type="number"
-                  min="50"
-                  placeholder="Ex: 350"
-                  value={tbrJarMaxPages}
-                  onChange={(e) => setTbrJarMaxPages(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
-                  {lang === 'en' ? 'Trope (optional):' : 'Trope (opcional):'}
-                </label>
-                <select
-                  value={tbrJarTrope}
-                  onChange={(e) => setTbrJarTrope(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                >
-                  <option value="">{lang === 'en' ? 'Any Trope' : 'Qualquer Trope'}</option>
-                  {TROPES_LIST.map((tr) => (
-                    <option key={tr} value={tr}>
-                      {tr}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {tbrJarSpinning && (
-              <div className="py-8 text-center space-y-2">
-                <Disc className="w-10 h-10 text-[#EC4899] animate-spin mx-auto" />
-                <p className="font-mono text-xs text-[#E879F9]">
-                  {lang === 'en' ? 'Spinning your TBR...' : 'A rodar o frasco da TBR...'}
-                </p>
-              </div>
-            )}
-
-            {!tbrJarSpinning && tbrJarPickedBook && (
-              <div className="bg-[#0E0918] border border-[#38BDF8]/50 rounded-2xl p-4 flex items-center gap-4">
-                <RetroBookCover
-                  title={tbrJarPickedBook.title}
-                  author={tbrJarPickedBook.author}
-                  coverUrl={tbrJarPickedBook.coverUrl}
-                  paletteIndex={tbrJarPickedBook.paletteIndex}
-                  size="sm"
-                />
-                <div className="flex-1 min-w-0 space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
-                    ✨ {lang === 'en' ? 'Chosen Book!' : 'Livro Sorteado!'}
-                  </span>
-                  <h4 className="font-serif text-base font-black text-[#FAF5FF] truncate">
-                    {tbrJarPickedBook.title}
-                  </h4>
-                  <p className="text-xs text-[#A78BFA] truncate">
-                    {tbrJarPickedBook.author} • {tbrJarPickedBook.totalPages} pág.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAppState((prev) => ({
-                        ...prev,
-                        books: prev.books.map((b) =>
-                          b.id === tbrJarPickedBook.id ? { ...b, status: 'reading' } : b
-                        )
-                      }));
-                      setShowTbrJarModal(false);
-                      showNotification(
-                        lang === 'en'
-                          ? 'Moved to Currently Reading!'
-                          : 'Movido para "A Ler"! Boa leitura ✨'
-                      );
-                    }}
-                    className="mt-1 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-[10px] uppercase"
-                  >
-                    {lang === 'en' ? 'Start Reading Now' : 'Começar a Ler Agora'}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleSpinTbrJar}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#38BDF8] text-white font-black text-xs uppercase tracking-wider"
-            >
-              🎲 {lang === 'en' ? 'Spin TBR Jar' : 'Sortear Livro da TBR'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: NOVO LIVRO / EDITAR LIVRO (COM LINK DE AFILIADO)
-         ====================================================================== */}
-      {showBookModal && (
+      {selectedMemberProfile && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-xl p-6 space-y-4 my-8 shadow-2xl">
+          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-lg p-6 space-y-4 my-8 shadow-[0_0_40px_rgba(232,121,249,0.25)]">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
-                {editingBook
-                  ? lang === 'en'
-                    ? 'Edit Book'
-                    : 'Editar Livro'
-                  : t.newBook}
-              </h3>
+              <div>
+                <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
+                  {selectedMemberProfile.name}
+                </h3>
+                <p className="font-mono text-xs text-[#E879F9]">{selectedMemberProfile.handle}</p>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowBookModal(false)}
-                className="p-1.5 rounded-xl bg-[#0E0918] text-[#A78BFA]"
+                onClick={() => setSelectedMemberProfile(null)}
+                className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Pesquisa Online Automática */}
-            <form onSubmit={handleCatalogSearch} className="flex gap-2">
-              <input
-                type="text"
-                value={catalogSearchQuery}
-                onChange={(e) => setCatalogSearchQuery(e.target.value)}
-                placeholder={t.searchCatalogPlaceholder}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-              <button
-                type="submit"
-                disabled={isSearchingCatalog}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
-              >
-                {isSearchingCatalog ? t.searching : t.searchBtn}
-              </button>
-            </form>
+            <p className="text-xs text-[#C4B5FD]">{selectedMemberProfile.bio}</p>
 
-            {catalogResults.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-2 bg-[#0E0918] rounded-xl border border-[#2D1D49]">
-                {catalogResults.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      setBookForm((prev) => ({
-                        ...prev,
-                        title: item.title,
-                        author: item.author,
-                        totalPages: item.pages || 320,
-                        coverUrl: item.coverUrl || prev.coverUrl
-                      }));
-                      setCatalogResults([]);
-                    }}
-                    className="p-2 rounded-lg bg-[#181028] hover:border-[#E879F9] border border-[#2D1D49] flex items-center gap-2 text-left"
-                  >
-                    <RetroBookCover
-                      title={item.title}
-                      author={item.author}
-                      coverUrl={item.coverUrl}
-                      size="xs"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-[#FAF5FF] line-clamp-2">
-                        {item.title}
-                      </p>
-                      <p className="text-[9px] text-[#A78BFA] truncate">{item.author}</p>
-                    </div>
-                  </button>
-                ))}
+            {(selectedMemberProfile.instagramHandle ||
+              selectedMemberProfile.tiktokHandle ||
+              selectedMemberProfile.youtubeHandle) && (
+              <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[#38BDF8]">
+                {selectedMemberProfile.instagramHandle && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
+                    📸 {selectedMemberProfile.instagramHandle}
+                  </span>
+                )}
+                {selectedMemberProfile.tiktokHandle && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
+                    🎵 {selectedMemberProfile.tiktokHandle}
+                  </span>
+                )}
+                {selectedMemberProfile.youtubeHandle && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
+                    ▶️ {selectedMemberProfile.youtubeHandle}
+                  </span>
+                )}
               </div>
             )}
 
-            <form onSubmit={handleSaveBook} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  placeholder={lang === 'en' ? 'Book Title' : 'Título do Livro'}
-                  value={bookForm.title}
-                  onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder={lang === 'en' ? 'Author' : 'Autor(a)'}
-                  value={bookForm.author}
-                  onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <select
-                  value={bookForm.status}
-                  onChange={(e) => setBookForm({ ...bookForm, status: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs font-bold text-[#E879F9]"
-                >
-                  <option value="reading">{t.reading}</option>
-                  <option value="tbr">{t.tbr}</option>
-                  <option value="read">{t.read}</option>
-                  <option value="dnf">{t.dnf}</option>
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Total pág."
-                  value={bookForm.totalPages}
-                  onChange={(e) => setBookForm({ ...bookForm, totalPages: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Pág. atual"
-                  value={bookForm.currentPage}
-                  onChange={(e) => setBookForm({ ...bookForm, currentPage: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-              </div>
-
-              <input
-                type="url"
-                placeholder="URL da Capa (opcional)"
-                value={bookForm.coverUrl}
-                onChange={(e) => setBookForm({ ...bookForm, coverUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
-              />
-
-              {/* Mood & Tropes */}
-              <div className="space-y-2">
-                <select
-                  value={bookForm.mood}
-                  onChange={(e) => setBookForm({ ...bookForm, mood: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                >
-                  {MOODS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.emoji} {m.label[lang]}
-                    </option>
-                  ))}
-                </select>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {TROPES_LIST.map((tr) => {
-                    const active = bookForm.tropes.includes(tr);
-                    return (
-                      <button
-                        key={tr}
-                        type="button"
-                        onClick={() =>
-                          setBookForm((prev) => ({
-                            ...prev,
-                            tropes: active
-                              ? prev.tropes.filter((x) => x !== tr)
-                              : [...prev.tropes, tr]
-                          }))
-                        }
-                        className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
-                          active
-                            ? 'bg-[#EC4899] text-white'
-                            : 'bg-[#0E0918] text-[#A78BFA] border border-[#2D1D49]'
-                        }`}
-                      >
-                        #{tr}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ARC / Parceria + Link de Afiliada Direto (Exclusivo Criador/Fundadora) */}
-              {isCreatorOrFounder && (
-                <div className="bg-[#0E0918] border border-[#EC4899]/40 rounded-xl p-3 space-y-3">
-                  <div className="space-y-2">
-                    <label className="block font-mono text-[11px] font-bold uppercase text-[#E879F9] flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-[#38BDF8]" />
-                      {lang === 'en'
-                        ? 'Direct Affiliate Link (Wook, Bertrand, Amazon...)'
-                        : 'Link de Afiliado Direto (Wook, Bertrand, Amazon...)'}
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <input
-                        type="url"
-                        value={bookForm.affiliateUrl}
-                        onChange={(e) =>
-                          setBookForm({ ...bookForm, affiliateUrl: e.target.value })
-                        }
-                        placeholder="https://www.wook.pt/?a_aid=..."
-                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
-                      />
-                      <input
-                        type="text"
-                        value={bookForm.affiliateStore}
-                        onChange={(e) =>
-                          setBookForm({ ...bookForm, affiliateStore: e.target.value })
-                        }
-                        placeholder={
-                          lang === 'en' ? 'Button (e.g. Buy on Wook)' : 'Botão (ex: Comprar na Wook)'
-                        }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#26183E] space-y-2">
-                    <label className="flex items-center gap-2 text-xs font-bold text-[#F472B6] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={bookForm.isArc}
-                        onChange={(e) => setBookForm({ ...bookForm, isArc: e.target.checked })}
-                        className="accent-[#EC4899]"
-                      />
-                      📅 {t.arcShelf}
-                    </label>
-                    {bookForm.isArc && (
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="date"
-                          value={bookForm.arcDeadline}
-                          onChange={(e) =>
-                            setBookForm({ ...bookForm, arcDeadline: e.target.value })
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Ex: 1 Reel + 3 Stories"
-                          value={bookForm.arcDeliverable}
-                          onChange={(e) =>
-                            setBookForm({ ...bookForm, arcDeliverable: e.target.value })
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-xl p-3 flex items-center justify-between gap-2">
-                <span className="text-xs text-[#C4B5FD]">{t.privacyLabel}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBookForm((prev) => ({ ...prev, isPrivate: !prev.isPrivate }))
-                  }
-                  className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1 ${
-                    bookForm.isPrivate
-                      ? 'bg-[#24163D] text-[#F472B6]'
-                      : 'bg-[#E879F9]/20 text-[#E879F9]'
-                  }`}
-                >
-                  {bookForm.isPrivate ? (
-                    <>
-                      <Lock className="w-3 h-3" /> {t.privateBadge}
-                    </>
-                  ) : (
-                    <>
-                      <Unlock className="w-3 h-3" /> {t.publicBadge}
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
-              >
-                {lang === 'en' ? 'Save to Shelf' : 'Guardar na Estante'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: REGISTAR PROGRESSO
-         ====================================================================== */}
-      {progressBook && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF] truncate">
-                {progressBook.title}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setProgressBook(null)}
-                className="p-1 text-[#A78BFA]"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProgress} className="space-y-3">
-              <div>
-                <label className="block font-mono text-xs text-[#E879F9] mb-1">
-                  {lang === 'en'
-                    ? `Current Page (of ${progressBook.totalPages}):`
-                    : `Página Atual (de ${progressBook.totalPages}):`}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  max={progressBook.totalPages}
-                  value={progressForm.page}
-                  onChange={(e) => setProgressForm({ ...progressForm, page: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold text-[#FAF5FF]"
-                />
-              </div>
-
-              {/* Diário de Emoções */}
-              <div className="space-y-1.5">
-                <span className="block text-xs text-[#C4B5FD]">{t.emotionPrompt}</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {EMOTION_REACTIONS.map((em) => (
-                    <button
-                      key={em.id}
-                      type="button"
-                      onClick={() =>
-                        setProgressForm((prev) => ({
-                          ...prev,
-                          emotionId: prev.emotionId === em.id ? '' : em.id
-                        }))
-                      }
-                      className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
-                        progressForm.emotionId === em.id
-                          ? 'bg-[#A855F7] text-white border-[#A855F7]'
-                          : 'bg-[#0E0918] text-[#C4B5FD] border-[#2D1D49]'
-                      }`}
-                    >
-                      {em.emoji} {em.label[lang]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <textarea
-                  rows="2"
-                  value={progressForm.note}
-                  onChange={(e) => setProgressForm({ ...progressForm, note: e.target.value })}
-                  placeholder={
-                    lang === 'en'
-                      ? 'Add a note or favorite quote...'
-                      : 'Escreve uma nota ou citação favorita...'
-                  }
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                />
-              </div>
-
-              {isCreatorOrFounder && (
-                <div className="bg-[#0E0918] border border-[#E879F9]/40 rounded-xl p-3 space-y-2">
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#E879F9] flex items-center gap-1">
-                    <Link2 className="w-3 h-3 text-[#38BDF8]" />
-                    {lang === 'en'
-                      ? 'Affiliate Link for this update:'
-                      : 'Link de Afiliado nesta leitura:'}
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
-                      type="url"
-                      value={progressForm.affiliateUrl}
-                      onChange={(e) =>
-                        setProgressForm({ ...progressForm, affiliateUrl: e.target.value })
-                      }
-                      placeholder="https://..."
-                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
-                    />
-                    <input
-                      type="text"
-                      value={progressForm.affiliateStore}
-                      onChange={(e) =>
-                        setProgressForm({ ...progressForm, affiliateStore: e.target.value })
-                      }
-                      placeholder="Loja / Botão"
-                      className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
-              >
-                {t.logProgress}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: ALTERAR CAPA DO LIVRO
-         ====================================================================== */}
-      {coverPickerBook && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-lg p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                {t.coverModalTitle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setCoverPickerBook(null)}
-                className="p-1 text-[#A78BFA]"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-2 border-b border-[#2D1D49] pb-3">
-              {[
-                { id: 'search', label: t.coverSearchTab },
-                { id: 'url', label: t.coverUrlTab },
-                { id: 'upload', label: t.coverUploadTab }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setCoverPickerTab(tab.id)}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
-                    coverPickerTab === tab.id
-                      ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                      : 'bg-[#0E0918] text-[#C4B5FD] border border-[#2D1D49]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {coverPickerTab === 'search' && (
-              <div className="space-y-3">
-                <form onSubmit={handleSearchCoverEditions} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={coverSearchQuery}
-                    onChange={(e) => setCoverSearchQuery(e.target.value)}
-                    placeholder={t.searchCatalogPlaceholder}
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSearchingCoverEditions}
-                    className="px-3.5 py-2 bg-[#A855F7] text-white rounded-xl text-xs font-black uppercase"
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <h4 className="font-mono text-[10px] uppercase text-[#A78BFA]">
+                {lang === 'en' ? 'Public Bookshelf' : 'Livros Públicos na Estante'}
+              </h4>
+              {appState.books
+                .filter((b) => b.userId === selectedMemberProfile.id && !b.isPrivate)
+                .map((b) => (
+                  <div
+                    key={b.id}
+                    className="p-2.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between gap-3"
                   >
-                    {isSearchingCoverEditions ? '...' : t.searchBtn}
-                  </button>
-                </form>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1">
-                  {coverEditionResults.map((ed) => (
-                    <button
-                      key={ed.key}
-                      type="button"
-                      onClick={() => applyCoverToBook(ed.coverUrl)}
-                      className="p-2 rounded-xl bg-[#0E0918] hover:bg-[#24163D] border border-[#2D1D49] hover:border-[#E879F9] flex flex-col items-center text-center gap-1.5 transition-all"
-                    >
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <RetroBookCover
-                        title={ed.title}
-                        author={ed.author}
-                        coverUrl={ed.coverUrl}
-                        size="sm"
+                        title={b.title}
+                        author={b.author}
+                        coverUrl={b.coverUrl}
+                        paletteIndex={b.paletteIndex}
+                        size="xs"
                       />
-                      <span className="text-[10px] font-bold text-[#FAF5FF] line-clamp-1 w-full">
-                        {ed.title}
-                      </span>
-                      <span className="font-mono text-[9px] text-[#EC4899]">{ed.source}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+                      <div className="min-w-0">
+                        <p className="font-serif text-xs font-bold text-[#FAF5FF] truncate">
+                          {b.title}
+                        </p>
+                        <p className="text-[10px] text-[#A78BFA] truncate">{b.author}</p>
+                      </div>
+                    </div>
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#181028] text-[#E879F9] uppercase shrink-0">
+                      {b.status}
+                    </span>
+                  </div>
+                ))}
+            </div>
 
-            {coverPickerTab === 'url' && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  applyCoverToBook(customCoverUrlInput.trim());
+            {selectedMemberProfile.id !== currentUser.id && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = selectedMemberProfile;
+                  setSelectedMemberProfile(null);
+                  setNewBuddyForm({
+                    bookTitle: '',
+                    bookAuthor: '',
+                    coverUrl: '',
+                    invitedHandle: target.handle
+                  });
+                  setShowCreateBuddyModal(true);
                 }}
-                className="space-y-3"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
               >
-                <input
-                  type="url"
-                  required
-                  value={customCoverUrlInput}
-                  onChange={(e) => setCustomCoverUrlInput(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
-                >
-                  Aplicar Link da Capa
-                </button>
-              </form>
-            )}
-
-            {coverPickerTab === 'upload' && (
-              <div className="p-6 border-2 border-dashed border-[#3B265E] rounded-2xl text-center space-y-2">
-                <ImageIcon className="w-8 h-8 text-[#E879F9] mx-auto" />
-                <p className="text-xs text-[#C4B5FD]">
-                  Escolhe uma fotografia da capa no teu telemóvel ou computador
-                </p>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverFileUpload}
-                  className="text-xs text-[#E879F9]"
-                />
-              </div>
+                📖 {lang === 'en' ? `Start Buddy Read with ${selectedMemberProfile.handle}` : `Convidar ${selectedMemberProfile.handle} para Buddy Read`}
+              </button>
             )}
           </div>
         </div>
       )}
 
       {/* ======================================================================
-          MODAL: DNF SEM CULPA
+          MODAL: CRIAR NOVO BUDDY READ (COM CONVITE POR @)
          ====================================================================== */}
-      {dnfBookModal && (
+      {showCreateBuddyModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#EC4899]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-              DNF sem Culpa • {dnfBookModal.title}
-            </h3>
-            <form onSubmit={handleSaveDnf} className="space-y-3">
-              <div>
-                <label className="block text-xs text-[#C4B5FD] mb-1">Em que página paraste?</label>
-                <input
-                  type="number"
-                  min="0"
-                  max={dnfBookModal.totalPages}
-                  value={dnfForm.stoppedPage}
-                  onChange={(e) => setDnfForm({ ...dnfForm, stoppedPage: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#C4B5FD] mb-1">Qual foi o motivo?</label>
-                <select
-                  value={dnfForm.reason}
-                  onChange={(e) => setDnfForm({ ...dnfForm, reason: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                >
-                  {DNF_REASONS.map((r, i) => (
-                    <option key={i} value={r[lang]}>
-                      {r[lang]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDnfBookModal(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-[#0E0918] text-xs font-bold"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#EC4899] text-white font-black text-xs uppercase"
-                >
-                  Guardar DNF
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: NOVA LISTA TEMÁTICA
-         ====================================================================== */}
-      {showNewListModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-              Nova Lista Temática
-            </h3>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newListName.trim()) return;
-                setAppState((prev) => ({
-                  ...prev,
-                  users: prev.users.map((u) =>
-                    u.id === currentUser.id
-                      ? {
-                          ...u,
-                          customLists: Array.from(
-                            new Set([...(u.customLists || []), newListName.trim()])
-                          )
-                        }
-                      : u
-                  )
-                }));
-                setShowNewListModal(false);
-                showNotification('Lista temática criada!');
-              }}
-              className="space-y-3"
-            >
-              <input
-                type="text"
-                required
-                placeholder="Ex: Leitura de Inverno"
-                value={newListName}
-                onChange={(e) => setNewListName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowNewListModal(false)}
-                  className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#E879F9] text-[#0E0918] font-black text-xs uppercase"
-                >
-                  Criar Lista
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: EDITAR OBJETIVO ANUAL
-         ====================================================================== */}
-      {showGoalModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">{t.annualGoal} 2026</h3>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setAppState((prev) => ({
-                  ...prev,
-                  users: prev.users.map((u) =>
-                    u.id === currentUser.id
-                      ? { ...u, annualGoal: Math.max(1, Number(goalInput) || 1) }
-                      : u
-                  )
-                }));
-                setShowGoalModal(false);
-                showNotification('Objetivo anual atualizado!');
-              }}
-              className="space-y-3"
-            >
-              <input
-                type="number"
-                min="1"
-                value={goalInput}
-                onChange={(e) => setGoalInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowGoalModal(false)}
-                  className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
-                >
-                  Guardar
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: NOVO LINK DE AFILIADA (LIVRARIA / CRIADOR)
-         ====================================================================== */}
-      {showAddAffiliateModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                Novo Link de Afiliado
+                {lang === 'en' ? 'Create New Buddy Read' : 'Criar Novo Buddy Read'}
               </h3>
               <button
                 type="button"
-                onClick={() => setShowAddAffiliateModal(false)}
+                onClick={() => setShowCreateBuddyModal(false)}
                 className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!newAffiliateForm.title.trim() || !newAffiliateForm.affiliateUrl.trim()) return;
-                const entry = {
-                  id: `aff-${Date.now()}`,
-                  creatorId: currentUser.id,
-                  creatorName: currentUser.name,
-                  creatorHandle: currentUser.handle,
-                  title: newAffiliateForm.title.trim(),
-                  author: newAffiliateForm.author.trim() || 'Autor(a)',
-                  coverUrl: newAffiliateForm.coverUrl.trim(),
-                  curatorNote:
-                    newAffiliateForm.curatorNote.trim() || 'Recomendação especial do clube!',
-                  affiliateUrl: newAffiliateForm.affiliateUrl.trim(),
-                  affiliateStore: newAffiliateForm.affiliateStore.trim() || 'Comprar Livro',
-                  paletteIndex: Math.floor(Math.random() * VINTAGE_PALETTES.length),
-                  featuredTag: newAffiliateForm.featuredTag || 'Recomendação',
-                  clicks: 0
+                if (!newBuddyForm.bookTitle.trim()) return;
+                const createdBr = {
+                  id: `br-${Date.now()}`,
+                  hostId: currentUser.id,
+                  hostName: currentUser.name,
+                  invitedHandle: formatSocialHandle(newBuddyForm.invitedHandle),
+                  bookTitle: newBuddyForm.bookTitle.trim(),
+                  bookAuthor: newBuddyForm.bookAuthor.trim() || 'Autor(a)',
+                  coverUrl: newBuddyForm.coverUrl.trim(),
+                  affiliateUrl: '',
+                  affiliateStore: '',
+                  comments: [
+                    {
+                      id: `brc-${Date.now()}`,
+                      userName: currentUser.name,
+                      page: 1,
+                      text: newBuddyForm.invitedHandle
+                        ? `Sala criada com ${formatSocialHandle(newBuddyForm.invitedHandle)}! Vamos ler juntos ✨`
+                        : 'Sala aberta para leitura conjunta! Comentem indicando a página 📖',
+                      createdAt: 'Agora mesmo'
+                    }
+                  ]
                 };
                 setAppState((prev) => ({
                   ...prev,
-                  creatorAffiliates: [entry, ...prev.creatorAffiliates]
+                  buddyReads: [createdBr, ...prev.buddyReads]
                 }));
-                setNewAffiliateForm({
-                  title: '',
-                  author: '',
-                  coverUrl: '',
-                  curatorNote: '',
-                  affiliateUrl: '',
-                  affiliateStore: 'Comprar na Wook',
-                  featuredTag: 'Recomendação'
-                });
-                setShowAddAffiliateModal(false);
-                showNotification('Link de afiliado publicado!');
+                setShowCreateBuddyModal(false);
+                showNotification(
+                  lang === 'en' ? 'Buddy Read created!' : 'Sala de Buddy Read criada com sucesso! 💜'
+                );
               }}
               className="space-y-3"
             >
               <input
                 type="text"
                 required
-                placeholder="Título do Livro"
-                value={newAffiliateForm.title}
-                onChange={(e) =>
-                  setNewAffiliateForm({ ...newAffiliateForm, title: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                placeholder={lang === 'en' ? 'Book Title' : 'Título do Livro'}
+                value={newBuddyForm.bookTitle}
+                onChange={(e) => setNewBuddyForm({ ...newBuddyForm, bookTitle: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
               />
               <input
                 type="text"
-                placeholder="Autor(a)"
-                value={newAffiliateForm.author}
-                onChange={(e) =>
-                  setNewAffiliateForm({ ...newAffiliateForm, author: e.target.value })
+                placeholder={lang === 'en' ? 'Author' : 'Autor(a)'}
+                value={newBuddyForm.bookAuthor}
+                onChange={(e) => setNewBuddyForm({ ...newBuddyForm, bookAuthor: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+              />
+              <input
+                type="text"
+                placeholder={
+                  lang === 'en'
+                    ? 'Invite friend @handle (optional, e.g. @clarapaginas)'
+                    : 'Convidar amigo pelo @ (opcional, ex: @clarapaginas)'
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                value={newBuddyForm.invitedHandle}
+                onChange={(e) =>
+                  setNewBuddyForm({ ...newBuddyForm, invitedHandle: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-[#E879F9]"
               />
               <input
                 type="url"
-                required
-                placeholder="Link de Afiliado (https://...)"
-                value={newAffiliateForm.affiliateUrl}
-                onChange={(e) =>
-                  setNewAffiliateForm({ ...newAffiliateForm, affiliateUrl: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Texto do Botão (ex: Comprar na Wook)"
-                value={newAffiliateForm.affiliateStore}
-                onChange={(e) =>
-                  setNewAffiliateForm({ ...newAffiliateForm, affiliateStore: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-              />
-              <textarea
-                rows="2"
-                placeholder="Por que recomendas este livro?"
-                value={newAffiliateForm.curatorNote}
-                onChange={(e) =>
-                  setNewAffiliateForm({ ...newAffiliateForm, curatorNote: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                placeholder={lang === 'en' ? 'Cover URL (optional)' : 'URL da Capa (opcional)'}
+                value={newBuddyForm.coverUrl}
+                onChange={(e) => setNewBuddyForm({ ...newBuddyForm, coverUrl: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
               />
               <button
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
               >
-                Publicar Recomendação
+                {lang === 'en' ? 'Open Buddy Read Room' : 'Abrir Sala de Buddy Read'}
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================================
-          MODAL: ESTÚDIO DE CARTÕES PNG (INSTAGRAM / TIKTOK)
-         ====================================================================== */}
-      {socialCardModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                Estúdio Stories / TikTok (PNG)
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSocialCardModal(null)}
-                className="p-1 text-[#A78BFA]"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-2">
-              {[
-                { id: 'story', label: 'Story / TikTok (9:16)' },
-                { id: 'post', label: 'Post Feed (4:5)' }
-              ].map((fmt) => (
-                <button
-                  key={fmt.id}
-                  type="button"
-                  onClick={() => setSocialCardFormat(fmt.id)}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold ${
-                    socialCardFormat === fmt.id
-                      ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                      : 'bg-[#0E0918] text-[#C4B5FD] border border-[#2D1D49]'
-                  }`}
-                >
-                  {fmt.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              {[
-                { id: 'neon80s', label: 'Roxo Neon' },
-                { id: 'cybercyan', label: 'Ciano Night' },
-                { id: 'retroamber', label: 'Âmbar Retro' }
-              ].map((th) => (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => setSocialCardTheme(th.id)}
-                  className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold ${
-                    socialCardTheme === th.id
-                      ? 'bg-[#38BDF8] text-[#0E0918]'
-                      : 'bg-[#0E0918] text-[#A78BFA] border border-[#2D1D49]'
-                  }`}
-                >
-                  {th.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex justify-center bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49]">
-              <canvas
-                ref={canvasRef}
-                className="max-h-72 w-auto rounded-xl shadow-lg"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={downloadSocialCardPng}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
-            >
-              <Download className="w-4 h-4" /> Descarregar PNG
-            </button>
           </div>
         </div>
       )}
