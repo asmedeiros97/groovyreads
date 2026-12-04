@@ -145,6 +145,32 @@ const VINTAGE_PALETTES = [
   { bg: 'from-[#D946EF] to-[#701A75]', accent: '#F0ABFC', text: '#FDF4FF' }
 ];
 
+const NEON_GLOBAL_CSS = `
+  .groovy-neon-root { background-color: #0E0918 !important; color: #FAF5FF !important; }
+  .groovy-neon-root header { background-color: rgba(14, 9, 24, 0.96) !important; border-color: #3B265E !important; }
+  .groovy-neon-root .bg-\\[\\#0E0918\\] { background-color: #0E0918 !important; }
+  .groovy-neon-root .bg-\\[\\#181028\\] { background-color: #181028 !important; }
+  .groovy-neon-root .bg-\\[\\#24163D\\] { background-color: #24163D !important; }
+  .groovy-neon-root .text-\\[\\#FAF5FF\\] { color: #FAF5FF !important; }
+  .groovy-neon-root .text-\\[\\#C4B5FD\\] { color: #C4B5FD !important; }
+  .groovy-neon-root .text-\\[\\#E879F9\\] { color: #E879F9 !important; }
+  .groovy-neon-root .text-\\[\\#A78BFA\\] { color: #C4B5FD !important; }
+  .groovy-neon-root .text-\\[\\#F472B6\\] { color: #F472B6 !important; }
+  .groovy-neon-root .text-\\[\\#38BDF8\\] { color: #38BDF8 !important; }
+  .groovy-neon-root .text-\\[\\#EC4899\\] { color: #EC4899 !important; }
+  .groovy-neon-root .border-\\[\\#2D1D49\\] { border-color: #3B265E !important; }
+  .groovy-neon-root .border-\\[\\#3B265E\\] { border-color: #4C317A !important; }
+  .groovy-neon-root h1, .groovy-neon-root h2, .groovy-neon-root h3, .groovy-neon-root h4, .groovy-neon-root strong { color: #FAF5FF; }
+  .groovy-neon-root input, .groovy-neon-root select, .groovy-neon-root textarea {
+    background-color: #0E0918 !important;
+    color: #FAF5FF !important;
+    border-color: #4C317A !important;
+  }
+  .groovy-neon-root input::placeholder, .groovy-neon-root textarea::placeholder {
+    color: #A78BFA !important;
+  }
+`;
+
 const UI_TEXT = {
   pt: {
     tagline: 'Clube Literário & Diário de Leitura • Edição Neon 80s',
@@ -588,8 +614,8 @@ const INITIAL_DATA = {
     {
       id: 'aff-1',
       creatorId: 'user-founder',
-      creatorName: 'Inês (Fundadora)',
-      creatorHandle: '@ines.bookstagram',
+      creatorName: 'Sofia (Fundadora)',
+      creatorHandle: '@s0fialibrary',
       title: 'Divine Rivals',
       author: 'Rebecca Ross',
       coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
@@ -603,8 +629,8 @@ const INITIAL_DATA = {
     {
       id: 'aff-2',
       creatorId: 'user-founder',
-      creatorName: 'Inês (Fundadora)',
-      creatorHandle: '@ines.bookstagram',
+      creatorName: 'Sofia (Fundadora)',
+      creatorHandle: '@s0fialibrary',
       title: 'The Serpent and the Wings of Night',
       author: 'Carissa Broadbent',
       coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250343192-L.jpg',
@@ -635,7 +661,7 @@ const INITIAL_DATA = {
     {
       id: 'br-1',
       hostId: 'user-founder',
-      hostName: 'Inês (Fundadora)',
+      hostName: 'Sofia (Fundadora)',
       bookTitle: 'Divine Rivals',
       bookAuthor: 'Rebecca Ross',
       coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
@@ -658,7 +684,7 @@ const INITIAL_DATA = {
         },
         {
           id: 'brc-3',
-          userName: 'Inês (Fundadora)',
+          userName: 'Sofia (Fundadora)',
           page: 245,
           text: 'SPOILER PÁG. 245: Aquela cena na trincheira partiu-me o coração em mil pedaços!',
           createdAt: 'Hoje'
@@ -670,7 +696,7 @@ const INITIAL_DATA = {
     {
       id: 'post-1',
       userId: 'user-founder',
-      userName: 'Inês (Fundadora)',
+      userName: 'Sofia (Fundadora)',
       userRole: 'founder',
       avatarId: 'vinyl',
       bookTitle: 'Divine Rivals',
@@ -736,28 +762,29 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
 
   return (
     <div
-      className={`relative ${dimensions} rounded-lg overflow-hidden shrink-0 shadow-[0_6px_20px_rgba(168,85,247,0.28)] border border-[#C084FC]/40 group select-none bg-[#0E0918]`}
+      className={`relative ${dimensions} rounded-lg overflow-hidden shadow-md border border-white/15 shrink-0 select-none group`}
     >
       {coverUrl && !imgError ? (
         <img
           src={coverUrl}
           alt={title}
           onError={() => setImgError(true)}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="w-full h-full object-cover"
         />
       ) : (
         <div
           className={`w-full h-full bg-gradient-to-br ${palette.bg} p-2 flex flex-col justify-between relative`}
         >
-          <div className="border border-white/25 rounded p-1.5 h-full flex flex-col justify-between">
-            <span className="font-mono text-[8px] uppercase tracking-widest text-white/75 truncate">
-              80s Neon
+          <div className="absolute left-1.5 top-0 bottom-0 w-[1px] bg-black/25" />
+          <div className="pl-1">
+            <span className="block font-mono text-[7px] uppercase tracking-widest opacity-75 text-white">
+              Groovy Edition
             </span>
-            <p className="font-serif font-bold text-[10px] leading-tight text-white line-clamp-3">
+            <p className="font-serif font-bold text-[10px] leading-tight text-white line-clamp-3 mt-0.5">
               {title}
             </p>
-            <p className="text-[8px] text-white/80 truncate">{author}</p>
           </div>
+          <p className="pl-1 font-mono text-[8px] text-white/85 truncate">{author}</p>
         </div>
       )}
 
@@ -768,13 +795,11 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
             e.stopPropagation();
             onEditCover();
           }}
-          title="Alterar capa"
-          className="absolute inset-0 bg-[#0E0918]/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[#E879F9] p-1"
+          title="Alterar Capa"
+          className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-white text-[10px] font-bold"
         >
-          <Camera className="w-4 h-4" />
-          <span className="font-mono text-[8px] uppercase font-bold tracking-wider text-center leading-tight">
-            Capa
-          </span>
+          <Camera className="w-4 h-4 text-[#E879F9]" />
+          <span>Capa</span>
         </button>
       )}
     </div>
@@ -785,132 +810,95 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
 // APLICAÇÃO PRINCIPAL
 // ============================================================================
 export default function App() {
+  const [lang, setLang] = useState('pt');
+  const t = UI_TEXT[lang];
+
   const [appState, setAppState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.books)) {
-          return parsed;
-        }
-      }
-    } catch (err) {
-      console.error('Erro ao ler localStorage:', err);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      // ignora erro de leitura
     }
     return INITIAL_DATA;
   });
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    } catch (err) {
-      console.error('Erro ao guardar localStorage:', err);
-    }
-  }, [appState]);
-
-  const [lang, setLang] = useState('pt');
-  const t = UI_TEXT[lang];
-
-  // Começa sempre sem sessão iniciada para mostrar o ecrã de Login/Registo
+  // Abre SEMPRE no ecrã de Login / Registo (sem entrar automaticamente como administradora)
   const [currentUserId, setCurrentUserId] = useState(null);
-  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register' | 'forgot' | 'reset'
-  const [recoveryToken, setRecoveryToken] = useState('');
-  const [recoverySentMsg, setRecoverySentMsg] = useState('');
-  const [authForm, setAuthForm] = useState({
-    name: '',
-    handle: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    role: 'reader',
-    instagramHandle: '',
-    tiktokHandle: '',
-    youtubeHandle: '',
-    annualGoal: 20,
-    newsletterOptIn: true
-  });
-  const [authError, setAuthError] = useState('');
-
-  // Deteta automaticamente quando o utilizador abre o link enviado pelo Supabase por email
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const hash = window.location.hash || '';
-    if (hash.includes('type=recovery')) {
-      const params = new URLSearchParams(hash.replace('#', ''));
-      const token = params.get('access_token') || '';
-      setRecoveryToken(token);
-      setAuthMode('reset');
-    }
-  }, []);
-
-  const currentUser = useMemo(
-    () => appState.users.find((u) => u.id === currentUserId) || null,
-    [appState.users, currentUserId]
-  );
-
-  // Apenas o email oficial de administração tem acesso ao painel de Admin
-  const isFounder =
-    currentUser?.email?.toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
-  const isCreatorOrFounder =
-    currentUser?.role === 'creator' || isFounder;
-
   const [activeTab, setActiveTab] = useState('shelf');
   const [toastMessage, setToastMessage] = useState('');
 
-  const showNotification = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3400);
-  };
+  // Estados de Autenticação & Recuperação de Palavra-passe
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register' | 'forgot' | 'reset'
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotFeedback, setForgotFeedback] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [registerForm, setRegisterForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    isCreator: false,
+    instagramHandle: '',
+    tiktokHandle: '',
+    youtubeHandle: '',
+    newsletterOptIn: true,
+    avatarId: 'vinyl'
+  });
 
-  // Filtros da estante
+  // Estados da Estante & Filtros
   const [shelfFilter, setShelfFilter] = useState('all');
-  const [selectedCustomList, setSelectedCustomList] = useState('');
   const [selectedMoodFilter, setSelectedMoodFilter] = useState('');
+  const [selectedCustomList, setSelectedCustomList] = useState('');
   const [searchShelfQuery, setSearchShelfQuery] = useState('');
 
-  // Temporizador Modo Vinil
+  // Roleta TBR Jar
+  const [showTbrJarModal, setShowTbrJarModal] = useState(false);
+  const [tbrJarMaxPages, setTbrJarMaxPages] = useState('');
+  const [tbrJarTrope, setTbrJarTrope] = useState('');
+  const [tbrJarPickedBook, setTbrJarPickedBook] = useState(null);
+  const [tbrJarSpinning, setTbrJarSpinning] = useState(false);
+
+  // Comentários no Feed
+  const [feedCommentDrafts, setFeedCommentDrafts] = useState({});
+
+  // Estados do Temporizador Vinil
   const [timerBookId, setTimerBookId] = useState('book-1');
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
-  useEffect(() => {
-    if (!timerRunning) return;
-    const interval = setInterval(() => {
-      setTimerSeconds((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timerRunning]);
-
-  // Modais de livro, capa, progresso, DNF, lista e estúdio PNG
+  // Estados de Modais de Livro & Progresso
   const [showBookModal, setShowBookModal] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
   const [catalogSearchQuery, setCatalogSearchQuery] = useState('');
   const [catalogResults, setCatalogResults] = useState([]);
   const [isSearchingCatalog, setIsSearchingCatalog] = useState(false);
-
   const [bookForm, setBookForm] = useState({
     title: '',
     author: '',
     coverUrl: '',
     totalPages: 320,
     currentPage: 0,
-    status: 'tbr',
+    status: 'reading',
     format: 'physical',
     isPrivate: false,
-    rating: 5,
-    mood: 'lareira',
+    rating: 0,
+    mood: 'fantasia',
     tropes: [],
     customLists: [],
     favoriteQuote: '',
     affiliateUrl: '',
-    affiliateStore: 'Comprar na Wook',
+    affiliateStore: '',
     isArc: false,
     arcDeadline: '',
-    arcDeliverable: '',
-    paletteIndex: 0
+    arcDeliverable: ''
   });
 
-  // Modal dedicado de Alterar Capa
+  // Modal de Capa
   const [coverPickerBook, setCoverPickerBook] = useState(null);
   const [coverPickerTab, setCoverPickerTab] = useState('search');
   const [coverSearchQuery, setCoverSearchQuery] = useState('');
@@ -925,43 +913,26 @@ export default function App() {
     note: '',
     emotionId: '',
     isQuote: false,
-    rating: 5,
-    shareToFeed: true,
     affiliateUrl: '',
-    affiliateStore: 'Comprar na Wook'
+    affiliateStore: ''
   });
 
-  // Modal DNF sem culpa
+  // Modal DNF
   const [dnfBookModal, setDnfBookModal] = useState(null);
-  const [dnfForm, setDnfForm] = useState({
-    stoppedPage: 0,
-    reason: DNF_REASONS[0].pt,
-    note: ''
-  });
+  const [dnfForm, setDnfForm] = useState({ stoppedPage: 0, reason: DNF_REASONS[0].pt });
 
-  // Modal Nova Lista Temática & Meta Anual
+  // Modal Nova Lista Temática & Objetivo
   const [showNewListModal, setShowNewListModal] = useState(false);
   const [newListName, setNewListName] = useState('');
   const [showGoalModal, setShowGoalModal] = useState(false);
-  const [goalInput, setGoalInput] = useState(30);
+  const [goalInput, setGoalInput] = useState(25);
 
-  // Modal Estúdio de Cartões Social (PNG Canvas)
-  const [socialCardModal, setSocialCardModal] = useState(null);
-  const [socialCardTheme, setSocialCardTheme] = useState('neon80s');
-  const [socialCardFormat, setSocialCardFormat] = useState('story');
-  const canvasRef = useRef(null);
+  // Buddy Reads
+  const [buddySpoilerLimit, setBuddySpoilerLimit] = useState(150);
+  const [buddyCommentInput, setBuddyCommentInput] = useState({ page: 50, text: '' });
+  const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
-  // Modal Roleta TBR Jar
-  const [showTbrJarModal, setShowTbrJarModal] = useState(false);
-  const [tbrJarMaxPages, setTbrJarMaxPages] = useState('');
-  const [tbrJarTrope, setTbrJarTrope] = useState('');
-  const [tbrJarSpinning, setTbrJarSpinning] = useState(false);
-  const [tbrJarPickedBook, setTbrJarPickedBook] = useState(null);
-
-  // Comentários no Feed do Clube
-  const [feedCommentDrafts, setFeedCommentDrafts] = useState({});
-
-  // Estados de Criador (Links de Afiliada & Promo Codes & Buddy Read)
+  // Estúdio Criador & Afiliados
   const [showAddAffiliateModal, setShowAddAffiliateModal] = useState(false);
   const [newAffiliateForm, setNewAffiliateForm] = useState({
     title: '',
@@ -974,523 +945,393 @@ export default function App() {
   });
   const [newPromoForm, setNewPromoForm] = useState({ brand: '', code: '', desc: '' });
 
-  // Buddy Read
-  const [buddySpoilerLimit, setBuddySpoilerLimit] = useState(160);
-  const [revealedSpoilers, setRevealedSpoilers] = useState({});
-  const [buddyCommentInput, setBuddyCommentInput] = useState({ page: 120, text: '' });
-  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+  // Estúdio de Cartões Sociais PNG
+  const [socialCardModal, setSocialCardModal] = useState(null);
+  const [socialCardFormat, setSocialCardFormat] = useState('story');
+  const [socialCardTheme, setSocialCardTheme] = useState('neon80s');
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      // ignora erro de quota
+    }
+  }, [appState]);
+
+  // Deteta se o utilizador abriu o link de recuperação de palavra-passe do Supabase
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash || '';
+    const search = window.location.search || '';
+    if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+      const params = new URLSearchParams(hash.replace(/^#/, ''));
+      const token = params.get('access_token') || '';
+      setResetToken(token);
+      setAuthMode('reset');
+    }
+  }, []);
+
+  // Sincronização inicial com Supabase (quando configurado na Vercel)
+  useEffect(() => {
+    if (!supabase) return;
+    let isMounted = true;
+    (async () => {
+      try {
+        const [{ data: dbProfiles }, { data: dbBooks }, { data: dbAffs }, { data: dbPosts }] =
+          await Promise.all([
+            supabase.from('profiles').select().order('created_at', { ascending: true }),
+            supabase.from('books').select().order('updated_at', { ascending: false }),
+            supabase.from('affiliate_links').select().order('created_at', { ascending: false }),
+            supabase.from('feed_posts').select().order('created_at', { ascending: false })
+          ]);
+        if (!isMounted) return;
+        setAppState((prev) => ({
+          ...prev,
+          users:
+            dbProfiles && dbProfiles.length > 0
+              ? dbProfiles.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  handle: p.handle,
+                  email: p.email,
+                  password: '123',
+                  role:
+                    p.email?.toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase()
+                      ? 'founder'
+                      : p.role || 'reader',
+                  newsletterOptIn: p.newsletter_opt_in ?? true,
+                  avatarId: p.avatar_id || 'vinyl',
+                  bio: p.bio || '',
+                  annualGoal: p.annual_goal || 20,
+                  pagesPerHour: 40,
+                  readingDays: [],
+                  customLists: p.custom_lists || ['Leitura de Inverno'],
+                  promoCodes: []
+                }))
+              : prev.users,
+          books:
+            dbBooks && dbBooks.length > 0
+              ? dbBooks.map((b) => ({
+                  id: b.id,
+                  userId: b.user_id,
+                  title: b.title,
+                  author: b.author,
+                  coverUrl: b.cover_url || '',
+                  totalPages: b.total_pages || 300,
+                  currentPage: b.current_page || 0,
+                  status: b.status || 'tbr',
+                  format: 'physical',
+                  isPrivate: b.is_private ?? false,
+                  rating: b.rating || 0,
+                  mood: b.mood || 'fantasia',
+                  tropes: b.tropes || [],
+                  customLists: b.custom_lists || [],
+                  favoriteQuote: '',
+                  affiliateUrl: b.affiliate_url || '',
+                  affiliateStore: b.affiliate_store || '',
+                  paletteIndex: 0,
+                  emotionLogs: [],
+                  updatedAt: Date.now()
+                }))
+              : prev.books,
+          creatorAffiliates:
+            dbAffs && dbAffs.length > 0
+              ? dbAffs.map((a) => ({
+                  id: a.id,
+                  creatorId: a.creator_id,
+                  creatorName: 'Curadoria do Clube',
+                  creatorHandle: '@groovyreads',
+                  title: a.title,
+                  author: a.author || '',
+                  coverUrl: a.cover_url || '',
+                  curatorNote: a.curator_note || '',
+                  affiliateUrl: a.affiliate_url,
+                  affiliateStore: a.affiliate_store || 'Comprar',
+                  paletteIndex: 0,
+                  featuredTag: 'Destaque',
+                  clicks: 0
+                }))
+              : prev.creatorAffiliates,
+          feedPosts:
+            dbPosts && dbPosts.length > 0
+              ? dbPosts.map((fp) => ({
+                  id: fp.id,
+                  userId: fp.user_id,
+                  userName: fp.user_name || 'Membro do Clube',
+                  userRole: 'reader',
+                  avatarId: 'vinyl',
+                  bookTitle: fp.book_title,
+                  bookAuthor: '',
+                  coverUrl: fp.cover_url || '',
+                  paletteIndex: 0,
+                  actionText: fp.action_text,
+                  note: fp.note || '',
+                  emotionEmoji: '',
+                  isQuote: false,
+                  affiliateUrl: fp.affiliate_url || '',
+                  affiliateStore: fp.affiliate_store || '',
+                  likes: fp.likes || 1,
+                  comments: [],
+                  createdAt: 'Recentemente'
+                }))
+              : prev.feedPosts
+        }));
+      } catch (err) {
+        // fallback silencioso
+      }
+    })();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = setInterval(() => {
+      setTimerSeconds((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [timerRunning]);
+
+  const showNotification = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 3500);
+  };
+
+  const currentUser = useMemo(
+    () => appState.users.find((u) => u.id === currentUserId) || null,
+    [appState.users, currentUserId]
+  );
+
+  const isFounder =
+    currentUser?.role === 'founder' &&
+    currentUser?.email?.toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
+  const isCreatorOrFounder = currentUser?.role === 'creator' || isFounder;
+
+  const userBooks = useMemo(
+    () => (currentUser ? appState.books.filter((b) => b.userId === currentUser.id) : []),
+    [appState.books, currentUser]
+  );
+
+  const readBooksCount = useMemo(
+    () => userBooks.filter((b) => b.status === 'read').length,
+    [userBooks]
+  );
+
+  const totalPagesRead = useMemo(
+    () => userBooks.reduce((acc, b) => acc + (Number(b.currentPage) || 0), 0),
+    [userBooks]
+  );
+
+  const filteredBooks = useMemo(() => {
+    return userBooks.filter((b) => {
+      if (shelfFilter !== 'all' && b.status !== shelfFilter) return false;
+      if (selectedMoodFilter && b.mood !== selectedMoodFilter) return false;
+      if (selectedCustomList && !(b.customLists || []).includes(selectedCustomList)) return false;
+      if (searchShelfQuery.trim()) {
+        const q = searchShelfQuery.toLowerCase();
+        const inTitle = b.title.toLowerCase().includes(q);
+        const inAuthor = b.author.toLowerCase().includes(q);
+        const inTropes = (b.tropes || []).some((tr) => tr.toLowerCase().includes(q));
+        if (!inTitle && !inAuthor && !inTropes) return false;
+      }
+      return true;
+    });
+  }, [userBooks, shelfFilter, selectedMoodFilter, selectedCustomList, searchShelfQuery]);
 
   // ==========================================================================
-  // ECRÃ DE AUTENTICAÇÃO (LOGIN / REGISTO / RECUPERAÇÃO DE PASSWORD)
+  // HANDLERS DE AUTENTICAÇÃO & RECUPERAÇÃO DE PALAVRA-PASSE
   // ==========================================================================
-  const handleAuthSubmit = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     setAuthError('');
-    setRecoverySentMsg('');
+    const emailClean = loginEmail.trim().toLowerCase();
+    const found = appState.users.find((u) => u.email.toLowerCase() === emailClean);
+    if (!found) {
+      setAuthError(
+        lang === 'en'
+          ? 'Email not found. Create your membership card first.'
+          : 'Email não encontrado. Cria primeiro o teu cartão de sócio.'
+      );
+      return;
+    }
+    if (found.password && found.password !== loginPassword) {
+      setAuthError(
+        lang === 'en' ? 'Incorrect password. Please try again.' : 'Palavra-passe incorreta.'
+      );
+      return;
+    }
+    const normalizedRole =
+      found.email.toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase()
+        ? 'founder'
+        : found.role === 'founder'
+        ? 'reader'
+        : found.role;
 
-    if (authMode === 'forgot') {
-      const emailClean = authForm.email.trim().toLowerCase();
-      if (!emailClean) return;
+    if (normalizedRole !== found.role) {
+      setAppState((prev) => ({
+        ...prev,
+        users: prev.users.map((u) => (u.id === found.id ? { ...u, role: normalizedRole } : u))
+      }));
+    }
+    setCurrentUserId(found.id);
+    setActiveTab('shelf');
+    showNotification(
+      lang === 'en' ? `Welcome back, ${found.name}!` : `Bem-vindo(a) de volta, ${found.name}!`
+    );
+  };
 
-      if (supabase) {
-        const redirectUrl =
-          typeof window !== 'undefined' ? window.location.origin : 'https://groovyreads.vercel.app';
-        await supabase.auth.resetPasswordForEmail(emailClean, redirectUrl);
-        setRecoverySentMsg(
-          lang === 'en'
-            ? 'We sent a password reset link to your email! Check your inbox (and spam folder).'
-            : 'Enviámos um email com o link para definires uma nova palavra-passe! Verifica a tua caixa de entrada (e spam).'
-        );
-      } else {
-        const found = appState.users.find((u) => u.email.toLowerCase() === emailClean);
-        if (!found) {
-          setAuthError(
-            lang === 'en'
-              ? 'Email not found in the club.'
-              : 'Email não encontrado no clube.'
-          );
-          return;
-        }
-        setAuthMode('reset');
+  const handleForgotPasswordSubmit = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setForgotFeedback('');
+    const targetEmail = forgotEmail.trim().toLowerCase();
+    if (!targetEmail) return;
+
+    const existingUser = appState.users.find((u) => u.email.toLowerCase() === targetEmail);
+    const redirectUrl = typeof window !== 'undefined' ? window.location.origin : '';
+
+    if (supabase) {
+      try {
+        await supabase.auth.resetPasswordForEmail(targetEmail, redirectUrl);
+      } catch (err) {
+        // continua com feedback seguro
       }
+    }
+
+    if (!existingUser) {
+      setForgotFeedback(
+        lang === 'en'
+          ? 'If this email is registered, you will receive a password reset link shortly.'
+          : 'Se este email estiver registado no clube, receberás um link de redefinição em instantes.'
+      );
       return;
     }
 
-    if (authMode === 'reset') {
-      if (!authForm.password || authForm.password.length < 3) {
-        setAuthError(
-          lang === 'en'
-            ? 'Please enter a valid new password.'
-            : 'Insere uma nova palavra-passe válida.'
-        );
-        return;
-      }
-      if (authForm.password !== authForm.confirmPassword) {
-        setAuthError(
-          lang === 'en'
-            ? 'Passwords do not match.'
-            : 'As palavras-passe não coincidem.'
-        );
-        return;
-      }
+    setForgotFeedback(
+      lang === 'en'
+        ? `Recovery link sent to ${targetEmail}! Check your inbox (and spam folder).`
+        : `Link de recuperação enviado para ${targetEmail}! Verifica a tua caixa de entrada (e spam).`
+    );
+  };
 
-      if (supabase && recoveryToken) {
-        await supabase.auth.updateUserPassword(authForm.password, recoveryToken);
-        if (typeof window !== 'undefined') {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
-      }
+  const handleCompletePasswordReset = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    if (resetNewPassword.trim().length < 3) {
+      setAuthError(
+        lang === 'en'
+          ? 'Password must have at least 3 characters.'
+          : 'A palavra-passe deve ter pelo menos 3 caracteres.'
+      );
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      setAuthError(
+        lang === 'en' ? 'Passwords do not match.' : 'As palavras-passe não coincidem.'
+      );
+      return;
+    }
 
-      const emailClean = authForm.email.trim().toLowerCase();
+    if (supabase && resetToken) {
+      try {
+        await supabase.auth.updateUserPassword(resetNewPassword.trim(), resetToken);
+      } catch (err) {
+        // fallback local
+      }
+    }
+
+    const emailToUpdate = forgotEmail.trim().toLowerCase() || loginEmail.trim().toLowerCase();
+    if (emailToUpdate) {
       setAppState((prev) => ({
         ...prev,
         users: prev.users.map((u) =>
-          u.email.toLowerCase() === emailClean ? { ...u, password: authForm.password } : u
+          u.email.toLowerCase() === emailToUpdate
+            ? { ...u, password: resetNewPassword.trim() }
+            : u
         )
       }));
+    }
 
-      setAuthForm((prev) => ({ ...prev, password: '', confirmPassword: '' }));
-      setAuthMode('login');
-      showNotification(
+    setResetNewPassword('');
+    setResetConfirmPassword('');
+    setAuthMode('login');
+    showNotification(
+      lang === 'en'
+        ? 'Password updated! You can now log in.'
+        : 'Palavra-passe atualizada! Já podes entrar na conta.'
+    );
+  };
+
+  const formatSocialHandle = (raw) => {
+    const clean = (raw || '').trim();
+    if (!clean) return '';
+    return clean.startsWith('@') ? clean : `@${clean}`;
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!registerForm.name.trim() || !registerForm.email.trim()) return;
+    const emailClean = registerForm.email.trim().toLowerCase();
+
+    if (appState.users.some((u) => u.email.toLowerCase() === emailClean)) {
+      setAuthError(
         lang === 'en'
-          ? 'Password updated! You can now log in ✨'
-          : 'Palavra-passe redefinida com sucesso! Já podes entrar ✨'
+          ? 'This email is already registered. Please log in.'
+          : 'Este email já está registado. Inicia sessão na aba ao lado.'
       );
       return;
     }
 
-    if (authMode === 'login') {
-      const found = appState.users.find(
-        (u) => u.email.toLowerCase() === authForm.email.trim().toLowerCase()
-      );
-      if (!found) {
-        setAuthError(
-          lang === 'en'
-            ? 'Email not found. Please create a member card first.'
-            : 'Email não encontrado. Cria primeiro o teu cartão de sócio.'
-        );
-        return;
-      }
-      if (found.password && found.password !== authForm.password) {
-        setAuthError(
-          lang === 'en'
-            ? 'Incorrect password. Please try again.'
-            : 'Palavra-passe incorreta. Tenta novamente.'
-        );
-        return;
-      }
-      setActiveTab('shelf');
-      setCurrentUserId(found.id);
-    } else {
-      if (!authForm.name.trim() || !authForm.email.trim() || !authForm.password.trim()) return;
-      const emailExists = appState.users.some(
-        (u) => u.email.toLowerCase() === authForm.email.trim().toLowerCase()
-      );
-      if (emailExists) {
-        setAuthError(
-          lang === 'en'
-            ? 'This email is already registered. Please log in.'
-            : 'Este email já está registado. Inicia sessão na aba Entrar.'
-        );
-        return;
-      }
-      const isAdminEmail =
-        authForm.email.trim().toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
-      const formatSocialHandle = (val) => {
-        const clean = (val || '').trim();
-        if (!clean) return '';
-        return clean.startsWith('@') ? clean : `@${clean}`;
-      };
-      const igHandle = formatSocialHandle(authForm.instagramHandle);
-      const ttHandle = formatSocialHandle(authForm.tiktokHandle);
-      const ytHandle = formatSocialHandle(authForm.youtubeHandle);
-      const primaryHandle =
-        igHandle ||
-        ttHandle ||
-        ytHandle ||
-        (authForm.handle.trim()
-          ? formatSocialHandle(authForm.handle)
-          : `@${authForm.name.trim().toLowerCase().replace(/\s+/g, '')}`);
+    const ig = registerForm.isCreator ? formatSocialHandle(registerForm.instagramHandle) : '';
+    const tt = registerForm.isCreator ? formatSocialHandle(registerForm.tiktokHandle) : '';
+    const yt = registerForm.isCreator ? formatSocialHandle(registerForm.youtubeHandle) : '';
+    const primaryHandle =
+      ig || tt || yt || `@${registerForm.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 
-      const newUser = {
-        id: `user-${Date.now()}`,
-        name: authForm.name.trim(),
-        handle: primaryHandle,
-        instagramHandle: igHandle,
-        tiktokHandle: ttHandle,
-        youtubeHandle: ytHandle,
-        email: authForm.email.trim(),
-        password: authForm.password,
-        role: isAdminEmail ? 'founder' : authForm.role,
-        newsletterOptIn: authForm.newsletterOptIn,
-        avatarId: isAdminEmail ? 'vinyl' : authForm.role === 'creator' ? 'cassette' : 'book',
-        bio:
-          lang === 'en'
-            ? 'Ready for the next great story!'
-            : 'Pronto(a) para a próxima grande história!',
-        annualGoal: Number(authForm.annualGoal) || 20,
-        pagesPerHour: 40,
-        readingDays: [new Date().toISOString().slice(0, 10)],
-        customLists: ['Leitura de Inverno'],
-        promoCodes: [],
-        joinedAt: new Date().toISOString().slice(0, 10)
-      };
-      setAppState((prev) => ({ ...prev, users: [...prev.users, newUser] }));
-      setActiveTab('shelf');
-      setCurrentUserId(newUser.id);
-    }
-  };
+    const assignedRole =
+      emailClean === FOUNDER_ADMIN_EMAIL.toLowerCase()
+        ? 'founder'
+        : registerForm.isCreator
+        ? 'creator'
+        : 'reader';
 
-  if (!currentUser) {
-    return (
-      <div
-        style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-        className="min-h-screen bg-[#0E0918] text-[#FAF5FF] flex items-center justify-center p-4"
-      >
-        <div
-          style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
-          className="w-full max-w-md bg-[#181028] text-[#FAF5FF] border border-[#C084FC]/45 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(168,85,247,0.28)] space-y-6"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white font-black shadow-[0_0_15px_rgba(236,72,153,0.5)]">
-                <Disc className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="font-serif text-2xl font-black tracking-tight text-white">
-                  GroovyReads
-                </h1>
-                <p className="font-mono text-[10px] uppercase text-[#E879F9]">{t.tagline}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              style={{ backgroundColor: '#0E0918', color: '#E879F9' }}
-              className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#C084FC]/50 font-mono text-xs font-bold text-[#E879F9]"
-            >
-              {lang === 'pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'}
-            </button>
-          </div>
+    const newUser = {
+      id: `user-${Date.now()}`,
+      name: registerForm.name.trim(),
+      handle: primaryHandle,
+      instagramHandle: ig,
+      tiktokHandle: tt,
+      youtubeHandle: yt,
+      email: emailClean,
+      password: registerForm.password.trim() || '123',
+      role: assignedRole,
+      newsletterOptIn: registerForm.newsletterOptIn,
+      avatarId: registerForm.avatarId,
+      bio: registerForm.isCreator
+        ? 'Criador(a) de conteúdo literário na GroovyReads ✨'
+        : 'Novo membro do clube literário GroovyReads!',
+      annualGoal: 20,
+      pagesPerHour: 40,
+      readingDays: [new Date().toISOString().slice(0, 10)],
+      customLists: ['Leitura de Inverno'],
+      promoCodes: [],
+      joinedAt: new Date().toISOString().slice(0, 10)
+    };
 
-          <div
-            style={{ backgroundColor: '#0E0918' }}
-            className="flex bg-[#0E0918] p-1 rounded-xl border border-[#3B265E]"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setAuthError('');
-                setRecoverySentMsg('');
-                setAuthMode('login');
-              }}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
-                authMode === 'login' || authMode === 'forgot' || authMode === 'reset'
-                  ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                  : 'text-[#E9D5FF] hover:text-white'
-              }`}
-            >
-              {lang === 'en' ? 'Member Login' : 'Entrar no Clube'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthError('');
-                setRecoverySentMsg('');
-                setAuthMode('register');
-              }}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
-                authMode === 'register'
-                  ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                  : 'text-[#E9D5FF] hover:text-white'
-              }`}
-            >
-              {lang === 'en' ? 'Create Account' : 'Criar Cartão de Sócio'}
-            </button>
-          </div>
-
-          <form onSubmit={handleAuthSubmit} className="space-y-3">
-            {authMode === 'forgot' && (
-              <div className="space-y-3">
-                <p className="text-xs text-[#E9D5FF]">
-                  {lang === 'en'
-                    ? 'Enter your email address and we will send you a link to set a new password.'
-                    : 'Insere o teu email e enviamos-te um link para definires uma nova palavra-passe.'}
-                </p>
-                <input
-                  type="email"
-                  required
-                  placeholder="Email"
-                  value={authForm.email}
-                  onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
-                />
-                {recoverySentMsg && (
-                  <p className="text-xs text-[#38BDF8] font-semibold bg-[#0E0918] p-3 rounded-xl border border-[#38BDF8]/40">
-                    ✉️ {recoverySentMsg}
-                  </p>
-                )}
-                {authError && <p className="text-xs text-[#F472B6] font-semibold">{authError}</p>}
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)]"
-                >
-                  {lang === 'en' ? 'Send Reset Link' : 'Enviar Link de Recuperação'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthError('');
-                    setRecoverySentMsg('');
-                    setAuthMode('login');
-                  }}
-                  className="w-full text-center text-xs text-[#A78BFA] hover:text-[#FAF5FF] underline pt-1"
-                >
-                  {lang === 'en' ? '← Back to Login' : '← Voltar ao Login'}
-                </button>
-              </div>
-            )}
-
-            {authMode === 'reset' && (
-              <div className="space-y-3">
-                <p className="text-xs font-bold text-[#38BDF8]">
-                  🔐 {lang === 'en' ? 'Set Your New Password' : 'Definir Nova Palavra-passe'}
-                </p>
-                {!recoveryToken && (
-                  <input
-                    type="email"
-                    required
-                    placeholder="Email"
-                    value={authForm.email}
-                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                    style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm"
-                  />
-                )}
-                <input
-                  type="password"
-                  required
-                  placeholder={lang === 'en' ? 'New Password' : 'Nova Palavra-passe'}
-                  value={authForm.password}
-                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm"
-                />
-                <input
-                  type="password"
-                  required
-                  placeholder={lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'}
-                  value={authForm.confirmPassword}
-                  onChange={(e) => setAuthForm({ ...authForm, confirmPassword: e.target.value })}
-                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm"
-                />
-                {authError && <p className="text-xs text-[#F472B6] font-semibold">{authError}</p>}
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl"
-                >
-                  {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
-                </button>
-              </div>
-            )}
-
-            {(authMode === 'login' || authMode === 'register') && (
-              <>
-                {authMode === 'register' && (
-                  <>
-                    <input
-                      type="text"
-                      required
-                      placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
-                      value={authForm.name}
-                      onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                      style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
-                    />
-
-                    {/* Escolha clara: Leitor(a) vs Criador(a) de Conteúdo */}
-                    <div
-                      style={{ backgroundColor: '#0E0918' }}
-                      className="bg-[#0E0918] border border-[#3B265E] rounded-xl p-3 space-y-2.5"
-                    >
-                      <label className="block font-mono text-[11px] font-bold uppercase text-[#E879F9]">
-                        {lang === 'en'
-                          ? 'Are you a bookish content creator?'
-                          : 'És criador(a) de conteúdo literário?'}
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setAuthForm({ ...authForm, role: 'reader' })}
-                          className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
-                            authForm.role === 'reader'
-                              ? 'bg-[#A855F7] text-white border-[#A855F7]'
-                              : 'bg-[#181028] text-[#E9D5FF] border-[#3B265E]'
-                          }`}
-                        >
-                          📚 {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAuthForm({ ...authForm, role: 'creator' })}
-                          className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
-                            authForm.role === 'creator'
-                              ? 'bg-[#EC4899] text-white border-[#EC4899]'
-                              : 'bg-[#181028] text-[#E9D5FF] border-[#3B265E]'
-                          }`}
-                        >
-                          🎙️ {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
-                        </button>
-                      </div>
-
-                      {authForm.role === 'creator' && (
-                        <div className="pt-2 border-t border-[#26183E] space-y-2">
-                          <p className="text-[11px] text-[#F472B6] font-semibold">
-                            {lang === 'en'
-                              ? 'Add your @ handles (at least one):'
-                              : 'Adiciona os teus @ (Instagram, TikTok ou YouTube):'}
-                          </p>
-                          <input
-                            type="text"
-                            placeholder="📸 Instagram / Bookstagram (@...)"
-                            value={authForm.instagramHandle}
-                            onChange={(e) =>
-                              setAuthForm({ ...authForm, instagramHandle: e.target.value })
-                            }
-                            style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
-                            className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
-                          />
-                          <div className="grid grid-cols-2 gap-2">
-                            <input
-                              type="text"
-                              placeholder="🎵 TikTok (@...)"
-                              value={authForm.tiktokHandle}
-                              onChange={(e) =>
-                                setAuthForm({ ...authForm, tiktokHandle: e.target.value })
-                              }
-                              style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
-                              className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
-                            />
-                            <input
-                              type="text"
-                              placeholder="▶️ YouTube (@...)"
-                              value={authForm.youtubeHandle}
-                              onChange={(e) =>
-                                setAuthForm({ ...authForm, youtubeHandle: e.target.value })
-                              }
-                              style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
-                              className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div
-                      style={{ backgroundColor: '#0E0918' }}
-                      className="flex items-center justify-between gap-2 bg-[#0E0918] border border-[#3B265E] rounded-xl px-3.5 py-2"
-                    >
-                      <span className="text-xs text-[#E9D5FF]">
-                        {lang === 'en' ? '2026 Reading Goal (books):' : 'Meta de Leitura 2026 (livros):'}
-                      </span>
-                      <input
-                        type="number"
-                        min="1"
-                        value={authForm.annualGoal}
-                        onChange={(e) => setAuthForm({ ...authForm, annualGoal: e.target.value })}
-                        style={{ backgroundColor: '#181028', color: '#E879F9' }}
-                        className="w-20 px-2.5 py-1 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9] text-center"
-                      />
-                    </div>
-                  </>
-                )}
-
-                <input
-                  type="email"
-                  required
-                  placeholder="Email"
-                  value={authForm.email}
-                  onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
-                />
-                <input
-                  type="password"
-                  required
-                  placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
-                  value={authForm.password}
-                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
-                />
-
-                {authMode === 'login' && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthError('');
-                        setRecoverySentMsg('');
-                        setAuthMode('forgot');
-                      }}
-                      className="text-[11px] font-semibold text-[#E879F9] hover:text-[#38BDF8] underline"
-                    >
-                      {lang === 'en'
-                        ? 'Forgot your password?'
-                        : 'Esqueci-me da palavra-passe'}
-                    </button>
-                  </div>
-                )}
-
-                {authMode === 'register' && (
-                  <label className="flex items-center gap-2 text-xs text-[#E9D5FF] cursor-pointer pt-1">
-                    <input
-                      type="checkbox"
-                      checked={authForm.newsletterOptIn}
-                      onChange={(e) =>
-                        setAuthForm({ ...authForm, newsletterOptIn: e.target.checked })
-                      }
-                      className="accent-[#EC4899]"
-                    />
-                    {lang === 'en'
-                      ? 'Subscribe to the monthly Book Club newsletter'
-                      : 'Quero receber a newsletter literária mensal do Clube'}
-                  </label>
-                )}
-
-                {authError && <p className="text-xs text-[#F472B6] font-semibold">{authError}</p>}
-
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)]"
-                >
-                  {authMode === 'login'
-                    ? lang === 'en'
-                      ? 'Enter Club'
-                      : 'Entrar'
-                    : lang === 'en'
-                    ? 'Join GroovyReads'
-                    : 'Registar Membro'}
-                </button>
-              </>
-            )}
-          </form>
-        </div>
-      </div>
+    setAppState((prev) => ({ ...prev, users: [...prev.users, newUser] }));
+    setCurrentUserId(newUser.id);
+    setActiveTab('shelf');
+    showNotification(
+      lang === 'en' ? 'Membership card created!' : 'Cartão de sócio criado com sucesso!'
     );
-  }
-
-  const userAvatar = AVATARS.find((a) => a.id === currentUser.avatarId) || AVATARS[0];
-  const timerBook = userBooks.find((b) => b.id === timerBookId) || userBooks[0];
-  const formatTimer = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  // Sorteio da TBR Jar
+  // ==========================================================================
+  // ROLETA TBR JAR & CONVITE
+  // ==========================================================================
   const handleSpinTbrJar = () => {
     const tbrPool = userBooks.filter((b) => {
       if (b.status !== 'tbr') return false;
@@ -1511,26 +1352,850 @@ export default function App() {
     setTbrJarSpinning(true);
     setTbrJarPickedBook(null);
     setTimeout(() => {
-      const winner = tbrPool[Math.floor(Math.random() * tbrPool.length)];
-      setTbrJarPickedBook(winner);
+      const randomBook = tbrPool[Math.floor(Math.random() * tbrPool.length)];
+      setTbrJarPickedBook(randomBook);
       setTbrJarSpinning(false);
-    }, 900);
+    }, 650);
   };
 
   const handleCopyInviteLink = () => {
     const url = typeof window !== 'undefined' ? window.location.href : 'https://groovyreads.vercel.app';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (navigator.clipboard) {
       navigator.clipboard.writeText(url).catch(() => {});
     }
     showNotification(
       lang === 'en'
-        ? 'Invite link copied! Ready to share with testers ✨'
-        : 'Link de convite copiado! Pronto a enviar aos testers ✨'
+        ? 'Invite link copied to clipboard!'
+        : 'Link de convite copiado! Partilha com os teus amigos 💜'
     );
   };
 
+  // ==========================================================================
+  // PESQUISA DE LIVROS & EDIÇÕES DE CAPAS (GOOGLE BOOKS + OPEN LIBRARY)
+  // ==========================================================================
+  const fetchBookEditions = async (queryText) => {
+    const q = encodeURIComponent(queryText.trim());
+    const results = [];
+    try {
+      const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=8`);
+      if (gbRes.ok) {
+        const gbData = await gbRes.json();
+        (gbData.items || []).forEach((item) => {
+          const info = item.volumeInfo || {};
+          const rawThumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+          const cleanThumb = rawThumb.replace(/^http:\/\//i, 'https://');
+          results.push({
+            key: `gb-${item.id}`,
+            title: info.title || 'Sem título',
+            author: (info.authors && info.authors.join(', ')) || 'Autor desconhecido',
+            pages: info.pageCount || 320,
+            coverUrl: cleanThumb,
+            source: 'Google Books'
+          });
+        });
+      }
+    } catch (e) {
+      // ignora erro de rede
+    }
+
+    try {
+      const olRes = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=8`);
+      if (olRes.ok) {
+        const olData = await olRes.json();
+        (olData.docs || []).forEach((doc, idx) => {
+          const coverUrl = doc.cover_i
+            ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+            : '';
+          results.push({
+            key: `ol-${doc.key || idx}`,
+            title: doc.title || 'Sem título',
+            author: (doc.author_name && doc.author_name[0]) || 'Autor desconhecido',
+            pages: doc.number_of_pages_median || 320,
+            coverUrl,
+            source: 'Open Library'
+          });
+        });
+      }
+    } catch (e) {
+      // ignora erro de rede
+    }
+    return results;
+  };
+
+  const handleCatalogSearch = async (e) => {
+    e.preventDefault();
+    if (!catalogSearchQuery.trim()) return;
+    setIsSearchingCatalog(true);
+    const items = await fetchBookEditions(catalogSearchQuery);
+    setCatalogResults(items);
+    setIsSearchingCatalog(false);
+  };
+
+  const openCoverPicker = async (book) => {
+    setCoverPickerBook(book);
+    setCoverPickerTab('search');
+    setCustomCoverUrlInput(book.coverUrl || '');
+    const initialQuery = `${book.title} ${book.author}`;
+    setCoverSearchQuery(initialQuery);
+    setIsSearchingCoverEditions(true);
+    const items = await fetchBookEditions(initialQuery);
+    setCoverEditionResults(items.filter((i) => i.coverUrl));
+    setIsSearchingCoverEditions(false);
+  };
+
+  const handleSearchCoverEditions = async (e) => {
+    e.preventDefault();
+    if (!coverSearchQuery.trim()) return;
+    setIsSearchingCoverEditions(true);
+    const items = await fetchBookEditions(coverSearchQuery);
+    setCoverEditionResults(items.filter((i) => i.coverUrl));
+    setIsSearchingCoverEditions(false);
+  };
+
+  const applyCoverToBook = (newUrl) => {
+    if (!coverPickerBook) return;
+    setAppState((prev) => ({
+      ...prev,
+      books: prev.books.map((b) =>
+        b.id === coverPickerBook.id ? { ...b, coverUrl: newUrl, updatedAt: Date.now() } : b
+      )
+    }));
+    setCoverPickerBook(null);
+    showNotification(lang === 'en' ? 'Book cover updated!' : 'Capa do livro atualizada!');
+  };
+
+  const handleCoverFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        applyCoverToBook(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // ==========================================================================
+  // CRUD DE LIVROS & PROGRESSO
+  // ==========================================================================
+  const openNewBookModal = () => {
+    setEditingBook(null);
+    setCatalogSearchQuery('');
+    setCatalogResults([]);
+    setBookForm({
+      title: '',
+      author: '',
+      coverUrl: '',
+      totalPages: 320,
+      currentPage: 0,
+      status: 'reading',
+      format: 'physical',
+      isPrivate: false,
+      rating: 0,
+      mood: 'fantasia',
+      tropes: [],
+      customLists: [],
+      favoriteQuote: '',
+      affiliateUrl: '',
+      affiliateStore: '',
+      isArc: false,
+      arcDeadline: '',
+      arcDeliverable: ''
+    });
+    setShowBookModal(true);
+  };
+
+  const openEditBook = (book) => {
+    setEditingBook(book);
+    setCatalogSearchQuery('');
+    setCatalogResults([]);
+    setBookForm({
+      title: book.title,
+      author: book.author,
+      coverUrl: book.coverUrl || '',
+      totalPages: book.totalPages || 320,
+      currentPage: book.currentPage || 0,
+      status: book.status || 'reading',
+      format: book.format || 'physical',
+      isPrivate: Boolean(book.isPrivate),
+      rating: book.rating || 0,
+      mood: book.mood || 'fantasia',
+      tropes: book.tropes || [],
+      customLists: book.customLists || [],
+      favoriteQuote: book.favoriteQuote || '',
+      affiliateUrl: book.affiliateUrl || '',
+      affiliateStore: book.affiliateStore || '',
+      isArc: Boolean(book.isArc),
+      arcDeadline: book.arcDeadline || '',
+      arcDeliverable: book.arcDeliverable || ''
+    });
+    setShowBookModal(true);
+  };
+
+  const handleSaveBook = (e) => {
+    e.preventDefault();
+    if (!bookForm.title.trim() || !bookForm.author.trim() || !currentUser) return;
+
+    const total = Math.max(1, Number(bookForm.totalPages) || 300);
+    let current = Math.min(total, Math.max(0, Number(bookForm.currentPage) || 0));
+    if (bookForm.status === 'read') current = total;
+
+    const cleanAffiliateUrl = isCreatorOrFounder ? bookForm.affiliateUrl.trim() : '';
+    const cleanAffiliateStore = isCreatorOrFounder
+      ? bookForm.affiliateStore.trim() || (cleanAffiliateUrl ? 'Comprar Livro' : '')
+      : '';
+
+    const payload = {
+      title: bookForm.title.trim(),
+      author: bookForm.author.trim(),
+      coverUrl: bookForm.coverUrl.trim(),
+      totalPages: total,
+      currentPage: current,
+      status: bookForm.status,
+      format: bookForm.format,
+      isPrivate: bookForm.isPrivate,
+      rating: Number(bookForm.rating) || 0,
+      mood: bookForm.mood,
+      tropes: bookForm.tropes,
+      customLists: bookForm.customLists,
+      favoriteQuote: bookForm.favoriteQuote.trim(),
+      affiliateUrl: cleanAffiliateUrl,
+      affiliateStore: cleanAffiliateStore,
+      isArc: isCreatorOrFounder ? bookForm.isArc : false,
+      arcDeadline: isCreatorOrFounder ? bookForm.arcDeadline : '',
+      arcDeliverable: isCreatorOrFounder ? bookForm.arcDeliverable : '',
+      updatedAt: Date.now()
+    };
+
+    if (editingBook) {
+      setAppState((prev) => ({
+        ...prev,
+        books: prev.books.map((b) => (b.id === editingBook.id ? { ...b, ...payload } : b))
+      }));
+      showNotification(lang === 'en' ? 'Book updated!' : 'Livro atualizado!');
+    } else {
+      const newBook = {
+        id: `book-${Date.now()}`,
+        userId: currentUser.id,
+        ...payload,
+        paletteIndex: Math.floor(Math.random() * VINTAGE_PALETTES.length),
+        emotionLogs: []
+      };
+      setAppState((prev) => ({
+        ...prev,
+        books: [newBook, ...prev.books]
+      }));
+      showNotification(lang === 'en' ? 'Added to your bookshelf!' : 'Adicionado à tua estante!');
+    }
+
+    setShowBookModal(false);
+  };
+
+  const openProgressModal = (book) => {
+    setProgressBook(book);
+    setProgressForm({
+      page: book.currentPage || 0,
+      note: '',
+      emotionId: '',
+      isQuote: false,
+      affiliateUrl: book.affiliateUrl || '',
+      affiliateStore: book.affiliateStore || 'Comprar Livro'
+    });
+  };
+
+  const handleSaveProgress = (e) => {
+    e.preventDefault();
+    if (!progressBook || !currentUser) return;
+
+    const newPage = Math.min(
+      progressBook.totalPages,
+      Math.max(0, Number(progressForm.page) || 0)
+    );
+    const finished = newPage >= progressBook.totalPages;
+    const newStatus = finished ? 'read' : newPage > 0 ? 'reading' : progressBook.status;
+
+    const cleanAffUrl = isCreatorOrFounder
+      ? progressForm.affiliateUrl.trim()
+      : progressBook.affiliateUrl || '';
+    const cleanAffStore = isCreatorOrFounder
+      ? progressForm.affiliateStore.trim() || (cleanAffUrl ? 'Comprar Livro' : '')
+      : progressBook.affiliateStore || '';
+
+    const newEmotionLog =
+      progressForm.emotionId || progressForm.note.trim()
+        ? [
+            ...(progressBook.emotionLogs || []),
+            {
+              id: `em-${Date.now()}`,
+              page: newPage,
+              emotionId: progressForm.emotionId || 'swoon',
+              note: progressForm.note.trim()
+            }
+          ]
+        : progressBook.emotionLogs || [];
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    setAppState((prev) => {
+      const updatedBooks = prev.books.map((b) =>
+        b.id === progressBook.id
+          ? {
+              ...b,
+              currentPage: newPage,
+              status: newStatus,
+              affiliateUrl: cleanAffUrl,
+              affiliateStore: cleanAffStore,
+              emotionLogs: newEmotionLog,
+              favoriteQuote:
+                progressForm.isQuote && progressForm.note.trim()
+                  ? progressForm.note.trim()
+                  : b.favoriteQuote,
+              updatedAt: Date.now()
+            }
+          : b
+      );
+
+      const updatedUsers = prev.users.map((u) => {
+        if (u.id !== currentUser.id) return u;
+        const daysSet = new Set([...(u.readingDays || []), todayStr]);
+        return { ...u, readingDays: Array.from(daysSet) };
+      });
+
+      const pct = Math.round((newPage / Math.max(1, progressBook.totalPages)) * 100);
+      const emotionObj = EMOTION_REACTIONS.find((em) => em.id === progressForm.emotionId);
+
+      const newPost = !progressBook.isPrivate
+        ? [
+            {
+              id: `post-${Date.now()}`,
+              userId: currentUser.id,
+              userName: currentUser.name,
+              userRole: currentUser.role,
+              avatarId: currentUser.avatarId,
+              bookTitle: progressBook.title,
+              bookAuthor: progressBook.author,
+              coverUrl: progressBook.coverUrl,
+              paletteIndex: progressBook.paletteIndex,
+              actionText: finished
+                ? 'terminou de ler este livro! 🎉'
+                : `avançou para a página ${newPage} (${pct}%)`,
+              note: progressForm.note.trim(),
+              emotionEmoji: emotionObj ? emotionObj.emoji : '',
+              isQuote: progressForm.isQuote,
+              affiliateUrl: cleanAffUrl,
+              affiliateStore: cleanAffStore,
+              likes: 1,
+              comments: [],
+              createdAt: 'Agora mesmo'
+            },
+            ...prev.feedPosts
+          ]
+        : prev.feedPosts;
+
+      return {
+        ...prev,
+        books: updatedBooks,
+        users: updatedUsers,
+        feedPosts: newPost
+      };
+    });
+
+    setProgressBook(null);
+    showNotification(
+      finished
+        ? 'Parabéns! Livro concluído 🎉'
+        : progressBook.isPrivate
+        ? 'Progresso privado guardado!'
+        : 'Progresso partilhado com o clube!'
+    );
+  };
+
+  const triggerDnfModal = (book) => {
+    setDnfBookModal(book);
+    setDnfForm({ stoppedPage: book.currentPage || 0, reason: DNF_REASONS[0][lang] });
+  };
+
+  const handleSaveDnf = (e) => {
+    e.preventDefault();
+    if (!dnfBookModal) return;
+    setAppState((prev) => ({
+      ...prev,
+      books: prev.books.map((b) =>
+        b.id === dnfBookModal.id
+          ? {
+              ...b,
+              status: 'dnf',
+              dnfInfo: { stoppedPage: Number(dnfForm.stoppedPage) || 0, reason: dnfForm.reason },
+              updatedAt: Date.now()
+            }
+          : b
+      )
+    }));
+    setDnfBookModal(null);
+    showNotification('Movido para DNF sem culpa 💜');
+  };
+
+  // ==========================================================================
+  // GERADOR DE CARTÕES PNG PARA INSTAGRAM / TIKTOK
+  // ==========================================================================
+  useEffect(() => {
+    if (!socialCardModal || !canvasRef.current || !currentUser) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const width = 1080;
+    const height = socialCardFormat === 'story' ? 1920 : 1350;
+    canvas.width = width;
+    canvas.height = height;
+
+    const themes = {
+      neon80s: { bg1: '#0E0918', bg2: '#3B0764', accent: '#E879F9', text: '#FAF5FF', sub: '#C4B5FD' },
+      cybercyan: { bg1: '#090D16', bg2: '#1E1B4B', accent: '#38BDF8', text: '#F0F9FF', sub: '#BAE6FD' },
+      retroamber: { bg1: '#140F0B', bg2: '#2B1F16', accent: '#F59E0B', text: '#FDF8F2', sub: '#D6C7B2' }
+    };
+    const pal = themes[socialCardTheme] || themes.neon80s;
+
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, pal.bg1);
+    grad.addColorStop(1, pal.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(48, 48, width - 96, height - 96);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = 'bold 34px monospace';
+    ctx.fillText('GROOVYREADS • NEON 80s CLUB', 96, 130);
+
+    if (socialCardModal.type === 'wrapped') {
+      ctx.fillStyle = pal.text;
+      ctx.font = 'bold 74px Georgia, serif';
+      ctx.fillText('2026 READING', 96, 260);
+      ctx.fillText('WRAPPED', 96, 345);
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = '32px monospace';
+      ctx.fillText(`${currentUser.name} (${currentUser.handle})`, 96, 420);
+
+      const boxes = [
+        { label: 'LIVROS LIDOS', val: `${readBooksCount} / ${currentUser.annualGoal}` },
+        { label: 'PÁGINAS LIDAS', val: `${totalPagesRead}` },
+        { label: 'STREAK ATIVO', val: `${(currentUser.readingDays || []).length} DIAS` }
+      ];
+
+      boxes.forEach((box, idx) => {
+        const y = 510 + idx * 230;
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(96, y, width - 192, 185);
+        ctx.fillStyle = pal.accent;
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText(box.label, 135, y + 60);
+        ctx.fillStyle = pal.text;
+        ctx.font = 'bold 68px Georgia, serif';
+        ctx.fillText(box.val, 135, y + 140);
+      });
+    } else if (socialCardModal.book) {
+      const b = socialCardModal.book;
+      const pct = Math.min(100, Math.round(((b.currentPage || 0) / Math.max(1, b.totalPages)) * 100));
+
+      ctx.fillStyle = pal.text;
+      ctx.font = 'bold 66px Georgia, serif';
+      ctx.fillText(b.title.slice(0, 26), 96, 280);
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = '36px sans-serif';
+      ctx.fillText(b.author, 96, 345);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(96, 430, width - 192, 36);
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(96, 430, ((width - 192) * pct) / 100, 36);
+
+      ctx.fillStyle = pal.text;
+      ctx.font = 'bold 34px monospace';
+      ctx.fillText(`PROGRESSO: ${pct}% (${b.currentPage}/${b.totalPages} PÁG.)`, 96, 525);
+
+      if (b.favoriteQuote) {
+        ctx.fillStyle = pal.sub;
+        ctx.font = 'italic 34px Georgia, serif';
+        ctx.fillText(`"${b.favoriteQuote.slice(0, 58)}..."`, 96, 650);
+      }
+    }
+
+    ctx.fillStyle = pal.sub;
+    ctx.font = '26px monospace';
+    ctx.fillText(`groovyreads.pt/${currentUser.handle}`, 96, height - 95);
+  }, [socialCardModal, socialCardFormat, socialCardTheme, currentUser, readBooksCount, totalPagesRead]);
+
+  const downloadSocialCardPng = () => {
+    if (!canvasRef.current) return;
+    const link = document.createElement('a');
+    link.download = `groovyreads-${socialCardTheme}.png`;
+    link.href = canvasRef.current.toDataURL('image/png');
+    link.click();
+    showNotification('Cartão PNG descarregado!');
+  };
+
+  // ==========================================================================
+  // ECRÃ DE LOGIN / REGISTO / RECUPERAÇÃO DE PALAVRA-PASSE
+  // ==========================================================================
+  if (!currentUser) {
+    return (
+      <div
+        style={{ backgroundColor: '#0E0918', color: '#FAF5FF', minHeight: '100vh' }}
+        className="groovy-neon-root min-h-screen bg-[#0E0918] text-[#FAF5FF] flex flex-col items-center justify-center p-4"
+      >
+        <style>{NEON_GLOBAL_CSS}</style>
+        <div className="w-full max-w-md bg-[#181028] border border-[#3B265E] rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_rgba(168,85,247,0.28)] space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white shadow-[0_0_20px_rgba(236,72,153,0.5)]">
+                <Disc className="w-6 h-6 animate-spin" style={{ animationDuration: '8s' }} />
+              </div>
+              <div>
+                <h1 className="font-serif text-2xl font-black tracking-tight text-[#FAF5FF]">
+                  GroovyReads
+                </h1>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#E879F9]">
+                  {t.tagline}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
+              className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
+            >
+              {lang === 'pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'}
+            </button>
+          </div>
+
+          {authMode !== 'forgot' && authMode !== 'reset' && (
+            <div className="flex gap-2 bg-[#0E0918] p-1 rounded-xl border border-[#2D1D49]">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError('');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                  authMode === 'login'
+                    ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-md'
+                    : 'text-[#C4B5FD]'
+                }`}
+              >
+                {lang === 'en' ? 'Club Login' : 'Entrar no Clube'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register');
+                  setAuthError('');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                  authMode === 'register'
+                    ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-md'
+                    : 'text-[#C4B5FD]'
+                }`}
+              >
+                {lang === 'en' ? 'Create Account' : 'Criar Cartão de Sócio'}
+              </button>
+            </div>
+          )}
+
+          {authError && (
+            <div className="p-3 rounded-xl bg-[#EC4899]/15 border border-[#EC4899] text-xs font-semibold text-[#F472B6]">
+              {authError}
+            </div>
+          )}
+
+          {authMode === 'login' && (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+              />
+              <div className="space-y-1.5">
+                <input
+                  type="password"
+                  required
+                  placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotEmail(loginEmail);
+                      setForgotFeedback('');
+                      setAuthError('');
+                      setAuthMode('forgot');
+                    }}
+                    className="text-xs font-semibold text-[#38BDF8] hover:text-[#E879F9] underline"
+                  >
+                    {lang === 'en' ? 'Forgot password?' : 'Esqueci-me da palavra-passe'}
+                  </button>
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] hover:opacity-95 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(236,72,153,0.4)]"
+              >
+                {lang === 'en' ? 'Enter Club' : 'Entrar'}
+              </button>
+            </form>
+          )}
+
+          {authMode === 'forgot' && (
+            <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
+              <div className="space-y-1">
+                <h2 className="font-serif text-lg font-black text-[#FAF5FF]">
+                  {lang === 'en' ? 'Reset Your Password' : 'Recuperar Palavra-passe'}
+                </h2>
+                <p className="text-xs text-[#C4B5FD]">
+                  {lang === 'en'
+                    ? 'Enter your email and we will send you a link to set a new password.'
+                    : 'Introduz o teu email e enviamos-te um link para definires uma nova palavra-passe.'}
+                </p>
+              </div>
+
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+              />
+
+              {forgotFeedback && (
+                <div className="p-3 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8] text-xs text-[#FAF5FF] space-y-2">
+                  <p>{forgotFeedback}</p>
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('reset')}
+                    className="text-[11px] font-bold text-[#38BDF8] underline"
+                  >
+                    {lang === 'en'
+                      ? 'Set new password now →'
+                      : 'Definir nova palavra-passe agora →'}
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl"
+              >
+                {lang === 'en' ? 'Send Recovery Link' : 'Enviar Link de Recuperação'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError('');
+                }}
+                className="w-full py-2 text-xs text-[#C4B5FD] hover:text-[#FAF5FF] underline"
+              >
+                {lang === 'en' ? '← Back to Login' : '← Voltar ao Login'}
+              </button>
+            </form>
+          )}
+
+          {authMode === 'reset' && (
+            <form onSubmit={handleCompletePasswordReset} className="space-y-4">
+              <div className="space-y-1">
+                <h2 className="font-serif text-lg font-black text-[#FAF5FF]">
+                  {lang === 'en' ? 'Choose New Password' : 'Definir Nova Palavra-passe'}
+                </h2>
+                <p className="text-xs text-[#C4B5FD]">
+                  {lang === 'en'
+                    ? 'Enter and confirm your new password below.'
+                    : 'Escreve e confirma a tua nova palavra-passe abaixo.'}
+                </p>
+              </div>
+
+              <input
+                type="password"
+                required
+                placeholder={lang === 'en' ? 'New Password' : 'Nova Palavra-passe'}
+                value={resetNewPassword}
+                onChange={(e) => setResetNewPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA]"
+              />
+              <input
+                type="password"
+                required
+                placeholder={lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'}
+                value={resetConfirmPassword}
+                onChange={(e) => setResetConfirmPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA]"
+              />
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl"
+              >
+                {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
+              </button>
+            </form>
+          )}
+
+          {authMode === 'register' && (
+            <form onSubmit={handleRegister} className="space-y-3">
+              <input
+                type="text"
+                required
+                placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
+                value={registerForm.name}
+                onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={registerForm.email}
+                onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+              />
+              <input
+                type="password"
+                required
+                placeholder={lang === 'en' ? 'Create Password' : 'Cria uma Palavra-passe'}
+                value={registerForm.password}
+                onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm text-[#FAF5FF] placeholder-[#A78BFA] focus:outline-none focus:border-[#E879F9]"
+              />
+
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-2.5">
+                <label className="block text-xs font-bold text-[#FAF5FF]">
+                  {lang === 'en'
+                    ? 'Are you a book content creator? (Bookstagram / BookTok / BookTube)'
+                    : 'És criador(a) de conteúdo literário?'}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRegisterForm({ ...registerForm, isCreator: false })}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                      !registerForm.isCreator
+                        ? 'bg-[#E879F9] text-[#0E0918] border-[#E879F9]'
+                        : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
+                    }`}
+                  >
+                    {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRegisterForm({ ...registerForm, isCreator: true })}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                      registerForm.isCreator
+                        ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white border-[#EC4899]'
+                        : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
+                    }`}
+                  >
+                    {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
+                  </button>
+                </div>
+
+                {registerForm.isCreator && (
+                  <div className="pt-2 border-t border-[#26183E] space-y-2">
+                    <p className="font-mono text-[10px] uppercase text-[#E879F9]">
+                      {lang === 'en'
+                        ? 'Add your @ handles (Instagram, TikTok or YouTube):'
+                        : 'Adiciona os teus @ (Instagram, TikTok ou YouTube):'}
+                    </p>
+                    <input
+                      type="text"
+                      placeholder="📸 Instagram (@teu_user)"
+                      value={registerForm.instagramHandle}
+                      onChange={(e) =>
+                        setRegisterForm({ ...registerForm, instagramHandle: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="🎵 TikTok (@teu_user)"
+                      value={registerForm.tiktokHandle}
+                      onChange={(e) =>
+                        setRegisterForm({ ...registerForm, tiktokHandle: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="▶️ YouTube (@teu_canal)"
+                      value={registerForm.youtubeHandle}
+                      onChange={(e) =>
+                        setRegisterForm({ ...registerForm, youtubeHandle: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-[#C4B5FD] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={registerForm.newsletterOptIn}
+                  onChange={(e) =>
+                    setRegisterForm({ ...registerForm, newsletterOptIn: e.target.checked })
+                  }
+                  className="accent-[#EC4899]"
+                />
+                <span>
+                  {lang === 'en'
+                    ? 'Join the GroovyReads weekly book newsletter'
+                    : 'Subscrever a newsletter literária semanal da GroovyReads'}
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] hover:opacity-95 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(236,72,153,0.4)]"
+              >
+                {lang === 'en' ? 'Join GroovyReads' : 'Criar Conta'}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const userAvatar = AVATARS.find((a) => a.id === currentUser.avatarId) || AVATARS[0];
+  const goalPercent = Math.min(
+    100,
+    Math.round((readBooksCount / Math.max(1, currentUser.annualGoal || 1)) * 100)
+  );
+  const timerBook = userBooks.find((b) => b.id === timerBookId) || userBooks[0];
+  const formatTimer = (secs) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
   return (
-    <div className="min-h-screen bg-[#0E0918] text-[#FAF5FF] pb-20 selection:bg-[#EC4899] selection:text-white">
+    <div
+      style={{ backgroundColor: '#0E0918', color: '#FAF5FF', minHeight: '100vh' }}
+      className="groovy-neon-root min-h-screen bg-[#0E0918] text-[#FAF5FF] pb-20 selection:bg-[#EC4899] selection:text-white"
+    >
+      <style>{NEON_GLOBAL_CSS}</style>
+
       {/* NOTIFICAÇÃO FLUTUANTE */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 bg-[#181028] border border-[#E879F9] text-[#FAF5FF] px-4 py-3 rounded-2xl shadow-[0_0_25px_rgba(232,121,249,0.4)] flex items-center gap-2 text-xs font-bold">
