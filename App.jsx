@@ -175,12 +175,14 @@ const UI_TEXT = {
   pt: {
     tagline: 'Clube Literário & Diário de Leitura • Edição Neon 80s',
     myShelf: 'A Minha Estante',
+    clubCommunity: 'Clube & Buddy Reads',
+    bookshop: 'Livraria & Links',
+    myProfile: 'O Meu Perfil',
+    newsletterAdmin: 'Newsletter & Admin',
     statsStreak: 'Estatísticas & Streak',
     creatorStudio: 'Estúdio Criador',
     buddyReads: 'Buddy Reads',
     clubFeed: 'Feed do Clube',
-    bookshop: 'Livraria & Links',
-    newsletterAdmin: 'Newsletter & Admin',
     newBook: 'Novo Livro',
     inviteFriends: 'Convidar',
     tbrJarBtn: 'Sortear TBR',
@@ -247,12 +249,14 @@ const UI_TEXT = {
   en: {
     tagline: 'Book Club & Reading Journal • 80s Neon Edition',
     myShelf: 'My Bookshelf',
+    clubCommunity: 'Club & Buddy Reads',
+    bookshop: 'Bookshop & Links',
+    myProfile: 'My Profile',
+    newsletterAdmin: 'Newsletter & Admin',
     statsStreak: 'Stats & Streak',
     creatorStudio: 'Creator Studio',
     buddyReads: 'Buddy Reads',
     clubFeed: 'Club Feed',
-    bookshop: 'Bookshop & Links',
-    newsletterAdmin: 'Newsletter & Admin',
     newBook: 'Add Book',
     inviteFriends: 'Invite',
     tbrJarBtn: 'TBR Jar',
@@ -945,6 +949,21 @@ export default function App() {
   });
   const [newPromoForm, setNewPromoForm] = useState({ brand: '', code: '', desc: '' });
 
+  // Estados da aba "O Meu Perfil" & Alteração de Palavra-passe
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    bio: '',
+    avatarId: 'vinyl',
+    isCreator: false,
+    instagramHandle: '',
+    tiktokHandle: '',
+    youtubeHandle: ''
+  });
+  const [passwordChangeForm, setPasswordChangeForm] = useState({
+    newPassword: '',
+    confirmPassword: ''
+  });
+
   // Estúdio de Cartões Sociais PNG
   const [socialCardModal, setSocialCardModal] = useState(null);
   const [socialCardFormat, setSocialCardFormat] = useState('story');
@@ -1103,6 +1122,19 @@ export default function App() {
     () => appState.users.find((u) => u.id === currentUserId) || null,
     [appState.users, currentUserId]
   );
+
+  useEffect(() => {
+    if (!currentUser) return;
+    setProfileForm({
+      name: currentUser.name || '',
+      bio: currentUser.bio || '',
+      avatarId: currentUser.avatarId || 'vinyl',
+      isCreator: currentUser.role === 'creator' || currentUser.role === 'founder',
+      instagramHandle: currentUser.instagramHandle || '',
+      tiktokHandle: currentUser.tiktokHandle || '',
+      youtubeHandle: currentUser.youtubeHandle || ''
+    });
+  }, [currentUser]);
 
   const isFounder =
     currentUser?.role === 'founder' &&
@@ -1840,6 +1872,85 @@ export default function App() {
     showNotification('Cartão PNG descarregado!');
   };
 
+  const handleSaveProfileSettings = (e) => {
+    e.preventDefault();
+    if (!currentUser || !profileForm.name.trim()) return;
+    const ig = profileForm.isCreator ? formatSocialHandle(profileForm.instagramHandle) : '';
+    const tt = profileForm.isCreator ? formatSocialHandle(profileForm.tiktokHandle) : '';
+    const yt = profileForm.isCreator ? formatSocialHandle(profileForm.youtubeHandle) : '';
+    const updatedHandle =
+      ig || tt || yt || currentUser.handle;
+    const updatedRole = isFounder
+      ? 'founder'
+      : profileForm.isCreator
+      ? 'creator'
+      : 'reader';
+
+    setAppState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) =>
+        u.id === currentUser.id
+          ? {
+              ...u,
+              name: profileForm.name.trim(),
+              bio: profileForm.bio.trim(),
+              avatarId: profileForm.avatarId,
+              role: updatedRole,
+              handle: updatedHandle,
+              instagramHandle: ig,
+              tiktokHandle: tt,
+              youtubeHandle: yt
+            }
+          : u
+      )
+    }));
+    showNotification(
+      lang === 'en' ? 'Profile updated!' : 'Perfil atualizado com sucesso! 💜'
+    );
+  };
+
+  const handleChangeOwnPassword = async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    if (passwordChangeForm.newPassword.trim().length < 3) {
+      showNotification(
+        lang === 'en'
+          ? 'Password must have at least 3 characters.'
+          : 'A palavra-passe deve ter pelo menos 3 caracteres.'
+      );
+      return;
+    }
+    if (passwordChangeForm.newPassword !== passwordChangeForm.confirmPassword) {
+      showNotification(
+        lang === 'en' ? 'Passwords do not match.' : 'As palavras-passe não coincidem.'
+      );
+      return;
+    }
+
+    if (supabase) {
+      try {
+        await supabase.auth.updateUserPassword(passwordChangeForm.newPassword.trim());
+      } catch (err) {
+        // fallback local
+      }
+    }
+
+    setAppState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) =>
+        u.id === currentUser.id
+          ? { ...u, password: passwordChangeForm.newPassword.trim() }
+          : u
+      )
+    }));
+    setPasswordChangeForm({ newPassword: '', confirmPassword: '' });
+    showNotification(
+      lang === 'en'
+        ? 'Your password has been updated!'
+        : 'A tua palavra-passe foi alterada com sucesso! 🔐'
+    );
+  };
+
   // ==========================================================================
   // ECRÃ DE LOGIN / REGISTO / RECUPERAÇÃO DE PALAVRA-PASSE
   // ==========================================================================
@@ -2267,17 +2378,13 @@ export default function App() {
           </div>
         </div>
 
-        {/* BARRA DE NAVEGAÇÃO */}
+        {/* BARRA DE NAVEGAÇÃO SIMPLIFICADA */}
         <nav className="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: 'shelf', label: t.myShelf, icon: BookOpen },
-            { id: 'stats', label: t.statsStreak, icon: BarChart3 },
-            { id: 'buddy', label: t.buddyReads, icon: Users },
-            { id: 'feed', label: t.clubFeed, icon: Flame },
+            { id: 'community', label: t.clubCommunity, icon: Users },
             { id: 'bookshop', label: t.bookshop, icon: ShoppingBag },
-            ...(isCreatorOrFounder
-              ? [{ id: 'creator', label: t.creatorStudio, icon: Sparkles }]
-              : []),
+            { id: 'profile', label: t.myProfile, icon: Sparkles },
             ...(isFounder
               ? [{ id: 'admin', label: t.newsletterAdmin, icon: Mail }]
               : [])
@@ -2366,10 +2473,11 @@ export default function App() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSocialCardModal({ type: 'wrapped' })}
-                    className="text-[#38BDF8] hover:underline flex items-center gap-1 font-bold"
+                    onClick={() => setActiveTab('profile')}
+                    className="text-[#E879F9] hover:underline flex items-center gap-1 font-bold"
                   >
-                    <Share2 className="w-3 h-3" /> Wrapped PNG
+                    <Edit3 className="w-3 h-3" />{' '}
+                    {lang === 'en' ? 'Edit Profile & Password' : 'Editar Perfil & Palavra-passe'}
                   </button>
                 </div>
               </div>
@@ -2412,7 +2520,7 @@ export default function App() {
         </section>
 
         {/* ====================================================================
-            TAB 1: A MINHA ESTANTE
+            TAB 1: A MINHA ESTANTE + ESTATÍSTICAS & STREAK INTEGRADOS
            ==================================================================== */}
         {activeTab === 'shelf' && (
           <div className="space-y-6">
@@ -2745,359 +2853,384 @@ export default function App() {
                 );
               })}
             </div>
+
+            {/* SECÇÃO INTEGRADA: ESTATÍSTICAS & STREAK */}
+            <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
+                    {t.statsStreak}
+                  </span>
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+                    {t.statsTitle}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSocialCardModal({ type: 'wrapped' })}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" />
+                  {t.exportWrapped}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Equalizador Mensal */}
+                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
+                  <h3 className="font-mono text-xs uppercase font-bold text-[#E879F9]">
+                    {t.monthlyBooks}
+                  </h3>
+                  <div className="flex items-end justify-between gap-2 h-40 pt-4">
+                    {[2, 3, 1, 4, 2, 3, 5, 2, 3, 4, 2, readBooksCount].map((val, idx) => (
+                      <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
+                        <div
+                          className="w-full rounded-t-md bg-gradient-to-t from-[#A855F7] via-[#EC4899] to-[#38BDF8] transition-all"
+                          style={{ height: `${Math.min(100, val * 18)}%` }}
+                        />
+                        <span className="font-mono text-[9px] text-[#A78BFA]">M{idx + 1}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Calendário de Streak */}
+                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
+                  <h3 className="font-mono text-xs uppercase font-bold text-[#38BDF8]">
+                    {t.habitCalendar}
+                  </h3>
+                  <div className="grid grid-cols-7 gap-2">
+                    {Array.from({ length: 28 }, (_, i) => {
+                      const active = i % 2 === 0 || i > 22;
+                      return (
+                        <div
+                          key={i}
+                          className={`h-8 rounded-lg flex items-center justify-center font-mono text-[10px] font-bold ${
+                            active
+                              ? 'bg-gradient-to-br from-[#A855F7] to-[#EC4899] text-white'
+                              : 'bg-[#181028] text-[#A78BFA] border border-[#26183E]'
+                          }`}
+                        >
+                          {i + 1}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         )}
 
         {/* ====================================================================
-            TAB 2: ESTATÍSTICAS & STREAK
+            TAB 2: CLUBE & BUDDY READS (BUDDY READS + FEED DA COMUNIDADE JUNTOS)
            ==================================================================== */}
-        {activeTab === 'stats' && (
-          <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">{t.statsTitle}</h2>
-              <button
-                type="button"
-                onClick={() => setSocialCardModal({ type: 'wrapped' })}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
-              >
-                <Download className="w-4 h-4" />
-                {t.exportWrapped}
-              </button>
-            </div>
+        {activeTab === 'community' && (
+          <div className="space-y-8">
+            {/* Bloco 1: Buddy Reads com Escudo Anti-Spoiler */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+                  📖 {t.buddyReads}
+                </h2>
+                <span className="font-mono text-[11px] text-[#E879F9]">
+                  Leitura Conjunta com Escudo Anti-Spoiler
+                </span>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Equalizador Mensal */}
-              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
-                <h3 className="font-mono text-xs uppercase font-bold text-[#E879F9]">
-                  {t.monthlyBooks}
-                </h3>
-                <div className="flex items-end justify-between gap-2 h-40 pt-4">
-                  {[2, 3, 1, 4, 2, 3, 5, 2, 3, 4, 2, readBooksCount].map((val, idx) => (
-                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
-                      <div
-                        className="w-full rounded-t-md bg-gradient-to-t from-[#A855F7] via-[#EC4899] to-[#38BDF8] transition-all"
-                        style={{ height: `${Math.min(100, val * 18)}%` }}
+              {appState.buddyReads.map((br) => (
+                <div
+                  key={br.id}
+                  className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <RetroBookCover
+                        title={br.bookTitle}
+                        author={br.bookAuthor}
+                        coverUrl={br.coverUrl}
+                        size="sm"
                       />
-                      <span className="font-mono text-[9px] text-[#A78BFA]">M{idx + 1}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Calendário de Streak */}
-              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
-                <h3 className="font-mono text-xs uppercase font-bold text-[#38BDF8]">
-                  {t.habitCalendar}
-                </h3>
-                <div className="grid grid-cols-7 gap-2">
-                  {Array.from({ length: 28 }, (_, i) => {
-                    const active = i % 2 === 0 || i > 22;
-                    return (
-                      <div
-                        key={i}
-                        className={`h-8 rounded-lg flex items-center justify-center font-mono text-[10px] font-bold ${
-                          active
-                            ? 'bg-gradient-to-br from-[#A855F7] to-[#EC4899] text-white'
-                            : 'bg-[#181028] text-[#A78BFA] border border-[#26183E]'
-                        }`}
-                      >
-                        {i + 1}
+                      <div>
+                        <span className="font-mono text-[10px] uppercase text-[#EC4899] font-bold">
+                          Buddy Read Oficial • Host: {br.hostName}
+                        </span>
+                        <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
+                          {br.bookTitle}
+                        </h3>
+                        <p className="text-xs text-[#A78BFA]">{br.bookAuthor}</p>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+                    </div>
 
-        {/* ====================================================================
-            TAB 3: BUDDY READS (ANTI-SPOILER)
-           ==================================================================== */}
-        {activeTab === 'buddy' && (
-          <section className="space-y-4">
-            {appState.buddyReads.map((br) => (
-              <div
-                key={br.id}
-                className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+                    {br.affiliateUrl && (
+                      <a
+                        href={br.affiliateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        {br.affiliateStore}
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Escudo Anti-Spoiler */}
+                  <div className="bg-[#0E0918] border border-[#E879F9]/35 rounded-2xl p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#E879F9]">
+                        🛡️ Escudo Anti-Spoiler — Estou na página: {buddySpoilerLimit}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="400"
+                      value={buddySpoilerLimit}
+                      onChange={(e) => setBuddySpoilerLimit(Number(e.target.value))}
+                      className="w-full accent-[#EC4899]"
+                    />
+                  </div>
+
+                  {/* Comentários */}
+                  <div className="space-y-3">
+                    {br.comments.map((c) => {
+                      const isSpoiler = c.page > buddySpoilerLimit && !revealedSpoilers[c.id];
+                      return (
+                        <div
+                          key={c.id}
+                          className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-[#FAF5FF]">{c.userName}</span>
+                            <span className="font-mono text-[10px] text-[#EC4899]">
+                              Pág. {c.page} • {c.createdAt}
+                            </span>
+                          </div>
+                          {isSpoiler ? (
+                            <div className="flex items-center justify-between bg-[#181028] p-2.5 rounded-xl">
+                              <span className="font-mono text-[11px] text-[#A78BFA]">
+                                🔒 Comentário bloqueado (acima da pág. {buddySpoilerLimit})
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRevealedSpoilers((prev) => ({ ...prev, [c.id]: true }))
+                                }
+                                className="text-[11px] font-bold text-[#E879F9] underline"
+                              >
+                                Espreitar
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-[#C4B5FD]">{c.text}</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!buddyCommentInput.text.trim()) return;
+                      const newC = {
+                        id: `brc-${Date.now()}`,
+                        userName: currentUser.name,
+                        page: Number(buddyCommentInput.page) || 1,
+                        text: buddyCommentInput.text.trim(),
+                        createdAt: 'Agora'
+                      };
+                      setAppState((prev) => ({
+                        ...prev,
+                        buddyReads: prev.buddyReads.map((item) =>
+                          item.id === br.id
+                            ? { ...item, comments: [...item.comments, newC] }
+                            : item
+                        )
+                      }));
+                      setBuddyCommentInput({ ...buddyCommentInput, text: '' });
+                    }}
+                    className="flex flex-col sm:flex-row gap-2"
+                  >
+                    <input
+                      type="number"
+                      min="1"
+                      value={buddyCommentInput.page}
+                      onChange={(e) =>
+                        setBuddyCommentInput({ ...buddyCommentInput, page: e.target.value })
+                      }
+                      className="w-24 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
+                      placeholder="Pág."
+                    />
+                    <input
+                      type="text"
+                      value={buddyCommentInput.text}
+                      onChange={(e) =>
+                        setBuddyCommentInput({ ...buddyCommentInput, text: e.target.value })
+                      }
+                      placeholder="Comenta sem medo de dar spoilers..."
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                    >
+                      Enviar
+                    </button>
+                  </form>
+                </div>
+              ))}
+            </section>
+
+            {/* Bloco 2: Feed de Atividade do Clube */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+                  🔥 {t.clubFeed}
+                </h2>
+                <span className="font-mono text-[11px] text-[#38BDF8]">
+                  Atualizações e notas dos membros
+                </span>
+              </div>
+
+              {appState.feedPosts.map((post) => {
+                const postComments = post.comments || [];
+                const draftText = feedCommentDrafts[post.id] || '';
+                return (
+                  <article
+                    key={post.id}
+                    className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 flex gap-4"
+                  >
                     <RetroBookCover
-                      title={br.bookTitle}
-                      author={br.bookAuthor}
-                      coverUrl={br.coverUrl}
+                      title={post.bookTitle}
+                      author={post.bookAuthor}
+                      coverUrl={post.coverUrl}
+                      paletteIndex={post.paletteIndex}
                       size="sm"
                     />
-                    <div>
-                      <span className="font-mono text-[10px] uppercase text-[#EC4899] font-bold">
-                        Buddy Read Oficial • Host: {br.hostName}
-                      </span>
-                      <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
-                        {br.bookTitle}
-                      </h3>
-                      <p className="text-xs text-[#A78BFA]">{br.bookAuthor}</p>
-                    </div>
-                  </div>
-
-                  {br.affiliateUrl && (
-                    <a
-                      href={br.affiliateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" />
-                      {br.affiliateStore}
-                    </a>
-                  )}
-                </div>
-
-                {/* Escudo Anti-Spoiler */}
-                <div className="bg-[#0E0918] border border-[#E879F9]/35 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#E879F9]">
-                      🛡️ Escudo Anti-Spoiler — Estou na página: {buddySpoilerLimit}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="400"
-                    value={buddySpoilerLimit}
-                    onChange={(e) => setBuddySpoilerLimit(Number(e.target.value))}
-                    className="w-full accent-[#EC4899]"
-                  />
-                </div>
-
-                {/* Comentários */}
-                <div className="space-y-3">
-                  {br.comments.map((c) => {
-                    const isSpoiler = c.page > buddySpoilerLimit && !revealedSpoilers[c.id];
-                    return (
-                      <div
-                        key={c.id}
-                        className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#FAF5FF]">{c.userName}</span>
-                          <span className="font-mono text-[10px] text-[#EC4899]">
-                            Pág. {c.page} • {c.createdAt}
-                          </span>
-                        </div>
-                        {isSpoiler ? (
-                          <div className="flex items-center justify-between bg-[#181028] p-2.5 rounded-xl">
-                            <span className="font-mono text-[11px] text-[#A78BFA]">
-                              🔒 Comentário bloqueado (acima da pág. {buddySpoilerLimit})
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setRevealedSpoilers((prev) => ({ ...prev, [c.id]: true }))
-                              }
-                              className="text-[11px] font-bold text-[#E879F9] underline"
-                            >
-                              Espreitar
-                            </button>
-                          </div>
-                        ) : (
-                          <p className="text-xs text-[#C4B5FD]">{c.text}</p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!buddyCommentInput.text.trim()) return;
-                    const newC = {
-                      id: `brc-${Date.now()}`,
-                      userName: currentUser.name,
-                      page: Number(buddyCommentInput.page) || 1,
-                      text: buddyCommentInput.text.trim(),
-                      createdAt: 'Agora'
-                    };
-                    setAppState((prev) => ({
-                      ...prev,
-                      buddyReads: prev.buddyReads.map((item) =>
-                        item.id === br.id
-                          ? { ...item, comments: [...item.comments, newC] }
-                          : item
-                      )
-                    }));
-                    setBuddyCommentInput({ ...buddyCommentInput, text: '' });
-                  }}
-                  className="flex flex-col sm:flex-row gap-2"
-                >
-                  <input
-                    type="number"
-                    min="1"
-                    value={buddyCommentInput.page}
-                    onChange={(e) =>
-                      setBuddyCommentInput({ ...buddyCommentInput, page: e.target.value })
-                    }
-                    className="w-24 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
-                    placeholder="Pág."
-                  />
-                  <input
-                    type="text"
-                    value={buddyCommentInput.text}
-                    onChange={(e) =>
-                      setBuddyCommentInput({ ...buddyCommentInput, text: e.target.value })
-                    }
-                    placeholder="Comenta sem medo de dar spoilers..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
-                  >
-                    Enviar
-                  </button>
-                </form>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {/* ====================================================================
-            TAB 4: FEED DO CLUBE (COM LIKES & COMENTÁRIOS RÁPIDOS)
-           ==================================================================== */}
-        {activeTab === 'feed' && (
-          <section className="space-y-4">
-            {appState.feedPosts.map((post) => {
-              const postComments = post.comments || [];
-              const draftText = feedCommentDrafts[post.id] || '';
-              return (
-                <article
-                  key={post.id}
-                  className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 flex gap-4"
-                >
-                  <RetroBookCover
-                    title={post.bookTitle}
-                    author={post.bookAuthor}
-                    coverUrl={post.coverUrl}
-                    paletteIndex={post.paletteIndex}
-                    size="sm"
-                  />
-                  <div className="flex-1 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-[#C4B5FD]">
-                        <strong className="text-[#FAF5FF]">{post.userName}</strong> {post.actionText}{' '}
-                        em <strong className="text-[#E879F9]">{post.bookTitle}</strong>
-                      </p>
-                      <span className="font-mono text-[10px] text-[#A78BFA]">{post.createdAt}</span>
-                    </div>
-
-                    {post.note && (
-                      <p
-                        className={`text-xs p-3 rounded-xl bg-[#0E0918] border border-[#26183E] ${
-                          post.isQuote ? 'italic font-serif text-[#E879F9]' : 'text-[#FAF5FF]'
-                        }`}
-                      >
-                        {post.emotionEmoji && <span className="mr-1.5">{post.emotionEmoji}</span>}
-                        {post.isQuote ? `"${post.note}"` : post.note}
-                      </p>
-                    )}
-
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="flex items-center gap-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAppState((prev) => ({
-                              ...prev,
-                              feedPosts: prev.feedPosts.map((p) =>
-                                p.id === post.id ? { ...p, likes: p.likes + 1 } : p
-                              )
-                            }))
-                          }
-                          className="flex items-center gap-1 text-xs text-[#EC4899] font-bold"
-                        >
-                          <Heart className="w-3.5 h-3.5 fill-current" /> {post.likes}
-                        </button>
-                        <span className="flex items-center gap-1 text-xs text-[#A78BFA]">
-                          <MessageCircle className="w-3.5 h-3.5" /> {postComments.length}
+                    <div className="flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-[#C4B5FD]">
+                          <strong className="text-[#FAF5FF]">{post.userName}</strong>{' '}
+                          {post.actionText} em{' '}
+                          <strong className="text-[#E879F9]">{post.bookTitle}</strong>
+                        </p>
+                        <span className="font-mono text-[10px] text-[#A78BFA]">
+                          {post.createdAt}
                         </span>
                       </div>
 
-                      {post.affiliateUrl && (
-                        <a
-                          href={post.affiliateUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold flex items-center gap-1"
+                      {post.note && (
+                        <p
+                          className={`text-xs p-3 rounded-xl bg-[#0E0918] border border-[#26183E] ${
+                            post.isQuote ? 'italic font-serif text-[#E879F9]' : 'text-[#FAF5FF]'
+                          }`}
                         >
-                          <ExternalLink className="w-3 h-3" />
-                          {post.affiliateStore || t.buyBook}
-                        </a>
+                          {post.emotionEmoji && <span className="mr-1.5">{post.emotionEmoji}</span>}
+                          {post.isQuote ? `"${post.note}"` : post.note}
+                        </p>
                       )}
-                    </div>
 
-                    {/* Comentários no Post */}
-                    {postComments.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        {postComments.map((cm) => (
-                          <div
-                            key={cm.id}
-                            className="px-3 py-1.5 rounded-xl bg-[#0E0918]/80 text-[11px] text-[#C4B5FD]"
+                      <div className="flex items-center justify-between pt-1">
+                        <div className="flex items-center gap-4">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAppState((prev) => ({
+                                ...prev,
+                                feedPosts: prev.feedPosts.map((p) =>
+                                  p.id === post.id ? { ...p, likes: p.likes + 1 } : p
+                                )
+                              }))
+                            }
+                            className="flex items-center gap-1 text-xs text-[#EC4899] font-bold"
                           >
-                            <strong className="text-[#E879F9]">{cm.userName}:</strong> {cm.text}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                            <Heart className="w-3.5 h-3.5 fill-current" /> {post.likes}
+                          </button>
+                          <span className="flex items-center gap-1 text-xs text-[#A78BFA]">
+                            <MessageCircle className="w-3.5 h-3.5" /> {postComments.length}
+                          </span>
+                        </div>
 
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!draftText.trim()) return;
-                        const newReply = {
-                          id: `fc-${Date.now()}`,
-                          userName: currentUser.name,
-                          text: draftText.trim()
-                        };
-                        setAppState((prev) => ({
-                          ...prev,
-                          feedPosts: prev.feedPosts.map((p) =>
-                            p.id === post.id
-                              ? { ...p, comments: [...(p.comments || []), newReply] }
-                              : p
-                          )
-                        }));
-                        setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
-                      }}
-                      className="flex gap-2 pt-1"
-                    >
-                      <input
-                        type="text"
-                        value={draftText}
-                        onChange={(e) =>
-                          setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
-                        }
-                        placeholder={
-                          lang === 'en' ? 'Reply to this update...' : 'Comentar esta leitura...'
-                        }
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] text-[11px] text-[#FAF5FF]"
-                      />
-                      <button
-                        type="submit"
-                        className="px-3 py-1.5 rounded-xl bg-[#24163D] hover:bg-[#3B265E] text-[#E879F9] text-xs font-bold"
+                        {post.affiliateUrl && (
+                          <a
+                            href={post.affiliateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold flex items-center gap-1"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            {post.affiliateStore || t.buyBook}
+                          </a>
+                        )}
+                      </div>
+
+                      {postComments.length > 0 && (
+                        <div className="space-y-1.5 pt-1">
+                          {postComments.map((cm) => (
+                            <div
+                              key={cm.id}
+                              className="px-3 py-1.5 rounded-xl bg-[#0E0918]/80 text-[11px] text-[#C4B5FD]"
+                            >
+                              <strong className="text-[#E879F9]">{cm.userName}:</strong> {cm.text}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!draftText.trim()) return;
+                          const newReply = {
+                            id: `fc-${Date.now()}`,
+                            userName: currentUser.name,
+                            text: draftText.trim()
+                          };
+                          setAppState((prev) => ({
+                            ...prev,
+                            feedPosts: prev.feedPosts.map((p) =>
+                              p.id === post.id
+                                ? { ...p, comments: [...(p.comments || []), newReply] }
+                                : p
+                            )
+                          }));
+                          setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
+                        }}
+                        className="flex gap-2 pt-1"
                       >
-                        <Send className="w-3 h-3" />
-                      </button>
-                    </form>
-                  </div>
-                </article>
-              );
-            })}
-          </section>
+                        <input
+                          type="text"
+                          value={draftText}
+                          onChange={(e) =>
+                            setFeedCommentDrafts((prev) => ({
+                              ...prev,
+                              [post.id]: e.target.value
+                            }))
+                          }
+                          placeholder={
+                            lang === 'en' ? 'Reply to this update...' : 'Comentar esta leitura...'
+                          }
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] text-[11px] text-[#FAF5FF]"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3 py-1.5 rounded-xl bg-[#24163D] hover:bg-[#3B265E] text-[#E879F9] text-xs font-bold"
+                        >
+                          <Send className="w-3 h-3" />
+                        </button>
+                      </form>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          </div>
         )}
 
         {/* ====================================================================
-            TAB 5: LIVRARIA & LINKS DE AFILIADA
+            TAB 3: LIVRARIA & LINKS DE AFILIADA
            ==================================================================== */}
         {activeTab === 'bookshop' && (
           <section className="space-y-4">
@@ -3313,7 +3446,419 @@ export default function App() {
         )}
 
         {/* ====================================================================
-            TAB 7: NEWSLETTER & ADMIN (FUNDADORA)
+            TAB 4: O MEU PERFIL (CARTÃO PÚBLICO, EDIÇÃO, PALAVRA-PASSE & ESTÚDIO CRIADOR)
+           ==================================================================== */}
+        {activeTab === 'profile' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Cartão Público (Como os outros membros te veem) */}
+              <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
+                    {lang === 'en' ? 'Public Profile Preview' : 'O Teu Perfil Público'}
+                  </h2>
+                  <span className="font-mono text-[11px] text-[#38BDF8]">
+                    {lang === 'en' ? 'Visible to club members' : 'Visível para o clube'}
+                  </span>
+                </div>
+
+                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-5 space-y-4 text-center">
+                  <div
+                    className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${userAvatar.bg} flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(168,85,247,0.45)]`}
+                  >
+                    {userAvatar.emoji}
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
+                      {currentUser.name}
+                    </h3>
+                    <p className="font-mono text-xs text-[#E879F9]">{currentUser.handle}</p>
+                    <p className="text-xs text-[#C4B5FD] max-w-md mx-auto pt-1">
+                      {currentUser.bio}
+                    </p>
+                  </div>
+
+                  {(currentUser.instagramHandle ||
+                    currentUser.tiktokHandle ||
+                    currentUser.youtubeHandle) && (
+                    <div className="flex flex-wrap justify-center gap-2 font-mono text-[11px] text-[#E879F9]">
+                      {currentUser.instagramHandle && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#181028] border border-[#2D1D49]">
+                          📸 {currentUser.instagramHandle}
+                        </span>
+                      )}
+                      {currentUser.tiktokHandle && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#181028] border border-[#2D1D49]">
+                          🎵 {currentUser.tiktokHandle}
+                        </span>
+                      )}
+                      {currentUser.youtubeHandle && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#181028] border border-[#2D1D49]">
+                          ▶️ {currentUser.youtubeHandle}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#26183E] font-mono text-xs">
+                    <div className="bg-[#181028] p-2.5 rounded-xl">
+                      <span className="block text-base font-black text-[#FAF5FF]">
+                        {readBooksCount}
+                      </span>
+                      <span className="text-[10px] text-[#A78BFA]">{t.booksRead}</span>
+                    </div>
+                    <div className="bg-[#181028] p-2.5 rounded-xl">
+                      <span className="block text-base font-black text-[#FAF5FF]">
+                        {totalPagesRead}
+                      </span>
+                      <span className="text-[10px] text-[#A78BFA]">{t.pagesRead}</span>
+                    </div>
+                    <div className="bg-[#181028] p-2.5 rounded-xl">
+                      <span className="block text-base font-black text-[#EC4899]">
+                        {(currentUser.readingDays || []).length}d
+                      </span>
+                      <span className="text-[10px] text-[#A78BFA]">Streak</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Alterar Palavra-passe da Conta */}
+                <form
+                  onSubmit={handleChangeOwnPassword}
+                  className="bg-[#0E0918] border border-[#38BDF8]/40 rounded-2xl p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-xs uppercase font-bold text-[#38BDF8]">
+                      🔐 {lang === 'en' ? 'Change My Password' : 'Alterar a Minha Palavra-passe'}
+                    </h3>
+                    <span className="font-mono text-[10px] text-[#A78BFA]">
+                      {currentUser.email}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="password"
+                      required
+                      placeholder={lang === 'en' ? 'New Password' : 'Nova Palavra-passe'}
+                      value={passwordChangeForm.newPassword}
+                      onChange={(e) =>
+                        setPasswordChangeForm({
+                          ...passwordChangeForm,
+                          newPassword: e.target.value
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                    />
+                    <input
+                      type="password"
+                      required
+                      placeholder={lang === 'en' ? 'Confirm Password' : 'Confirmar Palavra-passe'}
+                      value={passwordChangeForm.confirmPassword}
+                      onChange={(e) =>
+                        setPasswordChangeForm({
+                          ...passwordChangeForm,
+                          confirmPassword: e.target.value
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
+                  >
+                    {lang === 'en' ? 'Update Password' : 'Guardar Nova Palavra-passe'}
+                  </button>
+                </form>
+              </div>
+
+              {/* Formulário de Edição de Informações Pessoais */}
+              <form
+                onSubmit={handleSaveProfileSettings}
+                className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4"
+              >
+                <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
+                  {lang === 'en' ? 'Edit Profile Details' : 'Editar as Minhas Informações'}
+                </h2>
+
+                <div>
+                  <label className="block font-mono text-[11px] text-[#A78BFA] mb-1.5">
+                    {lang === 'en' ? 'Choose Avatar' : 'Escolhe o teu Avatar'}
+                  </label>
+                  <div className="grid grid-cols-5 gap-2">
+                    {AVATARS.map((av) => (
+                      <button
+                        key={av.id}
+                        type="button"
+                        onClick={() => setProfileForm({ ...profileForm, avatarId: av.id })}
+                        className={`p-2 rounded-xl border text-center transition-all ${
+                          profileForm.avatarId === av.id
+                            ? 'border-[#E879F9] bg-[#24163D] scale-105'
+                            : 'border-[#2D1D49] bg-[#0E0918]'
+                        }`}
+                      >
+                        <span className="text-2xl block">{av.emoji}</span>
+                        <span className="text-[9px] text-[#C4B5FD] block truncate mt-0.5">
+                          {av.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[11px] text-[#A78BFA] mb-1">
+                    {lang === 'en' ? 'Display Name' : 'Nome de Exibição'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={profileForm.name}
+                    onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[11px] text-[#A78BFA] mb-1">
+                    {lang === 'en' ? 'Literary Bio' : 'Bio Literária'}
+                  </label>
+                  <textarea
+                    rows="2"
+                    value={profileForm.bio}
+                    onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                  />
+                </div>
+
+                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#FAF5FF]">
+                      {lang === 'en'
+                        ? 'Book Content Creator Mode'
+                        : 'Perfil de Criador(a) de Conteúdo'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProfileForm({ ...profileForm, isCreator: !profileForm.isCreator })
+                      }
+                      className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                        profileForm.isCreator
+                          ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                          : 'bg-[#181028] text-[#C4B5FD]'
+                      }`}
+                    >
+                      {profileForm.isCreator ? 'Ativo ✨' : 'Desativado'}
+                    </button>
+                  </div>
+
+                  {profileForm.isCreator && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="📸 @instagram"
+                        value={profileForm.instagramHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, instagramHandle: e.target.value })
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="🎵 @tiktok"
+                        value={profileForm.tiktokHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, tiktokHandle: e.target.value })
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="▶️ @youtube"
+                        value={profileForm.youtubeHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, youtubeHandle: e.target.value })
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                >
+                  {lang === 'en' ? 'Save Profile Changes' : 'Guardar Alterações do Perfil'}
+                </button>
+              </form>
+            </div>
+
+            {/* ESTÚDIO CRIADOR DENTRO DE "O MEU PERFIL" */}
+            {isCreatorOrFounder && (
+              <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                <div className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-[#E879F9] font-bold">
+                        {t.creatorStudio}
+                      </span>
+                      <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
+                        {t.creatorLinksTitle}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddAffiliateModal(true)}
+                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                    >
+                      + Link Afiliado
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {appState.creatorAffiliates
+                      .filter((a) => a.creatorId === currentUser.id)
+                      .map((a) => (
+                        <div
+                          key={a.id}
+                          className="p-3 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#FAF5FF] truncate">{a.title}</p>
+                            <p className="font-mono text-[10px] text-[#E879F9] truncate">
+                              {a.affiliateUrl}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAppState((prev) => ({
+                                ...prev,
+                                creatorAffiliates: prev.creatorAffiliates.filter(
+                                  (x) => x.id !== a.id
+                                )
+                              }))
+                            }
+                            className="p-1.5 text-[#F472B6]"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Códigos Promocionais */}
+                  <div className="pt-4 border-t border-[#2D1D49] space-y-3">
+                    <h3 className="font-mono text-xs uppercase font-bold text-[#F472B6]">
+                      Códigos de Desconto de Editoras
+                    </h3>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!newPromoForm.code.trim()) return;
+                        const newCode = {
+                          id: `pc-${Date.now()}`,
+                          brand: newPromoForm.brand || 'Editora',
+                          code: newPromoForm.code.toUpperCase(),
+                          desc: newPromoForm.desc || 'Desconto exclusivo'
+                        };
+                        setAppState((prev) => ({
+                          ...prev,
+                          users: prev.users.map((u) =>
+                            u.id === currentUser.id
+                              ? { ...u, promoCodes: [...(u.promoCodes || []), newCode] }
+                              : u
+                          )
+                        }));
+                        setNewPromoForm({ brand: '', code: '', desc: '' });
+                      }}
+                      className="grid grid-cols-3 gap-2"
+                    >
+                      <input
+                        type="text"
+                        placeholder="Marca (Wook)"
+                        value={newPromoForm.brand}
+                        onChange={(e) => setNewPromoForm({ ...newPromoForm, brand: e.target.value })}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#0E0918] border border-[#3B265E] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="CÓDIGO"
+                        value={newPromoForm.code}
+                        onChange={(e) => setNewPromoForm({ ...newPromoForm, code: e.target.value })}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-lg bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
+                      >
+                        Adicionar
+                      </button>
+                    </form>
+
+                    <div className="space-y-1.5">
+                      {(currentUser.promoCodes || []).map((pc) => (
+                        <div
+                          key={pc.id}
+                          className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#E879F9]/30 flex items-center justify-between text-xs"
+                        >
+                          <span>
+                            <strong>{pc.brand}:</strong> {pc.desc}
+                          </span>
+                          <span className="font-mono font-black text-[#E879F9]">{pc.code}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pré-visualização Link-in-Bio */}
+                <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
+                      {t.linkInBioTitle}
+                    </h2>
+                    <span className="font-mono text-[11px] text-[#EC4899]">
+                      groovyreads.pt/{currentUser.handle}
+                    </span>
+                  </div>
+
+                  <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-5 space-y-4 text-center">
+                    <div className="text-4xl">{userAvatar.emoji}</div>
+                    <div>
+                      <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+                        {currentUser.name}
+                      </h3>
+                      <p className="text-xs text-[#A78BFA]">{currentUser.bio}</p>
+                    </div>
+
+                    <div className="space-y-2 text-left">
+                      {appState.creatorAffiliates
+                        .filter((a) => a.creatorId === currentUser.id)
+                        .map((a) => (
+                          <a
+                            key={a.id}
+                            href={a.affiliateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block p-3 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#E879F9]/30 text-xs font-bold text-[#FAF5FF] flex items-center justify-between"
+                          >
+                            <span>📚 {a.title}</span>
+                            <span className="text-[#38BDF8]">{a.affiliateStore} →</span>
+                          </a>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+
+        {/* ====================================================================
+            TAB 5: NEWSLETTER & ADMIN (FUNDADORA)
            ==================================================================== */}
         {activeTab === 'admin' && isFounder && (
           <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4">
