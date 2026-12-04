@@ -29,10 +29,89 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
+// CONFIGURAÇÃO SUPABASE (CLIENT REST NATIVO COMPATÍVEL COM PREVIEW E VERCEL)
+// ============================================================================
+const SUPABASE_URL =
+  (typeof window !== 'undefined' && window.__VITE_SUPABASE_URL) || '';
+const SUPABASE_ANON_KEY =
+  (typeof window !== 'undefined' && window.__VITE_SUPABASE_ANON_KEY) || '';
+
+const createSupabaseRestClient = (url, key) => {
+  if (!url || !key) return null;
+  let accessToken = key;
+  const headers = () => ({
+    apikey: key,
+    Authorization: `Bearer ${accessToken}`,
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation'
+  });
+
+  return {
+    auth: {
+      async getSession() {
+        return { data: { session: null } };
+      },
+      async signOut() {
+        accessToken = key;
+      }
+    },
+    from(table) {
+      return {
+        select() {
+          return {
+            async order(col, { ascending = true } = {}) {
+              const res = await fetch(
+                `${url}/rest/v1/${table}?select=*&order=${col}.${ascending ? 'asc' : 'desc'}`,
+                { headers: headers() }
+              );
+              const data = res.ok ? await res.json() : [];
+              return { data };
+            }
+          };
+        },
+        async insert(payload) {
+          const res = await fetch(`${url}/rest/v1/${table}`, {
+            method: 'POST',
+            headers: headers(),
+            body: JSON.stringify(payload)
+          });
+          return { data: res.ok ? await res.json() : null };
+        },
+        async upsert(payload) {
+          const res = await fetch(`${url}/rest/v1/${table}`, {
+            method: 'POST',
+            headers: { ...headers(), Prefer: 'resolution=merge-duplicates,return=representation' },
+            body: JSON.stringify(payload)
+          });
+          return { data: res.ok ? await res.json() : null };
+        },
+        update(payload) {
+          return {
+            async eq(col, val) {
+              const res = await fetch(`${url}/rest/v1/${table}?${col}=eq.${val}`, {
+                method: 'PATCH',
+                headers: headers(),
+                body: JSON.stringify(payload)
+              });
+              return { data: res.ok ? await res.json() : null };
+            }
+          };
+        }
+      };
+    }
+  };
+};
+
+const supabase = createSupabaseRestClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ============================================================================
 // GROOVYREADS (EDIÇÃO DISCO / LIVRARIA INDIE ANOS 80 - PT / EN)
 // ============================================================================
 
 const STORAGE_KEY = 'groovyreads_disco_80s_bilingual_v3';
+
+// Email exclusivo com privilégios de Administração / Fundadora
+const FOUNDER_ADMIN_EMAIL = 's0fialibrary.bookreviews@gmail.com';
 
 const VINTAGE_PALETTES = [
   { bg: 'from-[#F97316] to-[#B45309]', accent: '#FBBF24', text: '#FEF3C7' },
@@ -258,9 +337,9 @@ const INITIAL_DATA = {
   users: [
     {
       id: 'user-founder',
-      name: 'Inês (Fundadora)',
-      handle: '@ines.bookstagram',
-      email: 'ines@groovyreads.pt',
+      name: 'Sofia (Fundadora)',
+      handle: '@s0fialibrary',
+      email: 's0fialibrary.bookreviews@gmail.com',
       password: '123',
       role: 'founder',
       newsletterOptIn: true,
@@ -696,7 +775,8 @@ export default function App() {
   const [lang, setLang] = useState('pt');
   const t = UI_TEXT[lang];
 
-  const [currentUserId, setCurrentUserId] = useState('user-founder');
+  // Começa sempre sem sessão iniciada para mostrar o ecrã de Login/Registo
+  const [currentUserId, setCurrentUserId] = useState(null);
   const [authMode, setAuthMode] = useState('login');
   const [authForm, setAuthForm] = useState({
     name: '',
@@ -714,9 +794,11 @@ export default function App() {
     [appState.users, currentUserId]
   );
 
+  // Apenas o email oficial de administração tem acesso ao painel de Admin
+  const isFounder =
+    currentUser?.email?.toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
   const isCreatorOrFounder =
-    currentUser?.role === 'creator' || currentUser?.role === 'founder';
-  const isFounder = currentUser?.role === 'founder';
+    currentUser?.role === 'creator' || isFounder;
 
   const [activeTab, setActiveTab] = useState('shelf');
   const [toastMessage, setToastMessage] = useState('');
@@ -832,6 +914,151 @@ export default function App() {
   const [buddySpoilerLimit, setBuddySpoilerLimit] = useState(160);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
   const [buddyCommentInput, setBuddyCommentInput] = useState({ page: 120, text: '' });
+  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+
+  // ==========================================================================
+  // SINCRONIZAÇÃO COM SUPABASE (PERFIS, LIVROS, AFILIADOS & FEED)
+  // ==========================================================================
+  const syncFromSupabase = async (activeAuthUserId = null) => {
+    if (!supabase) return;
+    setIsSyncingCloud(true);
+    try {
+      const [
+        { data: dbProfiles },
+        { data: dbBooks },
+        { data: dbAffiliates },
+        { data: dbFeed }
+      ] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('books').select('*').order('updated_at', { ascending: false }),
+        supabase.from('affiliate_links').select('*').order('created_at', { ascending: false }),
+        supabase.from('feed_posts').select('*').order('created_at', { ascending: false })
+      ]);
+
+      setAppState((prev) => {
+        const mappedUsers =
+          dbProfiles && dbProfiles.length > 0
+            ? dbProfiles.map((p) => ({
+                id: p.id,
+                name: p.name,
+                handle: p.handle,
+                email: p.email,
+                password: '',
+                role: p.role || 'reader',
+                newsletterOptIn: p.newsletter_opt_in ?? true,
+                avatarId: p.avatar_id || 'vinyl',
+                bio: p.bio || '',
+                annualGoal: p.annual_goal || 20,
+                pagesPerHour: 42,
+                readingDays: [new Date().toISOString().slice(0, 10)],
+                customLists: Array.isArray(p.custom_lists)
+                  ? p.custom_lists
+                  : ['Leitura de Inverno'],
+                promoCodes: [],
+                joinedAt: (p.created_at || '').slice(0, 10)
+              }))
+            : prev.users;
+
+        const mappedBooks =
+          dbBooks && dbBooks.length > 0
+            ? dbBooks.map((b, idx) => ({
+                id: b.id,
+                userId: b.user_id,
+                title: b.title,
+                author: b.author,
+                coverUrl: b.cover_url || '',
+                totalPages: b.total_pages || 300,
+                currentPage: b.current_page || 0,
+                status: b.status || 'tbr',
+                format: 'physical',
+                isPrivate: Boolean(b.is_private),
+                rating: b.rating || 0,
+                mood: b.mood || 'lareira',
+                tropes: Array.isArray(b.tropes) ? b.tropes : [],
+                customLists: Array.isArray(b.custom_lists) ? b.custom_lists : [],
+                favoriteQuote: '',
+                affiliateUrl: b.affiliate_url || '',
+                affiliateStore: b.affiliate_store || 'Comprar Livro',
+                isArc: false,
+                arcDeadline: '',
+                arcDeliverable: '',
+                paletteIndex: idx % VINTAGE_PALETTES.length,
+                emotionLogs: [],
+                updatedAt: b.updated_at ? new Date(b.updated_at).getTime() : Date.now()
+              }))
+            : prev.books;
+
+        const mappedAffiliates =
+          dbAffiliates && dbAffiliates.length > 0
+            ? dbAffiliates.map((a, idx) => {
+                const owner = mappedUsers.find((u) => u.id === a.creator_id);
+                return {
+                  id: a.id,
+                  creatorId: a.creator_id,
+                  creatorName: owner?.name || 'Criador(a)',
+                  creatorHandle: owner?.handle || '@groovyreads',
+                  title: a.title,
+                  author: a.author || '',
+                  coverUrl: a.cover_url || '',
+                  curatorNote: a.curator_note || '',
+                  affiliateUrl: a.affiliate_url,
+                  affiliateStore: a.affiliate_store || 'Comprar Livro',
+                  paletteIndex: idx % VINTAGE_PALETTES.length,
+                  featuredTag: 'Curadoria Clube',
+                  clicks: 0
+                };
+              })
+            : prev.creatorAffiliates;
+
+        const mappedFeed =
+          dbFeed && dbFeed.length > 0
+            ? dbFeed.map((fp, idx) => ({
+                id: fp.id,
+                userId: fp.user_id,
+                userName: fp.user_name || 'Membro',
+                userRole: 'reader',
+                avatarId: 'vinyl',
+                bookTitle: fp.book_title || '',
+                bookAuthor: '',
+                coverUrl: fp.cover_url || '',
+                paletteIndex: idx % VINTAGE_PALETTES.length,
+                actionText: fp.action_text || '',
+                note: fp.note || '',
+                emotionEmoji: '',
+                isQuote: false,
+                affiliateUrl: fp.affiliate_url || '',
+                affiliateStore: fp.affiliate_store || 'Comprar',
+                likes: fp.likes || 1,
+                createdAt: 'Nuvem'
+              }))
+            : prev.feedPosts;
+
+        return {
+          ...prev,
+          users: mappedUsers,
+          books: mappedBooks,
+          creatorAffiliates: mappedAffiliates,
+          feedPosts: mappedFeed
+        };
+      });
+
+      if (activeAuthUserId) {
+        setCurrentUserId(activeAuthUserId);
+      }
+    } catch (err) {
+      console.error('Erro ao sincronizar Supabase:', err);
+    } finally {
+      setIsSyncingCloud(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const uid = data?.session?.user?.id || null;
+      syncFromSupabase(uid);
+    });
+  }, []);
 
   // Livros do utilizador atual
   const userBooks = useMemo(
@@ -1131,6 +1358,43 @@ export default function App() {
       return { ...prev, books: updatedBooks, creatorAffiliates: updatedAffiliates };
     });
 
+    // Gravar na base de dados Supabase se estiver ligada
+    if (supabase) {
+      supabase
+        .from('books')
+        .upsert({
+          id: editingBook ? editingBook.id : undefined,
+          user_id: currentUser.id,
+          title: bookData.title,
+          author: bookData.author,
+          cover_url: bookData.coverUrl,
+          total_pages: bookData.totalPages,
+          current_page: bookData.currentPage,
+          status: bookData.status,
+          rating: bookData.rating,
+          mood: bookData.mood,
+          tropes: bookData.tropes,
+          custom_lists: bookData.customLists,
+          affiliate_url: bookData.affiliateUrl,
+          affiliate_store: bookData.affiliateStore,
+          is_private: bookData.isPrivate,
+          updated_at: new Date().toISOString()
+        })
+        .then(() => syncFromSupabase(currentUser.id));
+
+      if (isCreatorOrFounder && bookData.affiliateUrl && !bookData.isPrivate) {
+        supabase.from('affiliate_links').insert({
+          creator_id: currentUser.id,
+          title: bookData.title,
+          author: bookData.author,
+          cover_url: bookData.coverUrl,
+          curator_note: bookData.favoriteQuote || `Recomendado por ${currentUser.name}`,
+          affiliate_url: bookData.affiliateUrl,
+          affiliate_store: bookData.affiliateStore || 'Comprar Livro'
+        });
+      }
+    }
+
     if (bookForm.status === 'dnf' && (!editingBook || editingBook.status !== 'dnf')) {
       setShowBookModal(false);
       setDnfBookModal(bookData);
@@ -1328,6 +1592,40 @@ export default function App() {
       };
     });
 
+    // Sincronizar progresso e post no Supabase
+    if (supabase) {
+      supabase
+        .from('books')
+        .update({
+          current_page: newPage,
+          status: isFinished ? 'read' : progressBook.status === 'tbr' ? 'reading' : progressBook.status,
+          rating: isFinished ? progressForm.rating : progressBook.rating,
+          affiliate_url: effectiveAffiliateUrl,
+          affiliate_store: effectiveAffiliateStore,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', progressBook.id);
+
+      if (progressForm.shareToFeed && !progressBook.isPrivate) {
+        supabase
+          .from('feed_posts')
+          .insert({
+            user_id: currentUser.id,
+            user_name: currentUser.name,
+            book_title: progressBook.title,
+            cover_url: progressBook.coverUrl || '',
+            action_text: isFinished
+              ? `terminou de ler (${'★'.repeat(progressForm.rating)})`
+              : `avançou para a página ${newPage} (${percent}%)`,
+            note: progressForm.note.trim(),
+            affiliate_url: effectiveAffiliateUrl,
+            affiliate_store: effectiveAffiliateStore,
+            likes: 1
+          })
+          .then(() => syncFromSupabase(currentUser.id));
+      }
+    }
+
     setProgressBook(null);
     showNotification(
       isFinished
@@ -1461,14 +1759,36 @@ export default function App() {
       if (!found) {
         setAuthError(
           lang === 'en'
-            ? 'Email not found. Create an account or use a demo badge below.'
-            : 'Email não encontrado. Cria conta ou usa um dos acessos rápidos abaixo.'
+            ? 'Email not found. Please create a member card first.'
+            : 'Email não encontrado. Cria primeiro o teu cartão de sócio.'
         );
         return;
       }
+      if (found.password && found.password !== authForm.password) {
+        setAuthError(
+          lang === 'en'
+            ? 'Incorrect password. Please try again.'
+            : 'Palavra-passe incorreta. Tenta novamente.'
+        );
+        return;
+      }
+      setActiveTab('shelf');
       setCurrentUserId(found.id);
     } else {
-      if (!authForm.name.trim() || !authForm.email.trim()) return;
+      if (!authForm.name.trim() || !authForm.email.trim() || !authForm.password.trim()) return;
+      const emailExists = appState.users.some(
+        (u) => u.email.toLowerCase() === authForm.email.trim().toLowerCase()
+      );
+      if (emailExists) {
+        setAuthError(
+          lang === 'en'
+            ? 'This email is already registered. Please log in.'
+            : 'Este email já está registado. Inicia sessão na aba Entrar.'
+        );
+        return;
+      }
+      const isAdminEmail =
+        authForm.email.trim().toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
       const newUser = {
         id: `user-${Date.now()}`,
         name: authForm.name.trim(),
@@ -1478,10 +1798,10 @@ export default function App() {
             : `@${authForm.handle.trim()}`
           : `@${authForm.name.trim().toLowerCase().replace(/\s+/g, '')}`,
         email: authForm.email.trim(),
-        password: authForm.password || '123',
-        role: authForm.role,
+        password: authForm.password,
+        role: isAdminEmail ? 'founder' : authForm.role,
         newsletterOptIn: authForm.newsletterOptIn,
-        avatarId: authForm.role === 'creator' ? 'cassette' : 'vinyl',
+        avatarId: isAdminEmail ? 'vinyl' : authForm.role === 'creator' ? 'cassette' : 'book',
         bio:
           lang === 'en'
             ? 'Ready for the next great story!'
@@ -1494,6 +1814,7 @@ export default function App() {
         joinedAt: new Date().toISOString().slice(0, 10)
       };
       setAppState((prev) => ({ ...prev, users: [...prev.users, newUser] }));
+      setActiveTab('shelf');
       setCurrentUserId(newUser.id);
     }
   };
@@ -1632,29 +1953,6 @@ export default function App() {
                 : 'Registar Membro'}
             </button>
           </form>
-
-          <div className="pt-3 border-t border-[#3A2B22] space-y-2">
-            <p className="font-mono text-[10px] uppercase text-[#A89582] text-center">
-              {lang === 'en' ? 'Quick 1-Click Demo Access:' : 'Acesso Rápido 1-Clique (Demo):'}
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {appState.users.map((u) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => setCurrentUserId(u.id)}
-                  className="p-2 rounded-xl bg-[#17110E] hover:bg-[#2E221B] border border-[#3A2B22] text-center transition-all"
-                >
-                  <div className="text-base">
-                    {u.role === 'founder' ? '👑' : u.role === 'creator' ? '🎙️' : '📚'}
-                  </div>
-                  <div className="text-[10px] font-bold truncate text-[#FEF3C7]">
-                    {u.name.split(' ')[0]}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     );
@@ -1718,7 +2016,12 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setCurrentUserId(null)}
+              onClick={async () => {
+                if (supabase) {
+                  await supabase.auth.signOut();
+                }
+                setCurrentUserId(null);
+              }}
               title={t.logout}
               className="p-2 rounded-xl bg-[#231A15] hover:bg-[#2E221B] border border-[#4A372B] text-[#D6C5B3]"
             >
