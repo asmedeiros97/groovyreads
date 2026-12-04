@@ -69,7 +69,7 @@ function createSupabaseRestClient(url, key) {
         return { data: { session: null } };
       },
       async signUp({ email, password }) {
-        const res = await fetch(`${url}/auth/v1/signup`, {
+        const res = await fetch(url + '/auth/v1/signup', {
           method: 'POST',
           headers: { apikey: key, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
@@ -79,7 +79,7 @@ function createSupabaseRestClient(url, key) {
         return { ok: res.ok, data };
       },
       async signInWithPassword({ email, password }) {
-        const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+        const res = await fetch(url + '/auth/v1/token?grant_type=password', {
           method: 'POST',
           headers: { apikey: key, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
@@ -89,7 +89,7 @@ function createSupabaseRestClient(url, key) {
         return { ok: res.ok, data };
       },
       async resetPasswordForEmail(email, redirectTo) {
-        const res = await fetch(`${url}/auth/v1/recover`, {
+        const res = await fetch(url + '/auth/v1/recover', {
           method: 'POST',
           headers: { apikey: key, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, redirect_to: redirectTo })
@@ -99,11 +99,11 @@ function createSupabaseRestClient(url, key) {
       async updateUserPassword(newPassword, tokenOverride) {
         const token = tokenOverride || accessToken;
         if (!token) return { ok: false };
-        const res = await fetch(`${url}/auth/v1/user`, {
+        const res = await fetch(url + '/auth/v1/user', {
           method: 'PUT',
           headers: {
             apikey: key,
-            Authorization: `Bearer ${token}`,
+            Authorization: 'Bearer ' + token,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({ password: newPassword })
