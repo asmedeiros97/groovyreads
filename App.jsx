@@ -29,7 +29,8 @@ import {
   Dices,
   MessageCircle,
   UserPlus,
-  Send
+  Send,
+  Smartphone
 } from 'lucide-react';
 
 // ============================================================================
@@ -133,6 +134,7 @@ const supabase = createSupabaseRestClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ============================================================================
 
 const STORAGE_KEY = 'groovyreads_neon_purple_80s_v4';
+const SESSION_STORAGE_KEY = 'groovyreads_active_session_v1';
 
 // Email exclusivo com privilégios de Administração / Fundadora
 const FOUNDER_ADMIN_EMAIL = 's0fialibrary.bookreviews@gmail.com';
@@ -185,6 +187,7 @@ const UI_TEXT = {
     clubFeed: 'Feed do Clube',
     newBook: 'Novo Livro',
     inviteFriends: 'Convidar',
+    installAppBtn: 'App Telemóvel',
     tbrJarBtn: 'Sortear TBR',
     logout: 'Sair',
     annualGoal: 'Objetivo Anual',
@@ -259,6 +262,7 @@ const UI_TEXT = {
     clubFeed: 'Club Feed',
     newBook: 'Add Book',
     inviteFriends: 'Invite',
+    installAppBtn: 'Mobile App',
     tbrJarBtn: 'TBR Jar',
     logout: 'Log Out',
     annualGoal: 'Annual Goal',
@@ -827,8 +831,16 @@ export default function App() {
     return INITIAL_DATA;
   });
 
-  // Abre SEMPRE no ecrã de Login / Registo (sem entrar automaticamente como administradora)
-  const [currentUserId, setCurrentUserId] = useState(null);
+  // Mantém a sessão guardada no dispositivo até o utilizador clicar em "Sair"
+  const [currentUserId, setCurrentUserId] = useState(() => {
+    try {
+      const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+      return savedSession || null;
+    } catch (e) {
+      return null;
+    }
+  });
+  const [showInstallMobileModal, setShowInstallMobileModal] = useState(false);
   const [activeTab, setActiveTab] = useState('shelf');
   const [toastMessage, setToastMessage] = useState('');
 
@@ -977,6 +989,18 @@ export default function App() {
       // ignora erro de quota
     }
   }, [appState]);
+
+  useEffect(() => {
+    try {
+      if (currentUserId) {
+        localStorage.setItem(SESSION_STORAGE_KEY, currentUserId);
+      } else {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch (e) {
+      // ignora erro de storage
+    }
+  }, [currentUserId]);
 
   // Deteta se o utilizador abriu o link de recuperação de palavra-passe do Supabase
   useEffect(() => {
@@ -2336,6 +2360,15 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowInstallMobileModal(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#E879F9]/50 text-xs font-bold text-[#E879F9] flex items-center gap-1"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.installAppBtn}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleCopyInviteLink}
@@ -4878,38 +4911,17 @@ export default function App() {
 
             <div className="flex gap-2">
               {[
-                { id: 'neon80s', label: 'Roxo Neon' },
-                { id: 'cybercyan', label: 'Synthwave' },
-                { id: 'retroamber', label: 'Vinil Âmbar' }
-              ].map((th) => (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => setSocialCardTheme(th.id)}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold ${
-                    socialCardTheme === th.id
-                      ? 'bg-[#E879F9] text-[#0E0918]'
-                      : 'bg-[#0E0918] text-[#C4B5FD]'
-                  }`}
-                >
-                  {th.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              {[
-                { id: 'story', label: 'Story (9:16)' },
-                { id: 'post', label: 'Post (4:5)' }
+                { id: 'story', label: 'Story / TikTok (9:16)' },
+                { id: 'post', label: 'Post Feed (4:5)' }
               ].map((fmt) => (
                 <button
                   key={fmt.id}
                   type="button"
                   onClick={() => setSocialCardFormat(fmt.id)}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold ${
                     socialCardFormat === fmt.id
                       ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                      : 'bg-[#0E0918] text-[#C4B5FD]'
+                      : 'bg-[#0E0918] text-[#C4B5FD] border border-[#2D1D49]'
                   }`}
                 >
                   {fmt.label}
@@ -4917,10 +4929,31 @@ export default function App() {
               ))}
             </div>
 
-            <div className="flex justify-center bg-[#0E0918] p-3 rounded-2xl">
+            <div className="flex gap-2">
+              {[
+                { id: 'neon80s', label: 'Roxo Neon' },
+                { id: 'cybercyan', label: 'Ciano Night' },
+                { id: 'retroamber', label: 'Âmbar Retro' }
+              ].map((th) => (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => setSocialCardTheme(th.id)}
+                  className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold ${
+                    socialCardTheme === th.id
+                      ? 'bg-[#38BDF8] text-[#0E0918]'
+                      : 'bg-[#0E0918] text-[#A78BFA] border border-[#2D1D49]'
+                  }`}
+                >
+                  {th.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-center bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49]">
               <canvas
                 ref={canvasRef}
-                className="max-h-72 w-auto rounded-xl border border-[#2D1D49]"
+                className="max-h-72 w-auto rounded-xl shadow-lg"
               />
             </div>
 
@@ -4930,6 +4963,71 @@ export default function App() {
               className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4" /> Descarregar PNG
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL: INSTALAR APP NO TELEMÓVEL (iOS & ANDROID)
+         ====================================================================== */}
+      {showInstallMobileModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-[0_0_40px_rgba(232,121,249,0.25)]">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Smartphone className="w-5 h-5 text-[#E879F9]" />
+                <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+                  {lang === 'en'
+                    ? 'Install GroovyReads on Mobile'
+                    : 'Instalar GroovyReads no Telemóvel'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowInstallMobileModal(false)}
+                className="p-1 text-[#A78BFA]"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#C4B5FD]">
+              {lang === 'en'
+                ? 'GroovyReads is 100% mobile-responsive and works like a native app without needing the App Store or Google Play:'
+                : 'A GroovyReads é 100% adaptada a telemóveis e funciona como uma app nativa sem precisares da App Store ou Google Play:'}
+            </p>
+
+            <div className="space-y-3 text-xs">
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-1">
+                <span className="font-mono text-[11px] font-bold text-[#38BDF8]">
+                  🍎 iPhone / iPad (Safari)
+                </span>
+                <p className="text-[#FAF5FF]">
+                  {lang === 'en'
+                    ? '1. Open the club link in Safari. 2. Tap the Share icon (square with arrow) at the bottom. 3. Choose "Add to Home Screen".'
+                    : '1. Abre o link do clube no Safari. 2. Toca no ícone Partilhar (quadrado com seta para cima). 3. Escolhe "Adicionar ao ecrã principal".'}
+                </p>
+              </div>
+
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-1">
+                <span className="font-mono text-[11px] font-bold text-[#EC4899]">
+                  🤖 Android (Chrome)
+                </span>
+                <p className="text-[#FAF5FF]">
+                  {lang === 'en'
+                    ? '1. Open the club link in Chrome. 2. Tap the three dots (⋮) in the top right. 3. Choose "Add to Home screen" or "Install app".'
+                    : '1. Abre o link do clube no Chrome. 2. Toca nos três pontinhos (⋮) no canto superior direito. 3. Escolhe "Adicionar ao ecrã principal" ou "Instalar aplicação".'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstallMobileModal(false)}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+            >
+              {lang === 'en' ? 'Got it!' : 'Percebi!'}
             </button>
           </div>
         </div>
