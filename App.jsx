@@ -784,6 +784,9 @@ export default function App() {
     email: '',
     password: '',
     role: 'reader',
+    instagramHandle: '',
+    tiktokHandle: '',
+    youtubeHandle: '',
     annualGoal: 20,
     newsletterOptIn: true
   });
@@ -1789,14 +1792,29 @@ export default function App() {
       }
       const isAdminEmail =
         authForm.email.trim().toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
+      const formatSocialHandle = (val) => {
+        const clean = (val || '').trim();
+        if (!clean) return '';
+        return clean.startsWith('@') ? clean : `@${clean}`;
+      };
+      const igHandle = formatSocialHandle(authForm.instagramHandle);
+      const ttHandle = formatSocialHandle(authForm.tiktokHandle);
+      const ytHandle = formatSocialHandle(authForm.youtubeHandle);
+      const primaryHandle =
+        igHandle ||
+        ttHandle ||
+        ytHandle ||
+        (authForm.handle.trim()
+          ? formatSocialHandle(authForm.handle)
+          : `@${authForm.name.trim().toLowerCase().replace(/\s+/g, '')}`);
+
       const newUser = {
         id: `user-${Date.now()}`,
         name: authForm.name.trim(),
-        handle: authForm.handle.trim()
-          ? authForm.handle.startsWith('@')
-            ? authForm.handle.trim()
-            : `@${authForm.handle.trim()}`
-          : `@${authForm.name.trim().toLowerCase().replace(/\s+/g, '')}`,
+        handle: primaryHandle,
+        instagramHandle: igHandle,
+        tiktokHandle: ttHandle,
+        youtubeHandle: ytHandle,
         email: authForm.email.trim(),
         password: authForm.password,
         role: isAdminEmail ? 'founder' : authForm.role,
@@ -1880,26 +1898,89 @@ export default function App() {
                   onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-sm"
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={authForm.role}
-                    onChange={(e) => setAuthForm({ ...authForm, role: e.target.value })}
-                    className="px-3 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs font-bold text-[#FBBF24]"
-                  >
-                    <option value="reader">
-                      {lang === 'en' ? 'Reader Profile' : 'Perfil Leitor(a)'}
-                    </option>
-                    <option value="creator">
-                      {lang === 'en' ? 'Content Creator' : 'Criador(a) Conteúdo'}
-                    </option>
-                  </select>
+
+                {/* Escolha clara: Leitor(a) vs Criador(a) de Conteúdo */}
+                <div className="bg-[#17110E] border border-[#4A372B] rounded-xl p-3 space-y-2.5">
+                  <label className="block font-mono text-[11px] font-bold uppercase text-[#FBBF24]">
+                    {lang === 'en'
+                      ? 'Are you a bookish content creator?'
+                      : 'És criador(a) de conteúdo literário?'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAuthForm({ ...authForm, role: 'reader' })}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
+                        authForm.role === 'reader'
+                          ? 'bg-[#F97316] text-[#17110E] border-[#F97316]'
+                          : 'bg-[#231A15] text-[#D6C5B3] border-[#3A2B22]'
+                      }`}
+                    >
+                      📚 {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAuthForm({ ...authForm, role: 'creator' })}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
+                        authForm.role === 'creator'
+                          ? 'bg-[#F472B6] text-[#17110E] border-[#F472B6]'
+                          : 'bg-[#231A15] text-[#D6C5B3] border-[#3A2B22]'
+                      }`}
+                    >
+                      🎙️ {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
+                    </button>
+                  </div>
+
+                  {authForm.role === 'creator' && (
+                    <div className="pt-2 border-t border-[#2E221B] space-y-2">
+                      <p className="text-[11px] text-[#F472B6] font-semibold">
+                        {lang === 'en'
+                          ? 'Add your @ handles (at least one):'
+                          : 'Adiciona os teus @ (Instagram, TikTok ou YouTube):'}
+                      </p>
+                      <input
+                        type="text"
+                        placeholder="📸 Instagram / Bookstagram (@...)"
+                        value={authForm.instagramHandle}
+                        onChange={(e) =>
+                          setAuthForm({ ...authForm, instagramHandle: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="🎵 TikTok (@...)"
+                          value={authForm.tiktokHandle}
+                          onChange={(e) =>
+                            setAuthForm({ ...authForm, tiktokHandle: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="▶️ YouTube (@...)"
+                          value={authForm.youtubeHandle}
+                          onChange={(e) =>
+                            setAuthForm({ ...authForm, youtubeHandle: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 bg-[#17110E] border border-[#4A372B] rounded-xl px-3.5 py-2">
+                  <span className="text-xs text-[#D6C5B3]">
+                    {lang === 'en' ? '2026 Reading Goal (books):' : 'Meta de Leitura 2026 (livros):'}
+                  </span>
                   <input
                     type="number"
                     min="1"
                     value={authForm.annualGoal}
                     onChange={(e) => setAuthForm({ ...authForm, annualGoal: e.target.value })}
-                    placeholder="Meta anual"
-                    className="px-3 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                    className="w-20 px-2.5 py-1 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs font-bold text-[#FBBF24] text-center"
                   />
                 </div>
               </>
@@ -2093,6 +2174,27 @@ export default function App() {
                     </span>
                   )}
                 </div>
+                {(currentUser.instagramHandle ||
+                  currentUser.tiktokHandle ||
+                  currentUser.youtubeHandle) && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[11px] text-[#FBBF24]">
+                    {currentUser.instagramHandle && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                        📸 IG: {currentUser.instagramHandle}
+                      </span>
+                    )}
+                    {currentUser.tiktokHandle && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                        🎵 TikTok: {currentUser.tiktokHandle}
+                      </span>
+                    )}
+                    {currentUser.youtubeHandle && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                        ▶️ YT: {currentUser.youtubeHandle}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <p className="text-xs text-[#D6C5B3] max-w-xl">{currentUser.bio}</p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-[11px] text-[#A89582]">
@@ -2995,10 +3097,13 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   const rows = [
-                    ['Nome', 'Handle', 'Email', 'Perfil', 'Newsletter'],
+                    ['Nome', 'Handle Principal', 'Instagram', 'TikTok', 'YouTube', 'Email', 'Perfil', 'Newsletter'],
                     ...appState.users.map((u) => [
                       u.name,
                       u.handle,
+                      u.instagramHandle || '',
+                      u.tiktokHandle || '',
+                      u.youtubeHandle || '',
                       u.email,
                       u.role,
                       u.newsletterOptIn ? 'Sim' : 'Não'
@@ -3027,6 +3132,7 @@ export default function App() {
                     <th className="py-2">Nome</th>
                     <th className="py-2">Email</th>
                     <th className="py-2">Tipo</th>
+                    <th className="py-2">Redes (@)</th>
                     <th className="py-2">Newsletter</th>
                   </tr>
                 </thead>
@@ -3036,6 +3142,15 @@ export default function App() {
                       <td className="py-2.5 font-bold text-[#FEF3C7]">{u.name}</td>
                       <td className="py-2.5 font-mono text-[#F97316]">{u.email}</td>
                       <td className="py-2.5 capitalize">{u.role}</td>
+                      <td className="py-2.5 font-mono text-[11px] text-[#FBBF24]">
+                        {[
+                          u.instagramHandle && `IG: ${u.instagramHandle}`,
+                          u.tiktokHandle && `TT: ${u.tiktokHandle}`,
+                          u.youtubeHandle && `YT: ${u.youtubeHandle}`
+                        ]
+                          .filter(Boolean)
+                          .join(' • ') || u.handle}
+                      </td>
                       <td className="py-2.5">{u.newsletterOptIn ? '✅ Subscrito' : '—'}</td>
                     </tr>
                   ))}
