@@ -1865,15 +1865,21 @@ export default function App() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#0E0918] text-[#FAF5FF] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#181028] border border-[#C084FC]/35 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(168,85,247,0.2)] space-y-6">
+      <div
+        style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
+        className="min-h-screen bg-[#0E0918] text-[#FAF5FF] flex items-center justify-center p-4"
+      >
+        <div
+          style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
+          className="w-full max-w-md bg-[#181028] text-[#FAF5FF] border border-[#C084FC]/45 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(168,85,247,0.28)] space-y-6"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white font-black shadow-[0_0_15px_rgba(236,72,153,0.5)]">
                 <Disc className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-2xl font-black tracking-tight text-[#FAF5FF]">
+                <h1 className="font-serif text-2xl font-black tracking-tight text-white">
                   GroovyReads
                 </h1>
                 <p className="font-mono text-[10px] uppercase text-[#E879F9]">{t.tagline}</p>
@@ -1882,20 +1888,24 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
+              style={{ backgroundColor: '#0E0918', color: '#E879F9' }}
+              className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#C084FC]/50 font-mono text-xs font-bold text-[#E879F9]"
             >
               {lang === 'pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'}
             </button>
           </div>
 
-          <div className="flex bg-[#0E0918] p-1 rounded-xl border border-[#2D1D49]">
+          <div
+            style={{ backgroundColor: '#0E0918' }}
+            className="flex bg-[#0E0918] p-1 rounded-xl border border-[#3B265E]"
+          >
             <button
               type="button"
               onClick={() => setAuthMode('login')}
               className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
                 authMode === 'login'
                   ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                  : 'text-[#C4B5FD]'
+                  : 'text-[#E9D5FF] hover:text-white'
               }`}
             >
               {lang === 'en' ? 'Member Login' : 'Entrar no Clube'}
@@ -1906,7 +1916,7 @@ export default function App() {
               className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
                 authMode === 'register'
                   ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                  : 'text-[#C4B5FD]'
+                  : 'text-[#E9D5FF] hover:text-white'
               }`}
             >
               {lang === 'en' ? 'Create Account' : 'Criar Cartão de Sócio'}
@@ -1922,11 +1932,15 @@ export default function App() {
                   placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
                   value={authForm.name}
                   onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
+                  style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
                 />
 
                 {/* Escolha clara: Leitor(a) vs Criador(a) de Conteúdo */}
-                <div className="bg-[#0E0918] border border-[#3B265E] rounded-xl p-3 space-y-2.5">
+                <div
+                  style={{ backgroundColor: '#0E0918' }}
+                  className="bg-[#0E0918] border border-[#3B265E] rounded-xl p-3 space-y-2.5"
+                >
                   <label className="block font-mono text-[11px] font-bold uppercase text-[#E879F9]">
                     {lang === 'en'
                       ? 'Are you a bookish content creator?'
@@ -1939,7 +1953,7 @@ export default function App() {
                       className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
                         authForm.role === 'reader'
                           ? 'bg-[#A855F7] text-white border-[#A855F7]'
-                          : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
+                          : 'bg-[#181028] text-[#E9D5FF] border-[#3B265E]'
                       }`}
                     >
                       📚 {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
@@ -1950,7 +1964,7 @@ export default function App() {
                       className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
                         authForm.role === 'creator'
                           ? 'bg-[#EC4899] text-white border-[#EC4899]'
-                          : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
+                          : 'bg-[#181028] text-[#E9D5FF] border-[#3B265E]'
                       }`}
                     >
                       🎙️ {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
@@ -1971,7 +1985,8 @@ export default function App() {
                         onChange={(e) =>
                           setAuthForm({ ...authForm, instagramHandle: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
+                        style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
+                        className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
@@ -1981,7 +1996,8 @@ export default function App() {
                           onChange={(e) =>
                             setAuthForm({ ...authForm, tiktokHandle: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
+                          style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
+                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
                         />
                         <input
                           type="text"
@@ -1990,15 +2006,19 @@ export default function App() {
                           onChange={(e) =>
                             setAuthForm({ ...authForm, youtubeHandle: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
+                          style={{ backgroundColor: '#181028', color: '#FAF5FF' }}
+                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF] placeholder-[#A78BFA]"
                         />
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 bg-[#0E0918] border border-[#3B265E] rounded-xl px-3.5 py-2">
-                  <span className="text-xs text-[#C4B5FD]">
+                <div
+                  style={{ backgroundColor: '#0E0918' }}
+                  className="flex items-center justify-between gap-2 bg-[#0E0918] border border-[#3B265E] rounded-xl px-3.5 py-2"
+                >
+                  <span className="text-xs text-[#E9D5FF]">
                     {lang === 'en' ? '2026 Reading Goal (books):' : 'Meta de Leitura 2026 (livros):'}
                   </span>
                   <input
@@ -2006,6 +2026,7 @@ export default function App() {
                     min="1"
                     value={authForm.annualGoal}
                     onChange={(e) => setAuthForm({ ...authForm, annualGoal: e.target.value })}
+                    style={{ backgroundColor: '#181028', color: '#E879F9' }}
                     className="w-20 px-2.5 py-1 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9] text-center"
                   />
                 </div>
@@ -2018,7 +2039,8 @@ export default function App() {
               placeholder="Email"
               value={authForm.email}
               onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
+              style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
             />
             <input
               type="password"
@@ -2026,11 +2048,12 @@ export default function App() {
               placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
               value={authForm.password}
               onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
+              style={{ backgroundColor: '#0E0918', color: '#FAF5FF' }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] text-[#FAF5FF] placeholder-[#A78BFA] border border-[#3B265E] text-sm focus:outline-none focus:border-[#E879F9]"
             />
 
             {authMode === 'register' && (
-              <label className="flex items-center gap-2 text-xs text-[#C4B5FD] cursor-pointer pt-1">
+              <label className="flex items-center gap-2 text-xs text-[#E9D5FF] cursor-pointer pt-1">
                 <input
                   type="checkbox"
                   checked={authForm.newsletterOptIn}
