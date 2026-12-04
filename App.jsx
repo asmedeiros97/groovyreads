@@ -25,7 +25,11 @@ import {
   ExternalLink,
   ShoppingBag,
   Flame,
-  Heart
+  Heart,
+  Dices,
+  MessageCircle,
+  UserPlus,
+  Send
 } from 'lucide-react';
 
 // ============================================================================
@@ -105,25 +109,25 @@ const createSupabaseRestClient = (url, key) => {
 const supabase = createSupabaseRestClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ============================================================================
-// GROOVYREADS (EDIÇÃO DISCO / LIVRARIA INDIE ANOS 80 - PT / EN)
+// GROOVYREADS (EDIÇÃO SYNTHWAVE / ROXO NEON 80s - PT / EN)
 // ============================================================================
 
-const STORAGE_KEY = 'groovyreads_disco_80s_bilingual_v3';
+const STORAGE_KEY = 'groovyreads_neon_purple_80s_v4';
 
 // Email exclusivo com privilégios de Administração / Fundadora
 const FOUNDER_ADMIN_EMAIL = 's0fialibrary.bookreviews@gmail.com';
 
 const VINTAGE_PALETTES = [
-  { bg: 'from-[#F97316] to-[#B45309]', accent: '#FBBF24', text: '#FEF3C7' },
-  { bg: 'from-[#EC4899] to-[#831843]', accent: '#F472B6', text: '#FCE7F3' },
-  { bg: 'from-[#EAB308] to-[#854D0E]', accent: '#FDE047', text: '#FEF9C3' },
-  { bg: 'from-[#14B8A6] to-[#115E59]', accent: '#5EEAD4', text: '#CCFBF1' },
-  { bg: 'from-[#8B5CF6] to-[#4C1D95]', accent: '#C4B5FD', text: '#EDE9FE' }
+  { bg: 'from-[#9333EA] to-[#4C1D95]', accent: '#E879F9', text: '#FAF5FF' },
+  { bg: 'from-[#EC4899] to-[#831843]', accent: '#F472B6', text: '#FDF2F8' },
+  { bg: 'from-[#7C3AED] to-[#1E1B4B]', accent: '#C084FC', text: '#F3E8FF' },
+  { bg: 'from-[#06B6D4] to-[#1E3A8A]', accent: '#38BDF8', text: '#ECFEFF' },
+  { bg: 'from-[#D946EF] to-[#701A75]', accent: '#F0ABFC', text: '#FDF4FF' }
 ];
 
 const UI_TEXT = {
   pt: {
-    tagline: 'Clube Literário & Diário de Leitura • Edição Vinil 80s',
+    tagline: 'Clube Literário & Diário de Leitura • Edição Neon 80s',
     myShelf: 'A Minha Estante',
     statsStreak: 'Estatísticas & Streak',
     creatorStudio: 'Estúdio Criador',
@@ -132,6 +136,8 @@ const UI_TEXT = {
     bookshop: 'Livraria & Links',
     newsletterAdmin: 'Newsletter & Admin',
     newBook: 'Novo Livro',
+    inviteFriends: 'Convidar',
+    tbrJarBtn: 'Sortear TBR',
     logout: 'Sair',
     annualGoal: 'Objetivo Anual',
     editGoal: 'Editar Meta',
@@ -141,7 +147,7 @@ const UI_TEXT = {
     days: 'dias',
     avgSpeed: 'Ritmo Médio',
     pagesPerHour: 'pág/h',
-    vinylTimerTitle: 'Modo Vinil 80s • Temporizador de Leitura',
+    vinylTimerTitle: 'Modo Vinil Neon • Temporizador de Leitura',
     vinylTimerSub: 'Liga o disco enquanto lês para medir o teu ritmo e estimar o tempo restante.',
     startSession: 'Iniciar Leitura',
     pauseSession: 'Pausar',
@@ -193,7 +199,7 @@ const UI_TEXT = {
     exportCsv: 'Exportar Lista (.CSV)'
   },
   en: {
-    tagline: 'Book Club & Reading Journal • 80s Vinyl Edition',
+    tagline: 'Book Club & Reading Journal • 80s Neon Edition',
     myShelf: 'My Bookshelf',
     statsStreak: 'Stats & Streak',
     creatorStudio: 'Creator Studio',
@@ -202,6 +208,8 @@ const UI_TEXT = {
     bookshop: 'Bookshop & Links',
     newsletterAdmin: 'Newsletter & Admin',
     newBook: 'Add Book',
+    inviteFriends: 'Invite',
+    tbrJarBtn: 'TBR Jar',
     logout: 'Log Out',
     annualGoal: 'Annual Goal',
     editGoal: 'Edit Goal',
@@ -211,7 +219,7 @@ const UI_TEXT = {
     days: 'days',
     avgSpeed: 'Reading Pace',
     pagesPerHour: 'pgs/hr',
-    vinylTimerTitle: '80s Vinyl Mode • Reading Timer',
+    vinylTimerTitle: 'Neon Vinyl Mode • Reading Timer',
     vinylTimerSub: 'Spin the record while reading to track your speed and estimate time left.',
     startSession: 'Start Reading',
     pauseSession: 'Pause',
@@ -326,11 +334,11 @@ const DNF_REASONS = [
 ];
 
 const AVATARS = [
-  { id: 'cassette', label: 'Cassete 80s', emoji: '📼', bg: 'from-[#F97316] to-[#EC4899]' },
-  { id: 'vinyl', label: 'Vinil Disco', emoji: '🪩', bg: 'from-[#FBBF24] to-[#F97316]' },
-  { id: 'book', label: 'Livraria Indie', emoji: '📚', bg: 'from-[#14B8A6] to-[#0D9488]' },
-  { id: 'coffee', label: 'Café & Páginas', emoji: '☕', bg: 'from-[#D97706] to-[#92400E]' },
-  { id: 'stars', label: 'Noite Estrelada', emoji: '✨', bg: 'from-[#A855F7] to-[#EC4899]' }
+  { id: 'cassette', label: 'Cassete 80s', emoji: '📼', bg: 'from-[#A855F7] to-[#EC4899]' },
+  { id: 'vinyl', label: 'Vinil Neon', emoji: '🪩', bg: 'from-[#C084FC] to-[#EC4899]' },
+  { id: 'book', label: 'Livraria Indie', emoji: '📚', bg: 'from-[#38BDF8] to-[#8B5CF6]' },
+  { id: 'coffee', label: 'Café & Páginas', emoji: '☕', bg: 'from-[#9333EA] to-[#4C1D95]' },
+  { id: 'stars', label: 'Noite Estrelada', emoji: '✨', bg: 'from-[#E879F9] to-[#7C3AED]' }
 ];
 
 const INITIAL_DATA = {
@@ -656,6 +664,13 @@ const INITIAL_DATA = {
       affiliateUrl: 'https://www.wook.pt/pesquisa?keyword=Divine+Rivals+Rebecca+Ross',
       affiliateStore: 'Comprar na Wook',
       likes: 14,
+      comments: [
+        {
+          id: 'fc-1',
+          userName: 'Clara Páginas',
+          text: 'Esse livro é perfeito! Prepara os lenços para o final 😭✨'
+        }
+      ],
       createdAt: 'Há 1 hora'
     },
     {
@@ -675,6 +690,7 @@ const INITIAL_DATA = {
       affiliateUrl: 'https://www.bertrand.pt/pesquisa/The+Fine+Print+Lauren+Asher',
       affiliateStore: 'Comprar na Bertrand',
       likes: 9,
+      comments: [],
       createdAt: 'Há 3 horas'
     }
   ]
@@ -700,7 +716,7 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
 
   return (
     <div
-      className={`relative ${dimensions} rounded-lg overflow-hidden shrink-0 shadow-[0_6px_16px_rgba(0,0,0,0.65)] border border-[#FBBF24]/30 group select-none bg-[#17110E]`}
+      className={`relative ${dimensions} rounded-lg overflow-hidden shrink-0 shadow-[0_6px_20px_rgba(168,85,247,0.28)] border border-[#C084FC]/40 group select-none bg-[#0E0918]`}
     >
       {coverUrl && !imgError ? (
         <img
@@ -715,7 +731,7 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
         >
           <div className="border border-white/25 rounded p-1.5 h-full flex flex-col justify-between">
             <span className="font-mono text-[8px] uppercase tracking-widest text-white/75 truncate">
-              80s Edition
+              80s Neon
             </span>
             <p className="font-serif font-bold text-[10px] leading-tight text-white line-clamp-3">
               {title}
@@ -733,7 +749,7 @@ function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md'
             onEditCover();
           }}
           title="Alterar capa"
-          className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[#FBBF24] p-1"
+          className="absolute inset-0 bg-[#0E0918]/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[#E879F9] p-1"
         >
           <Camera className="w-4 h-4" />
           <span className="font-mono text-[8px] uppercase font-bold tracking-wider text-center leading-tight">
@@ -896,9 +912,19 @@ export default function App() {
 
   // Modal Estúdio de Cartões Social (PNG Canvas)
   const [socialCardModal, setSocialCardModal] = useState(null);
-  const [socialCardTheme, setSocialCardTheme] = useState('vinyl80s');
+  const [socialCardTheme, setSocialCardTheme] = useState('neon80s');
   const [socialCardFormat, setSocialCardFormat] = useState('story');
   const canvasRef = useRef(null);
+
+  // Modal Roleta TBR Jar
+  const [showTbrJarModal, setShowTbrJarModal] = useState(false);
+  const [tbrJarMaxPages, setTbrJarMaxPages] = useState('');
+  const [tbrJarTrope, setTbrJarTrope] = useState('');
+  const [tbrJarSpinning, setTbrJarSpinning] = useState(false);
+  const [tbrJarPickedBook, setTbrJarPickedBook] = useState(null);
+
+  // Comentários no Feed do Clube
+  const [feedCommentDrafts, setFeedCommentDrafts] = useState({});
 
   // Estados de Criador (Links de Afiliada & Promo Codes & Buddy Read)
   const [showAddAffiliateModal, setShowAddAffiliateModal] = useState(false);
@@ -1653,11 +1679,11 @@ export default function App() {
     canvas.height = isStory ? 960 : 675;
 
     const themes = {
-      vinyl80s: { bg1: '#17110E', bg2: '#2E1810', accent: '#FBBF24', text: '#FEF3C7', sub: '#F97316' },
-      sunset: { bg1: '#3B0764', bg2: '#9D174D', accent: '#FDE047', text: '#FDF2F8', sub: '#F472B6' },
-      paper70s: { bg1: '#F5EFE6', bg2: '#E7D8C9', accent: '#B45309', text: '#292524', sub: '#D97706' }
+      neon80s: { bg1: '#0E0918', bg2: '#3B0764', accent: '#E879F9', text: '#FAF5FF', sub: '#EC4899' },
+      cybercyan: { bg1: '#090D16', bg2: '#1E1B4B', accent: '#38BDF8', text: '#F0F9FF', sub: '#C084FC' },
+      retroamber: { bg1: '#17110E', bg2: '#2E1810', accent: '#FBBF24', text: '#FEF3C7', sub: '#F97316' }
     };
-    const th = themes[socialCardTheme] || themes.vinyl80s;
+    const th = themes[socialCardTheme] || themes.neon80s;
 
     const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
     grad.addColorStop(0, th.bg1);
@@ -1839,37 +1865,37 @@ export default function App() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#17110E] text-[#FEF3C7] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#231A15] border border-[#FBBF24]/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="min-h-screen bg-[#0E0918] text-[#FAF5FF] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[#181028] border border-[#C084FC]/35 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(168,85,247,0.2)] space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F97316] to-[#EC4899] flex items-center justify-center text-[#17110E] font-black">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white font-black shadow-[0_0_15px_rgba(236,72,153,0.5)]">
                 <Disc className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-2xl font-black tracking-tight text-[#FEF3C7]">
+                <h1 className="font-serif text-2xl font-black tracking-tight text-[#FAF5FF]">
                   GroovyReads
                 </h1>
-                <p className="font-mono text-[10px] uppercase text-[#FBBF24]">{t.tagline}</p>
+                <p className="font-mono text-[10px] uppercase text-[#E879F9]">{t.tagline}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              className="px-2.5 py-1 rounded-lg bg-[#17110E] border border-[#4A372B] font-mono text-xs font-bold text-[#FBBF24]"
+              className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
             >
               {lang === 'pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'}
             </button>
           </div>
 
-          <div className="flex bg-[#17110E] p-1 rounded-xl border border-[#3A2B22]">
+          <div className="flex bg-[#0E0918] p-1 rounded-xl border border-[#2D1D49]">
             <button
               type="button"
               onClick={() => setAuthMode('login')}
               className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
                 authMode === 'login'
-                  ? 'bg-[#F97316] text-[#17110E]'
-                  : 'text-[#D6C5B3]'
+                  ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                  : 'text-[#C4B5FD]'
               }`}
             >
               {lang === 'en' ? 'Member Login' : 'Entrar no Clube'}
@@ -1879,8 +1905,8 @@ export default function App() {
               onClick={() => setAuthMode('register')}
               className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
                 authMode === 'register'
-                  ? 'bg-[#F97316] text-[#17110E]'
-                  : 'text-[#D6C5B3]'
+                  ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                  : 'text-[#C4B5FD]'
               }`}
             >
               {lang === 'en' ? 'Create Account' : 'Criar Cartão de Sócio'}
@@ -1896,12 +1922,12 @@ export default function App() {
                   placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
                   value={authForm.name}
                   onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
                 />
 
                 {/* Escolha clara: Leitor(a) vs Criador(a) de Conteúdo */}
-                <div className="bg-[#17110E] border border-[#4A372B] rounded-xl p-3 space-y-2.5">
-                  <label className="block font-mono text-[11px] font-bold uppercase text-[#FBBF24]">
+                <div className="bg-[#0E0918] border border-[#3B265E] rounded-xl p-3 space-y-2.5">
+                  <label className="block font-mono text-[11px] font-bold uppercase text-[#E879F9]">
                     {lang === 'en'
                       ? 'Are you a bookish content creator?'
                       : 'És criador(a) de conteúdo literário?'}
@@ -1912,8 +1938,8 @@ export default function App() {
                       onClick={() => setAuthForm({ ...authForm, role: 'reader' })}
                       className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
                         authForm.role === 'reader'
-                          ? 'bg-[#F97316] text-[#17110E] border-[#F97316]'
-                          : 'bg-[#231A15] text-[#D6C5B3] border-[#3A2B22]'
+                          ? 'bg-[#A855F7] text-white border-[#A855F7]'
+                          : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
                       }`}
                     >
                       📚 {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
@@ -1923,8 +1949,8 @@ export default function App() {
                       onClick={() => setAuthForm({ ...authForm, role: 'creator' })}
                       className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all ${
                         authForm.role === 'creator'
-                          ? 'bg-[#F472B6] text-[#17110E] border-[#F472B6]'
-                          : 'bg-[#231A15] text-[#D6C5B3] border-[#3A2B22]'
+                          ? 'bg-[#EC4899] text-white border-[#EC4899]'
+                          : 'bg-[#181028] text-[#C4B5FD] border-[#2D1D49]'
                       }`}
                     >
                       🎙️ {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
@@ -1932,7 +1958,7 @@ export default function App() {
                   </div>
 
                   {authForm.role === 'creator' && (
-                    <div className="pt-2 border-t border-[#2E221B] space-y-2">
+                    <div className="pt-2 border-t border-[#26183E] space-y-2">
                       <p className="text-[11px] text-[#F472B6] font-semibold">
                         {lang === 'en'
                           ? 'Add your @ handles (at least one):'
@@ -1945,7 +1971,7 @@ export default function App() {
                         onChange={(e) =>
                           setAuthForm({ ...authForm, instagramHandle: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                        className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
@@ -1955,7 +1981,7 @@ export default function App() {
                           onChange={(e) =>
                             setAuthForm({ ...authForm, tiktokHandle: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                         />
                         <input
                           type="text"
@@ -1964,15 +1990,15 @@ export default function App() {
                           onChange={(e) =>
                             setAuthForm({ ...authForm, youtubeHandle: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                          className="w-full px-3 py-2 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                         />
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 bg-[#17110E] border border-[#4A372B] rounded-xl px-3.5 py-2">
-                  <span className="text-xs text-[#D6C5B3]">
+                <div className="flex items-center justify-between gap-2 bg-[#0E0918] border border-[#3B265E] rounded-xl px-3.5 py-2">
+                  <span className="text-xs text-[#C4B5FD]">
                     {lang === 'en' ? '2026 Reading Goal (books):' : 'Meta de Leitura 2026 (livros):'}
                   </span>
                   <input
@@ -1980,7 +2006,7 @@ export default function App() {
                     min="1"
                     value={authForm.annualGoal}
                     onChange={(e) => setAuthForm({ ...authForm, annualGoal: e.target.value })}
-                    className="w-20 px-2.5 py-1 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs font-bold text-[#FBBF24] text-center"
+                    className="w-20 px-2.5 py-1 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9] text-center"
                   />
                 </div>
               </>
@@ -1992,7 +2018,7 @@ export default function App() {
               placeholder="Email"
               value={authForm.email}
               onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
             />
             <input
               type="password"
@@ -2000,18 +2026,18 @@ export default function App() {
               placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
               value={authForm.password}
               onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-sm"
             />
 
             {authMode === 'register' && (
-              <label className="flex items-center gap-2 text-xs text-[#D6C5B3] cursor-pointer pt-1">
+              <label className="flex items-center gap-2 text-xs text-[#C4B5FD] cursor-pointer pt-1">
                 <input
                   type="checkbox"
                   checked={authForm.newsletterOptIn}
                   onChange={(e) =>
                     setAuthForm({ ...authForm, newsletterOptIn: e.target.checked })
                   }
-                  className="accent-[#F97316]"
+                  className="accent-[#EC4899]"
                 />
                 {lang === 'en'
                   ? 'Subscribe to the monthly Book Club newsletter'
@@ -2023,7 +2049,7 @@ export default function App() {
 
             <button
               type="submit"
-              className="w-full py-3 bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase tracking-wider rounded-xl"
+              className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)]"
             >
               {authMode === 'login'
                 ? lang === 'en'
@@ -2047,41 +2073,89 @@ export default function App() {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  // Sorteio da TBR Jar
+  const handleSpinTbrJar = () => {
+    const tbrPool = userBooks.filter((b) => {
+      if (b.status !== 'tbr') return false;
+      if (tbrJarMaxPages && Number(b.totalPages) > Number(tbrJarMaxPages)) return false;
+      if (tbrJarTrope && !(b.tropes || []).includes(tbrJarTrope)) return false;
+      return true;
+    });
+
+    if (tbrPool.length === 0) {
+      showNotification(
+        lang === 'en'
+          ? 'No TBR books match those filters!'
+          : 'Nenhum livro na tua TBR corresponde a esses filtros!'
+      );
+      return;
+    }
+
+    setTbrJarSpinning(true);
+    setTbrJarPickedBook(null);
+    setTimeout(() => {
+      const winner = tbrPool[Math.floor(Math.random() * tbrPool.length)];
+      setTbrJarPickedBook(winner);
+      setTbrJarSpinning(false);
+    }, 900);
+  };
+
+  const handleCopyInviteLink = () => {
+    const url = typeof window !== 'undefined' ? window.location.href : 'https://groovyreads.vercel.app';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(() => {});
+    }
+    showNotification(
+      lang === 'en'
+        ? 'Invite link copied! Ready to share with testers ✨'
+        : 'Link de convite copiado! Pronto a enviar aos testers ✨'
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#17110E] text-[#FEF3C7] pb-20 selection:bg-[#F97316] selection:text-[#17110E]">
+    <div className="min-h-screen bg-[#0E0918] text-[#FAF5FF] pb-20 selection:bg-[#EC4899] selection:text-white">
       {/* NOTIFICAÇÃO FLUTUANTE */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#231A15] border border-[#FBBF24] text-[#FEF3C7] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-bold">
-          <Sparkles className="w-4 h-4 text-[#FBBF24]" />
+        <div className="fixed bottom-5 right-5 z-50 bg-[#181028] border border-[#E879F9] text-[#FAF5FF] px-4 py-3 rounded-2xl shadow-[0_0_25px_rgba(232,121,249,0.4)] flex items-center gap-2 text-xs font-bold">
+          <Sparkles className="w-4 h-4 text-[#E879F9]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* CABEÇALHO PRINCIPAL */}
-      <header className="sticky top-0 z-30 bg-[#17110E]/95 backdrop-blur-md border-b border-[#3A2B22]">
+      <header className="sticky top-0 z-30 bg-[#0E0918]/95 backdrop-blur-md border-b border-[#2D1D49]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F97316] to-[#EC4899] flex items-center justify-center text-[#17110E] shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white shadow-[0_0_18px_rgba(168,85,247,0.5)]">
               <Disc className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-xl sm:text-2xl font-black tracking-tight text-[#FEF3C7]">
+                <h1 className="font-serif text-xl sm:text-2xl font-black tracking-tight text-[#FAF5FF]">
                   GroovyReads
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-[#2E221B] border border-[#FBBF24]/40 font-mono text-[10px] text-[#FBBF24]">
-                  80s FM
+                <span className="px-2 py-0.5 rounded-full bg-[#24163D] border border-[#E879F9]/50 font-mono text-[10px] text-[#E879F9]">
+                  NEON 80s
                 </span>
               </div>
-              <p className="hidden sm:block font-mono text-[10px] text-[#A89582]">{t.tagline}</p>
+              <p className="hidden sm:block font-mono text-[10px] text-[#A78BFA]">{t.tagline}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleCopyInviteLink}
+              className="px-2.5 py-1.5 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] text-xs font-bold text-[#38BDF8] flex items-center gap-1"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.inviteFriends}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              className="px-2.5 py-1.5 rounded-xl bg-[#231A15] hover:bg-[#2E221B] border border-[#4A372B] font-mono text-xs font-bold text-[#FBBF24]"
+              className="px-2.5 py-1.5 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
             >
               {lang === 'pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'}
             </button>
@@ -2089,7 +2163,7 @@ export default function App() {
             <button
               type="button"
               onClick={openNewBookModal}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md"
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_18px_rgba(236,72,153,0.4)]"
             >
               <Plus className="w-4 h-4" />
               <span>{t.newBook}</span>
@@ -2104,7 +2178,7 @@ export default function App() {
                 setCurrentUserId(null);
               }}
               title={t.logout}
-              className="p-2 rounded-xl bg-[#231A15] hover:bg-[#2E221B] border border-[#4A372B] text-[#D6C5B3]"
+              className="p-2 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] text-[#C4B5FD]"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -2135,8 +2209,8 @@ export default function App() {
                 onClick={() => setActiveTab(navItem.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
                   active
-                    ? 'bg-[#FBBF24] text-[#17110E] shadow-sm'
-                    : 'bg-[#231A15] text-[#D6C5B3] hover:bg-[#2E221B] border border-[#3A2B22]'
+                    ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.45)]'
+                    : 'bg-[#181028] text-[#C4B5FD] hover:bg-[#24163D] border border-[#2D1D49]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -2149,27 +2223,27 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
         {/* CARTÃO DE PERFIL & OBJETIVO ANUAL */}
-        <section className="bg-[#231A15] border border-[#3A2B22] rounded-3xl p-5 sm:p-6 shadow-xl">
+        <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
               <div
-                className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${userAvatar.bg} flex items-center justify-center text-3xl shadow-lg shrink-0`}
+                className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${userAvatar.bg} flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(168,85,247,0.4)] shrink-0`}
               >
                 {userAvatar.emoji}
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FEF3C7]">
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
                     {currentUser.name}
                   </h2>
-                  <span className="font-mono text-xs text-[#F97316]">{currentUser.handle}</span>
+                  <span className="font-mono text-xs text-[#E879F9]">{currentUser.handle}</span>
                   {currentUser.role === 'founder' && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#FBBF24]/20 border border-[#FBBF24] text-[#FBBF24] font-mono text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#E879F9]/20 border border-[#E879F9] text-[#E879F9] font-mono text-[10px] font-bold">
                       👑 Fundadora
                     </span>
                   )}
                   {currentUser.role === 'creator' && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#F472B6]/20 border border-[#F472B6] text-[#F472B6] font-mono text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8] text-[#38BDF8] font-mono text-[10px] font-bold">
                       🎙️ Criador(a)
                     </span>
                   )}
@@ -2177,41 +2251,41 @@ export default function App() {
                 {(currentUser.instagramHandle ||
                   currentUser.tiktokHandle ||
                   currentUser.youtubeHandle) && (
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[11px] text-[#FBBF24]">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[11px] text-[#E879F9]">
                     {currentUser.instagramHandle && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#0E0918] border border-[#2D1D49]">
                         📸 IG: {currentUser.instagramHandle}
                       </span>
                     )}
                     {currentUser.tiktokHandle && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#0E0918] border border-[#2D1D49]">
                         🎵 TikTok: {currentUser.tiktokHandle}
                       </span>
                     )}
                     {currentUser.youtubeHandle && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#17110E] border border-[#3A2B22]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#0E0918] border border-[#2D1D49]">
                         ▶️ YT: {currentUser.youtubeHandle}
                       </span>
                     )}
                   </div>
                 )}
-                <p className="text-xs text-[#D6C5B3] max-w-xl">{currentUser.bio}</p>
+                <p className="text-xs text-[#C4B5FD] max-w-xl">{currentUser.bio}</p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-[11px] text-[#A89582]">
+                <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-[11px] text-[#A78BFA]">
                   <span>
-                    📚 <strong className="text-[#FEF3C7]">{readBooksCount}</strong> {t.booksRead}
+                    📚 <strong className="text-[#FAF5FF]">{readBooksCount}</strong> {t.booksRead}
                   </span>
                   <span>
-                    📄 <strong className="text-[#FEF3C7]">{totalPagesRead}</strong> {t.pagesRead}
+                    📄 <strong className="text-[#FAF5FF]">{totalPagesRead}</strong> {t.pagesRead}
                   </span>
                   <span>
-                    🔥 <strong className="text-[#F97316]">{(currentUser.readingDays || []).length}</strong>{' '}
+                    🔥 <strong className="text-[#EC4899]">{(currentUser.readingDays || []).length}</strong>{' '}
                     {t.days}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSocialCardModal({ type: 'wrapped' })}
-                    className="text-[#FBBF24] hover:underline flex items-center gap-1 font-bold"
+                    className="text-[#38BDF8] hover:underline flex items-center gap-1 font-bold"
                   >
                     <Share2 className="w-3 h-3" /> Wrapped PNG
                   </button>
@@ -2220,9 +2294,9 @@ export default function App() {
             </div>
 
             {/* FICHA DO OBJETIVO ANUAL */}
-            <div className="bg-[#17110E] border border-[#FBBF24]/30 rounded-2xl p-4 min-w-[250px] space-y-2.5">
+            <div className="bg-[#0E0918] border border-[#C084FC]/35 rounded-2xl p-4 min-w-[250px] space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase font-bold text-[#FBBF24]">
+                <span className="font-mono text-[11px] uppercase font-bold text-[#E879F9]">
                   {t.annualGoal} 2026
                 </span>
                 <button
@@ -2231,23 +2305,23 @@ export default function App() {
                     setGoalInput(currentUser.annualGoal || 25);
                     setShowGoalModal(true);
                   }}
-                  className="font-mono text-[10px] text-[#A89582] hover:text-[#FEF3C7] underline"
+                  className="font-mono text-[10px] text-[#A78BFA] hover:text-[#FAF5FF] underline"
                 >
                   {t.editGoal}
                 </button>
               </div>
               <div className="flex items-baseline justify-between">
-                <span className="font-serif text-2xl font-black text-[#FEF3C7]">
+                <span className="font-serif text-2xl font-black text-[#FAF5FF]">
                   {readBooksCount}{' '}
-                  <span className="text-sm font-normal text-[#A89582]">
+                  <span className="text-sm font-normal text-[#A78BFA]">
                     / {currentUser.annualGoal}
                   </span>
                 </span>
-                <span className="font-mono text-sm font-bold text-[#F97316]">{goalPercent}%</span>
+                <span className="font-mono text-sm font-bold text-[#EC4899]">{goalPercent}%</span>
               </div>
-              <div className="w-full h-2.5 bg-[#2E221B] rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-[#24163D] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#F97316] to-[#FBBF24] rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#38BDF8] rounded-full transition-all duration-500"
                   style={{ width: `${goalPercent}%` }}
                 />
               </div>
@@ -2260,20 +2334,20 @@ export default function App() {
            ==================================================================== */}
         {activeTab === 'shelf' && (
           <div className="space-y-6">
-            {/* MODO VINIL 80s + FILTRO POR MOOD */}
+            {/* MODO VINIL NEON + FILTRO POR MOOD */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Temporizador Vinil */}
-              <div className="bg-[#231A15] border border-[#3A2B22] rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 flex flex-col justify-between gap-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Disc
-                      className={`w-5 h-5 text-[#F97316] ${timerRunning ? 'animate-spin' : ''}`}
+                      className={`w-5 h-5 text-[#EC4899] ${timerRunning ? 'animate-spin' : ''}`}
                     />
-                    <span className="font-mono text-xs font-bold text-[#FBBF24]">
+                    <span className="font-mono text-xs font-bold text-[#E879F9]">
                       {t.vinylTimerTitle}
                     </span>
                   </div>
-                  <span className="font-mono text-lg font-black text-[#FEF3C7]">
+                  <span className="font-mono text-lg font-black text-[#FAF5FF]">
                     {formatTimer(timerSeconds)}
                   </span>
                 </div>
@@ -2281,7 +2355,7 @@ export default function App() {
                 <select
                   value={timerBook?.id || ''}
                   onChange={(e) => setTimerBookId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                 >
                   {userBooks.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -2294,7 +2368,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setTimerRunning((r) => !r)}
-                    className="flex-1 py-2 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase flex items-center justify-center gap-1"
+                    className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1"
                   >
                     {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     {timerRunning ? t.pauseSession : t.startSession}
@@ -2307,7 +2381,7 @@ export default function App() {
                         setTimerSeconds(0);
                         if (timerBook) openProgressModal(timerBook);
                       }}
-                      className="px-3 py-2 rounded-xl bg-[#17110E] border border-[#FBBF24] text-[#FBBF24] text-xs font-bold"
+                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#38BDF8] text-[#38BDF8] text-xs font-bold"
                     >
                       {t.finishSession}
                     </button>
@@ -2316,16 +2390,16 @@ export default function App() {
               </div>
 
               {/* Filtro por Mood */}
-              <div className="lg:col-span-2 bg-[#231A15] border border-[#3A2B22] rounded-2xl p-4 space-y-3">
+              <div className="lg:col-span-2 bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-base font-bold text-[#FEF3C7]">
+                  <span className="font-serif text-base font-bold text-[#FAF5FF]">
                     {t.moodFilterTitle}
                   </span>
                   {selectedMoodFilter && (
                     <button
                       type="button"
                       onClick={() => setSelectedMoodFilter('')}
-                      className="font-mono text-[10px] text-[#F472B6] underline"
+                      className="font-mono text-[10px] text-[#EC4899] underline"
                     >
                       {t.clearFilter}
                     </button>
@@ -2341,8 +2415,8 @@ export default function App() {
                         onClick={() => setSelectedMoodFilter(isSel ? '' : m.id)}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                           isSel
-                            ? 'bg-[#F97316]/20 border-[#F97316] text-[#FEF3C7]'
-                            : 'bg-[#17110E] border-[#3A2B22] text-[#D6C5B3] hover:border-[#4A372B]'
+                            ? 'bg-[#A855F7]/25 border-[#E879F9] text-[#FAF5FF] shadow-[0_0_12px_rgba(232,121,249,0.25)]'
+                            : 'bg-[#0E0918] border-[#2D1D49] text-[#C4B5FD] hover:border-[#3B265E]'
                         }`}
                       >
                         <div className="text-lg">{m.emoji}</div>
@@ -2356,8 +2430,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* BARRA DE ESTANTES & LISTAS TEMÁTICAS */}
-            <div className="bg-[#231A15] border border-[#3A2B22] rounded-2xl p-4 space-y-3">
+            {/* BARRA DE ESTANTES & LISTAS TEMÁTICAS + TBR JAR */}
+            <div className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {[
@@ -2385,17 +2459,29 @@ export default function App() {
                       onClick={() => setShelfFilter(st.id)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                         shelfFilter === st.id
-                          ? 'bg-[#F97316] text-[#17110E]'
-                          : 'bg-[#17110E] text-[#D6C5B3] border border-[#3A2B22]'
+                          ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                          : 'bg-[#0E0918] text-[#C4B5FD] border border-[#2D1D49]'
                       }`}
                     >
                       {st.label}
                     </button>
                   ))}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTbrJarPickedBook(null);
+                      setShowTbrJarModal(true);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/50 text-[#38BDF8] text-xs font-black flex items-center gap-1"
+                  >
+                    <Dices className="w-3.5 h-3.5" />
+                    <span>{t.tbrJarBtn}</span>
+                  </button>
                 </div>
 
                 <div className="relative w-full sm:w-64">
-                  <Search className="w-3.5 h-3.5 text-[#A89582] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#A78BFA] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchShelfQuery}
@@ -2403,14 +2489,14 @@ export default function App() {
                     placeholder={
                       lang === 'en' ? 'Filter title, author, trope...' : 'Filtrar título, autor, trope...'
                     }
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                   />
                 </div>
               </div>
 
               {/* Listas Temáticas */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#2E221B]">
-                <span className="font-mono text-[10px] uppercase text-[#A89582]">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#26183E]">
+                <span className="font-mono text-[10px] uppercase text-[#A78BFA]">
                   {t.customLists}:
                 </span>
                 {(currentUser.customLists || []).map((listName) => {
@@ -2422,8 +2508,8 @@ export default function App() {
                       onClick={() => setSelectedCustomList(active ? '' : listName)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
                         active
-                          ? 'bg-[#FBBF24] text-[#17110E]'
-                          : 'bg-[#17110E] text-[#FBBF24] border border-[#FBBF24]/30'
+                          ? 'bg-[#E879F9] text-[#0E0918]'
+                          : 'bg-[#0E0918] text-[#E879F9] border border-[#E879F9]/30'
                       }`}
                     >
                       🏷️ {listName}
@@ -2436,7 +2522,7 @@ export default function App() {
                     setNewListName('');
                     setShowNewListModal(true);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-[#2E221B] hover:bg-[#3A2B22] text-[11px] font-bold text-[#FEF3C7]"
+                  className="px-2.5 py-1 rounded-lg bg-[#24163D] hover:bg-[#3B265E] text-[11px] font-bold text-[#FAF5FF]"
                 >
                   {t.newList}
                 </button>
@@ -2455,7 +2541,7 @@ export default function App() {
                 return (
                   <article
                     key={book.id}
-                    className="bg-[#231A15] border border-[#3A2B22] hover:border-[#FBBF24]/40 rounded-2xl p-4 flex gap-4 transition-all shadow-lg"
+                    className="bg-[#181028] border border-[#2D1D49] hover:border-[#E879F9]/50 rounded-2xl p-4 flex gap-4 transition-all shadow-lg"
                   >
                     <RetroBookCover
                       title={book.title}
@@ -2470,16 +2556,16 @@ export default function App() {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="font-serif text-base font-black text-[#FEF3C7] truncate">
+                            <h3 className="font-serif text-base font-black text-[#FAF5FF] truncate">
                               {book.title}
                             </h3>
-                            <p className="text-xs text-[#A89582] truncate">{book.author}</p>
+                            <p className="text-xs text-[#A78BFA] truncate">{book.author}</p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             {book.isPrivate && (
                               <span
                                 title={t.privateBadge}
-                                className="p-1 rounded-lg bg-[#17110E] text-[#A89582]"
+                                className="p-1 rounded-lg bg-[#0E0918] text-[#A78BFA]"
                               >
                                 <Lock className="w-3 h-3" />
                               </span>
@@ -2487,7 +2573,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => openEditBook(book)}
-                              className="p-1.5 rounded-lg bg-[#17110E] hover:bg-[#2E221B] text-[#D6C5B3]"
+                              className="p-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] text-[#C4B5FD]"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -2497,14 +2583,14 @@ export default function App() {
                         {/* Tropes & Mood */}
                         <div className="flex flex-wrap items-center gap-1 mt-2">
                           {moodObj && (
-                            <span className="px-2 py-0.5 rounded-md bg-[#17110E] text-[10px] text-[#FBBF24]">
+                            <span className="px-2 py-0.5 rounded-md bg-[#0E0918] text-[10px] text-[#38BDF8]">
                               {moodObj.emoji} {moodObj.label[lang]}
                             </span>
                           )}
                           {(book.tropes || []).slice(0, 2).map((tr) => (
                             <span
                               key={tr}
-                              className="px-2 py-0.5 rounded-md bg-[#2E221B] text-[10px] text-[#F472B6]"
+                              className="px-2 py-0.5 rounded-md bg-[#24163D] text-[10px] text-[#F472B6]"
                             >
                               #{tr}
                             </span>
@@ -2514,21 +2600,21 @@ export default function App() {
 
                       {/* Barra de progresso ou DNF */}
                       {book.status === 'dnf' ? (
-                        <div className="bg-[#17110E] border border-[#F472B6]/30 rounded-xl p-2 text-[11px] text-[#F472B6]">
+                        <div className="bg-[#0E0918] border border-[#EC4899]/35 rounded-xl p-2 text-[11px] text-[#F472B6]">
                           <strong>DNF (pág. {book.dnfInfo?.stoppedPage || book.currentPage}):</strong>{' '}
                           {book.dnfInfo?.reason || DNF_REASONS[0][lang]}
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[10px] text-[#D6C5B3]">
+                          <div className="flex items-center justify-between font-mono text-[10px] text-[#C4B5FD]">
                             <span>
                               {book.currentPage} / {book.totalPages} pág.
                             </span>
-                            <span className="text-[#FBBF24] font-bold">{pct}%</span>
+                            <span className="text-[#E879F9] font-bold">{pct}%</span>
                           </div>
-                          <div className="w-full h-2 bg-[#17110E] rounded-full overflow-hidden">
+                          <div className="w-full h-2 bg-[#0E0918] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-[#F97316] to-[#FBBF24]"
+                              className="h-full bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#38BDF8]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -2540,14 +2626,14 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openProgressModal(book)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#F97316] text-[#17110E] font-black text-[10px] uppercase"
+                          className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-[10px] uppercase"
                         >
                           {t.logProgress}
                         </button>
                         <button
                           type="button"
                           onClick={() => setSocialCardModal({ type: 'book', book })}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#17110E] hover:bg-[#2E221B] border border-[#3A2B22] text-[10px] font-bold text-[#FBBF24] flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] border border-[#2D1D49] text-[10px] font-bold text-[#E879F9] flex items-center gap-1"
                         >
                           <Share2 className="w-3 h-3" /> {t.shareCard}
                         </button>
@@ -2555,7 +2641,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => triggerDnfModal(book)}
-                            className="px-2 py-1.5 rounded-lg bg-[#17110E] hover:bg-[#2E221B] text-[10px] text-[#A89582]"
+                            className="px-2 py-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] text-[10px] text-[#A78BFA]"
                           >
                             DNF
                           </button>
@@ -2565,7 +2651,7 @@ export default function App() {
                             href={book.affiliateUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ml-auto px-2.5 py-1.5 rounded-lg bg-[#FBBF24]/15 border border-[#FBBF24]/50 text-[#FBBF24] text-[10px] font-bold flex items-center gap-1"
+                            className="ml-auto px-2.5 py-1.5 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/50 text-[#38BDF8] text-[10px] font-bold flex items-center gap-1"
                           >
                             <ExternalLink className="w-3 h-3" />
                             {book.affiliateStore || t.buyBook}
@@ -2584,13 +2670,13 @@ export default function App() {
             TAB 2: ESTATÍSTICAS & STREAK
            ==================================================================== */}
         {activeTab === 'stats' && (
-          <section className="bg-[#231A15] border border-[#3A2B22] rounded-3xl p-6 space-y-6">
+          <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl font-black text-[#FEF3C7]">{t.statsTitle}</h2>
+              <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">{t.statsTitle}</h2>
               <button
                 type="button"
                 onClick={() => setSocialCardModal({ type: 'wrapped' })}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 {t.exportWrapped}
@@ -2599,26 +2685,26 @@ export default function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Equalizador Mensal */}
-              <div className="bg-[#17110E] border border-[#3A2B22] rounded-2xl p-4 space-y-4">
-                <h3 className="font-mono text-xs uppercase font-bold text-[#FBBF24]">
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
+                <h3 className="font-mono text-xs uppercase font-bold text-[#E879F9]">
                   {t.monthlyBooks}
                 </h3>
                 <div className="flex items-end justify-between gap-2 h-40 pt-4">
                   {[2, 3, 1, 4, 2, 3, 5, 2, 3, 4, 2, readBooksCount].map((val, idx) => (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
                       <div
-                        className="w-full rounded-t-md bg-gradient-to-t from-[#F97316] to-[#FBBF24] transition-all"
+                        className="w-full rounded-t-md bg-gradient-to-t from-[#A855F7] via-[#EC4899] to-[#38BDF8] transition-all"
                         style={{ height: `${Math.min(100, val * 18)}%` }}
                       />
-                      <span className="font-mono text-[9px] text-[#A89582]">M{idx + 1}</span>
+                      <span className="font-mono text-[9px] text-[#A78BFA]">M{idx + 1}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Calendário de Streak */}
-              <div className="bg-[#17110E] border border-[#3A2B22] rounded-2xl p-4 space-y-4">
-                <h3 className="font-mono text-xs uppercase font-bold text-[#F472B6]">
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-4">
+                <h3 className="font-mono text-xs uppercase font-bold text-[#38BDF8]">
                   {t.habitCalendar}
                 </h3>
                 <div className="grid grid-cols-7 gap-2">
@@ -2629,8 +2715,8 @@ export default function App() {
                         key={i}
                         className={`h-8 rounded-lg flex items-center justify-center font-mono text-[10px] font-bold ${
                           active
-                            ? 'bg-[#F97316] text-[#17110E]'
-                            : 'bg-[#231A15] text-[#A89582] border border-[#2E221B]'
+                            ? 'bg-gradient-to-br from-[#A855F7] to-[#EC4899] text-white'
+                            : 'bg-[#181028] text-[#A78BFA] border border-[#26183E]'
                         }`}
                       >
                         {i + 1}
@@ -2651,7 +2737,7 @@ export default function App() {
             {appState.buddyReads.map((br) => (
               <div
                 key={br.id}
-                className="bg-[#231A15] border border-[#3A2B22] rounded-3xl p-6 space-y-5"
+                className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
@@ -2662,13 +2748,13 @@ export default function App() {
                       size="sm"
                     />
                     <div>
-                      <span className="font-mono text-[10px] uppercase text-[#F472B6] font-bold">
+                      <span className="font-mono text-[10px] uppercase text-[#EC4899] font-bold">
                         Buddy Read Oficial • Host: {br.hostName}
                       </span>
-                      <h3 className="font-serif text-xl font-black text-[#FEF3C7]">
+                      <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
                         {br.bookTitle}
                       </h3>
-                      <p className="text-xs text-[#A89582]">{br.bookAuthor}</p>
+                      <p className="text-xs text-[#A78BFA]">{br.bookAuthor}</p>
                     </div>
                   </div>
 
@@ -2677,7 +2763,7 @@ export default function App() {
                       href={br.affiliateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl bg-[#FBBF24] text-[#17110E] font-black text-xs uppercase flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       {br.affiliateStore}
@@ -2686,9 +2772,9 @@ export default function App() {
                 </div>
 
                 {/* Escudo Anti-Spoiler */}
-                <div className="bg-[#17110E] border border-[#FBBF24]/30 rounded-2xl p-4 space-y-2">
+                <div className="bg-[#0E0918] border border-[#E879F9]/35 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#FBBF24]">
+                    <span className="font-mono text-xs font-bold text-[#E879F9]">
                       🛡️ Escudo Anti-Spoiler — Estou na página: {buddySpoilerLimit}
                     </span>
                   </div>
@@ -2698,7 +2784,7 @@ export default function App() {
                     max="400"
                     value={buddySpoilerLimit}
                     onChange={(e) => setBuddySpoilerLimit(Number(e.target.value))}
-                    className="w-full accent-[#F97316]"
+                    className="w-full accent-[#EC4899]"
                   />
                 </div>
 
@@ -2709,17 +2795,17 @@ export default function App() {
                     return (
                       <div
                         key={c.id}
-                        className="bg-[#17110E] border border-[#3A2B22] rounded-2xl p-3.5 space-y-1.5"
+                        className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3.5 space-y-1.5"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#FEF3C7]">{c.userName}</span>
-                          <span className="font-mono text-[10px] text-[#F97316]">
+                          <span className="font-bold text-[#FAF5FF]">{c.userName}</span>
+                          <span className="font-mono text-[10px] text-[#EC4899]">
                             Pág. {c.page} • {c.createdAt}
                           </span>
                         </div>
                         {isSpoiler ? (
-                          <div className="flex items-center justify-between bg-[#231A15] p-2.5 rounded-xl">
-                            <span className="font-mono text-[11px] text-[#A89582]">
+                          <div className="flex items-center justify-between bg-[#181028] p-2.5 rounded-xl">
+                            <span className="font-mono text-[11px] text-[#A78BFA]">
                               🔒 Comentário bloqueado (acima da pág. {buddySpoilerLimit})
                             </span>
                             <button
@@ -2727,13 +2813,13 @@ export default function App() {
                               onClick={() =>
                                 setRevealedSpoilers((prev) => ({ ...prev, [c.id]: true }))
                               }
-                              className="text-[11px] font-bold text-[#FBBF24] underline"
+                              className="text-[11px] font-bold text-[#E879F9] underline"
                             >
                               Espreitar
                             </button>
                           </div>
                         ) : (
-                          <p className="text-xs text-[#D6C5B3]">{c.text}</p>
+                          <p className="text-xs text-[#C4B5FD]">{c.text}</p>
                         )}
                       </div>
                     );
@@ -2770,7 +2856,7 @@ export default function App() {
                     onChange={(e) =>
                       setBuddyCommentInput({ ...buddyCommentInput, page: e.target.value })
                     }
-                    className="w-24 px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-xs"
+                    className="w-24 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
                     placeholder="Pág."
                   />
                   <input
@@ -2780,11 +2866,11 @@ export default function App() {
                       setBuddyCommentInput({ ...buddyCommentInput, text: e.target.value })
                     }
                     placeholder="Comenta sem medo de dar spoilers..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
                   >
                     Enviar
                   </button>
@@ -2795,73 +2881,136 @@ export default function App() {
         )}
 
         {/* ====================================================================
-            TAB 4: FEED DO CLUBE
+            TAB 4: FEED DO CLUBE (COM LIKES & COMENTÁRIOS RÁPIDOS)
            ==================================================================== */}
         {activeTab === 'feed' && (
           <section className="space-y-4">
-            {appState.feedPosts.map((post) => (
-              <article
-                key={post.id}
-                className="bg-[#231A15] border border-[#3A2B22] rounded-2xl p-4 flex gap-4"
-              >
-                <RetroBookCover
-                  title={post.bookTitle}
-                  author={post.bookAuthor}
-                  coverUrl={post.coverUrl}
-                  paletteIndex={post.paletteIndex}
-                  size="sm"
-                />
-                <div className="flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-[#D6C5B3]">
-                      <strong className="text-[#FEF3C7]">{post.userName}</strong> {post.actionText}{' '}
-                      em <strong className="text-[#FBBF24]">{post.bookTitle}</strong>
-                    </p>
-                    <span className="font-mono text-[10px] text-[#A89582]">{post.createdAt}</span>
-                  </div>
+            {appState.feedPosts.map((post) => {
+              const postComments = post.comments || [];
+              const draftText = feedCommentDrafts[post.id] || '';
+              return (
+                <article
+                  key={post.id}
+                  className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 flex gap-4"
+                >
+                  <RetroBookCover
+                    title={post.bookTitle}
+                    author={post.bookAuthor}
+                    coverUrl={post.coverUrl}
+                    paletteIndex={post.paletteIndex}
+                    size="sm"
+                  />
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-[#C4B5FD]">
+                        <strong className="text-[#FAF5FF]">{post.userName}</strong> {post.actionText}{' '}
+                        em <strong className="text-[#E879F9]">{post.bookTitle}</strong>
+                      </p>
+                      <span className="font-mono text-[10px] text-[#A78BFA]">{post.createdAt}</span>
+                    </div>
 
-                  {post.note && (
-                    <p
-                      className={`text-xs p-3 rounded-xl bg-[#17110E] border border-[#2E221B] ${
-                        post.isQuote ? 'italic font-serif text-[#FBBF24]' : 'text-[#FEF3C7]'
-                      }`}
-                    >
-                      {post.emotionEmoji && <span className="mr-1.5">{post.emotionEmoji}</span>}
-                      {post.isQuote ? `"${post.note}"` : post.note}
-                    </p>
-                  )}
+                    {post.note && (
+                      <p
+                        className={`text-xs p-3 rounded-xl bg-[#0E0918] border border-[#26183E] ${
+                          post.isQuote ? 'italic font-serif text-[#E879F9]' : 'text-[#FAF5FF]'
+                        }`}
+                      >
+                        {post.emotionEmoji && <span className="mr-1.5">{post.emotionEmoji}</span>}
+                        {post.isQuote ? `"${post.note}"` : post.note}
+                      </p>
+                    )}
 
-                  <div className="flex items-center justify-between pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAppState((prev) => ({
+                              ...prev,
+                              feedPosts: prev.feedPosts.map((p) =>
+                                p.id === post.id ? { ...p, likes: p.likes + 1 } : p
+                              )
+                            }))
+                          }
+                          className="flex items-center gap-1 text-xs text-[#EC4899] font-bold"
+                        >
+                          <Heart className="w-3.5 h-3.5 fill-current" /> {post.likes}
+                        </button>
+                        <span className="flex items-center gap-1 text-xs text-[#A78BFA]">
+                          <MessageCircle className="w-3.5 h-3.5" /> {postComments.length}
+                        </span>
+                      </div>
+
+                      {post.affiliateUrl && (
+                        <a
+                          href={post.affiliateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          {post.affiliateStore || t.buyBook}
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Comentários no Post */}
+                    {postComments.length > 0 && (
+                      <div className="space-y-1.5 pt-1">
+                        {postComments.map((cm) => (
+                          <div
+                            key={cm.id}
+                            className="px-3 py-1.5 rounded-xl bg-[#0E0918]/80 text-[11px] text-[#C4B5FD]"
+                          >
+                            <strong className="text-[#E879F9]">{cm.userName}:</strong> {cm.text}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!draftText.trim()) return;
+                        const newReply = {
+                          id: `fc-${Date.now()}`,
+                          userName: currentUser.name,
+                          text: draftText.trim()
+                        };
                         setAppState((prev) => ({
                           ...prev,
                           feedPosts: prev.feedPosts.map((p) =>
-                            p.id === post.id ? { ...p, likes: p.likes + 1 } : p
+                            p.id === post.id
+                              ? { ...p, comments: [...(p.comments || []), newReply] }
+                              : p
                           )
-                        }))
-                      }
-                      className="flex items-center gap-1 text-xs text-[#F472B6] font-bold"
+                        }));
+                        setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
+                      }}
+                      className="flex gap-2 pt-1"
                     >
-                      <Heart className="w-3.5 h-3.5 fill-current" /> {post.likes}
-                    </button>
-
-                    {post.affiliateUrl && (
-                      <a
-                        href={post.affiliateUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1 rounded-lg bg-[#FBBF24]/15 border border-[#FBBF24]/40 text-[#FBBF24] text-[11px] font-bold flex items-center gap-1"
+                      <input
+                        type="text"
+                        value={draftText}
+                        onChange={(e) =>
+                          setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
+                        }
+                        placeholder={
+                          lang === 'en' ? 'Reply to this update...' : 'Comentar esta leitura...'
+                        }
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] text-[11px] text-[#FAF5FF]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-xl bg-[#24163D] hover:bg-[#3B265E] text-[#E879F9] text-xs font-bold"
                       >
-                        <ExternalLink className="w-3 h-3" />
-                        {post.affiliateStore || t.buyBook}
-                      </a>
-                    )}
+                        <Send className="w-3 h-3" />
+                      </button>
+                    </form>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </section>
         )}
 
@@ -2871,12 +3020,12 @@ export default function App() {
         {activeTab === 'bookshop' && (
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-black text-[#FEF3C7]">{t.bookshop}</h2>
+              <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">{t.bookshop}</h2>
               {isCreatorOrFounder && (
                 <button
                   type="button"
                   onClick={() => setShowAddAffiliateModal(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" /> Novo Link
                 </button>
@@ -2887,7 +3036,7 @@ export default function App() {
               {appState.creatorAffiliates.map((aff) => (
                 <div
                   key={aff.id}
-                  className="bg-[#231A15] border border-[#3A2B22] rounded-2xl p-4 flex flex-col justify-between gap-4"
+                  className="bg-[#181028] border border-[#2D1D49] rounded-2xl p-4 flex flex-col justify-between gap-4"
                 >
                   <div className="flex gap-3.5">
                     <RetroBookCover
@@ -2898,20 +3047,20 @@ export default function App() {
                       size="sm"
                     />
                     <div className="space-y-1 min-w-0">
-                      <span className="px-2 py-0.5 rounded-full bg-[#F97316]/20 text-[#F97316] font-mono text-[9px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-[#EC4899]/20 text-[#F472B6] font-mono text-[9px] font-bold">
                         {aff.featuredTag}
                       </span>
-                      <h3 className="font-serif text-base font-black text-[#FEF3C7] truncate">
+                      <h3 className="font-serif text-base font-black text-[#FAF5FF] truncate">
                         {aff.title}
                       </h3>
-                      <p className="text-xs text-[#A89582] truncate">{aff.author}</p>
-                      <p className="font-mono text-[10px] text-[#FBBF24]">
+                      <p className="text-xs text-[#A78BFA] truncate">{aff.author}</p>
+                      <p className="font-mono text-[10px] text-[#E879F9]">
                         Curadoria: {aff.creatorHandle}
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#D6C5B3] bg-[#17110E] p-3 rounded-xl">
+                  <p className="text-xs text-[#C4B5FD] bg-[#0E0918] p-3 rounded-xl">
                     "{aff.curatorNote}"
                   </p>
 
@@ -2919,7 +3068,7 @@ export default function App() {
                     href={aff.affiliateUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     {aff.affiliateStore}
@@ -2935,15 +3084,15 @@ export default function App() {
            ==================================================================== */}
         {activeTab === 'creator' && isCreatorOrFounder && (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-[#231A15] border border-[#3A2B22] rounded-3xl p-6 space-y-4">
+            <div className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl font-black text-[#FEF3C7]">
+                <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
                   {t.creatorLinksTitle}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowAddAffiliateModal(true)}
-                  className="px-3 py-1.5 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase"
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
                 >
                   + Link Afiliado
                 </button>
@@ -2955,11 +3104,11 @@ export default function App() {
                   .map((a) => (
                     <div
                       key={a.id}
-                      className="p-3 rounded-xl bg-[#17110E] border border-[#3A2B22] flex items-center justify-between gap-2"
+                      className="p-3 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#FEF3C7] truncate">{a.title}</p>
-                        <p className="font-mono text-[10px] text-[#FBBF24] truncate">
+                        <p className="text-xs font-bold text-[#FAF5FF] truncate">{a.title}</p>
+                        <p className="font-mono text-[10px] text-[#E879F9] truncate">
                           {a.affiliateUrl}
                         </p>
                       </div>
@@ -2980,7 +3129,7 @@ export default function App() {
               </div>
 
               {/* Códigos Promocionais */}
-              <div className="pt-4 border-t border-[#3A2B22] space-y-3">
+              <div className="pt-4 border-t border-[#2D1D49] space-y-3">
                 <h3 className="font-mono text-xs uppercase font-bold text-[#F472B6]">
                   Códigos de Desconto de Editoras
                 </h3>
@@ -3011,18 +3160,18 @@ export default function App() {
                     placeholder="Marca (Wook)"
                     value={newPromoForm.brand}
                     onChange={(e) => setNewPromoForm({ ...newPromoForm, brand: e.target.value })}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#17110E] border border-[#4A372B] text-xs"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#0E0918] border border-[#3B265E] text-xs"
                   />
                   <input
                     type="text"
                     placeholder="CÓDIGO"
                     value={newPromoForm.code}
                     onChange={(e) => setNewPromoForm({ ...newPromoForm, code: e.target.value })}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#17110E] border border-[#4A372B] font-mono text-xs"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded-lg bg-[#FBBF24] text-[#17110E] font-black text-xs uppercase"
+                    className="px-3 py-1.5 rounded-lg bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
                   >
                     Adicionar
                   </button>
@@ -3032,12 +3181,12 @@ export default function App() {
                   {(currentUser.promoCodes || []).map((pc) => (
                     <div
                       key={pc.id}
-                      className="px-3 py-2 rounded-xl bg-[#17110E] border border-[#FBBF24]/30 flex items-center justify-between text-xs"
+                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#E879F9]/30 flex items-center justify-between text-xs"
                     >
                       <span>
                         <strong>{pc.brand}:</strong> {pc.desc}
                       </span>
-                      <span className="font-mono font-black text-[#FBBF24]">{pc.code}</span>
+                      <span className="font-mono font-black text-[#E879F9]">{pc.code}</span>
                     </div>
                   ))}
                 </div>
@@ -3045,19 +3194,19 @@ export default function App() {
             </div>
 
             {/* Pré-visualização Link-in-Bio */}
-            <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl p-6 space-y-4">
+            <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl font-black text-[#FEF3C7]">{t.linkInBioTitle}</h2>
-                <span className="font-mono text-[11px] text-[#F97316]">
+                <h2 className="font-serif text-xl font-black text-[#FAF5FF]">{t.linkInBioTitle}</h2>
+                <span className="font-mono text-[11px] text-[#EC4899]">
                   groovyreads.pt/{currentUser.handle}
                 </span>
               </div>
 
-              <div className="bg-[#17110E] border border-[#3A2B22] rounded-2xl p-5 space-y-4 text-center">
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-5 space-y-4 text-center">
                 <div className="text-4xl">{userAvatar.emoji}</div>
                 <div>
-                  <h3 className="font-serif text-lg font-black text-[#FEF3C7]">{currentUser.name}</h3>
-                  <p className="text-xs text-[#A89582]">{currentUser.bio}</p>
+                  <h3 className="font-serif text-lg font-black text-[#FAF5FF]">{currentUser.name}</h3>
+                  <p className="text-xs text-[#A78BFA]">{currentUser.bio}</p>
                 </div>
 
                 <div className="space-y-2 text-left">
@@ -3069,10 +3218,10 @@ export default function App() {
                         href={a.affiliateUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block p-3 rounded-xl bg-[#231A15] hover:bg-[#2E221B] border border-[#FBBF24]/30 text-xs font-bold text-[#FEF3C7] flex items-center justify-between"
+                        className="block p-3 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#E879F9]/30 text-xs font-bold text-[#FAF5FF] flex items-center justify-between"
                       >
                         <span>📚 {a.title}</span>
-                        <span className="text-[#FBBF24]">{a.affiliateStore} →</span>
+                        <span className="text-[#38BDF8]">{a.affiliateStore} →</span>
                       </a>
                     ))}
                 </div>
@@ -3085,11 +3234,11 @@ export default function App() {
             TAB 7: NEWSLETTER & ADMIN (FUNDADORA)
            ==================================================================== */}
         {activeTab === 'admin' && isFounder && (
-          <section className="bg-[#231A15] border border-[#3A2B22] rounded-3xl p-6 space-y-4">
+          <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl font-black text-[#FEF3C7]">{t.newsletterTitle}</h2>
-                <p className="text-xs text-[#A89582]">
+                <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">{t.newsletterTitle}</h2>
+                <p className="text-xs text-[#A78BFA]">
                   Exporta os contactos registados para MailerLite, Brevo ou Substack.
                 </p>
               </div>
@@ -3118,7 +3267,7 @@ export default function App() {
                   a.click();
                   showNotification('Ficheiro CSV exportado!');
                 }}
-                className="px-4 py-2 rounded-xl bg-[#FBBF24] text-[#17110E] font-black text-xs uppercase flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 {t.exportCsv}
@@ -3127,7 +3276,7 @@ export default function App() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#3A2B22] font-mono text-[#A89582]">
+                <thead className="border-b border-[#2D1D49] font-mono text-[#A78BFA]">
                   <tr>
                     <th className="py-2">Nome</th>
                     <th className="py-2">Email</th>
@@ -3136,13 +3285,13 @@ export default function App() {
                     <th className="py-2">Newsletter</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#2E221B]">
+                <tbody className="divide-y divide-[#26183E]">
                   {appState.users.map((u) => (
                     <tr key={u.id}>
-                      <td className="py-2.5 font-bold text-[#FEF3C7]">{u.name}</td>
-                      <td className="py-2.5 font-mono text-[#F97316]">{u.email}</td>
+                      <td className="py-2.5 font-bold text-[#FAF5FF]">{u.name}</td>
+                      <td className="py-2.5 font-mono text-[#EC4899]">{u.email}</td>
                       <td className="py-2.5 capitalize">{u.role}</td>
-                      <td className="py-2.5 font-mono text-[11px] text-[#FBBF24]">
+                      <td className="py-2.5 font-mono text-[11px] text-[#38BDF8]">
                         {[
                           u.instagramHandle && `IG: ${u.instagramHandle}`,
                           u.tiktokHandle && `TT: ${u.tiktokHandle}`,
@@ -3162,13 +3311,131 @@ export default function App() {
       </main>
 
       {/* ======================================================================
+          MODAL: TBR JAR (ROLETA SORTEADORA DA TBR)
+         ====================================================================== */}
+      {showTbrJarModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-[0_0_40px_rgba(232,121,249,0.25)]">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Dices className="w-5 h-5 text-[#38BDF8]" />
+                <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+                  {lang === 'en' ? 'TBR Jar • Pick Next Read' : 'TBR Jar • Sortear Próxima Leitura'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTbrJarModal(false)}
+                className="p-1 text-[#A78BFA]"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                  {lang === 'en' ? 'Max Pages (optional):' : 'Máx. Páginas (opcional):'}
+                </label>
+                <input
+                  type="number"
+                  min="50"
+                  placeholder="Ex: 350"
+                  value={tbrJarMaxPages}
+                  onChange={(e) => setTbrJarMaxPages(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                  {lang === 'en' ? 'Trope (optional):' : 'Trope (opcional):'}
+                </label>
+                <select
+                  value={tbrJarTrope}
+                  onChange={(e) => setTbrJarTrope(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                >
+                  <option value="">{lang === 'en' ? 'Any Trope' : 'Qualquer Trope'}</option>
+                  {TROPES_LIST.map((tr) => (
+                    <option key={tr} value={tr}>
+                      {tr}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {tbrJarSpinning && (
+              <div className="py-8 text-center space-y-2">
+                <Disc className="w-10 h-10 text-[#EC4899] animate-spin mx-auto" />
+                <p className="font-mono text-xs text-[#E879F9]">
+                  {lang === 'en' ? 'Spinning your TBR...' : 'A rodar o frasco da TBR...'}
+                </p>
+              </div>
+            )}
+
+            {!tbrJarSpinning && tbrJarPickedBook && (
+              <div className="bg-[#0E0918] border border-[#38BDF8]/50 rounded-2xl p-4 flex items-center gap-4">
+                <RetroBookCover
+                  title={tbrJarPickedBook.title}
+                  author={tbrJarPickedBook.author}
+                  coverUrl={tbrJarPickedBook.coverUrl}
+                  paletteIndex={tbrJarPickedBook.paletteIndex}
+                  size="sm"
+                />
+                <div className="flex-1 min-w-0 space-y-1">
+                  <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
+                    ✨ {lang === 'en' ? 'Chosen Book!' : 'Livro Sorteado!'}
+                  </span>
+                  <h4 className="font-serif text-base font-black text-[#FAF5FF] truncate">
+                    {tbrJarPickedBook.title}
+                  </h4>
+                  <p className="text-xs text-[#A78BFA] truncate">
+                    {tbrJarPickedBook.author} • {tbrJarPickedBook.totalPages} pág.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppState((prev) => ({
+                        ...prev,
+                        books: prev.books.map((b) =>
+                          b.id === tbrJarPickedBook.id ? { ...b, status: 'reading' } : b
+                        )
+                      }));
+                      setShowTbrJarModal(false);
+                      showNotification(
+                        lang === 'en'
+                          ? 'Moved to Currently Reading!'
+                          : 'Movido para "A Ler"! Boa leitura ✨'
+                      );
+                    }}
+                    className="mt-1 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-[10px] uppercase"
+                  >
+                    {lang === 'en' ? 'Start Reading Now' : 'Começar a Ler Agora'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSpinTbrJar}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#38BDF8] text-white font-black text-xs uppercase tracking-wider"
+            >
+              🎲 {lang === 'en' ? 'Spin TBR Jar' : 'Sortear Livro da TBR'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
           MODAL: NOVO LIVRO / EDITAR LIVRO (COM LINK DE AFILIADO)
          ====================================================================== */}
       {showBookModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-xl p-6 space-y-4 my-8 shadow-2xl">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-xl p-6 space-y-4 my-8 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-xl font-black text-[#FEF3C7]">
+              <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
                 {editingBook
                   ? lang === 'en'
                     ? 'Edit Book'
@@ -3178,7 +3445,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowBookModal(false)}
-                className="p-1.5 rounded-xl bg-[#17110E] text-[#A89582]"
+                className="p-1.5 rounded-xl bg-[#0E0918] text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -3191,19 +3458,19 @@ export default function App() {
                 value={catalogSearchQuery}
                 onChange={(e) => setCatalogSearchQuery(e.target.value)}
                 placeholder={t.searchCatalogPlaceholder}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
               />
               <button
                 type="submit"
                 disabled={isSearchingCatalog}
-                className="px-3.5 py-2 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase"
+                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
               >
                 {isSearchingCatalog ? t.searching : t.searchBtn}
               </button>
             </form>
 
             {catalogResults.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-2 bg-[#17110E] rounded-xl border border-[#3A2B22]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-2 bg-[#0E0918] rounded-xl border border-[#2D1D49]">
                 {catalogResults.map((item) => (
                   <button
                     key={item.key}
@@ -3218,7 +3485,7 @@ export default function App() {
                       }));
                       setCatalogResults([]);
                     }}
-                    className="p-2 rounded-lg bg-[#231A15] hover:border-[#FBBF24] border border-[#3A2B22] flex items-center gap-2 text-left"
+                    className="p-2 rounded-lg bg-[#181028] hover:border-[#E879F9] border border-[#2D1D49] flex items-center gap-2 text-left"
                   >
                     <RetroBookCover
                       title={item.title}
@@ -3227,10 +3494,10 @@ export default function App() {
                       size="xs"
                     />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-[#FEF3C7] line-clamp-2">
+                      <p className="text-[10px] font-bold text-[#FAF5FF] line-clamp-2">
                         {item.title}
                       </p>
-                      <p className="text-[9px] text-[#A89582] truncate">{item.author}</p>
+                      <p className="text-[9px] text-[#A78BFA] truncate">{item.author}</p>
                     </div>
                   </button>
                 ))}
@@ -3245,7 +3512,7 @@ export default function App() {
                   placeholder={lang === 'en' ? 'Book Title' : 'Título do Livro'}
                   value={bookForm.title}
                   onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                 />
                 <input
                   type="text"
@@ -3253,7 +3520,7 @@ export default function App() {
                   placeholder={lang === 'en' ? 'Author' : 'Autor(a)'}
                   value={bookForm.author}
                   onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                 />
               </div>
 
@@ -3261,7 +3528,7 @@ export default function App() {
                 <select
                   value={bookForm.status}
                   onChange={(e) => setBookForm({ ...bookForm, status: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs font-bold text-[#FBBF24]"
+                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs font-bold text-[#E879F9]"
                 >
                   <option value="reading">{t.reading}</option>
                   <option value="tbr">{t.tbr}</option>
@@ -3274,7 +3541,7 @@ export default function App() {
                   placeholder="Total pág."
                   value={bookForm.totalPages}
                   onChange={(e) => setBookForm({ ...bookForm, totalPages: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                 />
                 <input
                   type="number"
@@ -3282,7 +3549,7 @@ export default function App() {
                   placeholder="Pág. atual"
                   value={bookForm.currentPage}
                   onChange={(e) => setBookForm({ ...bookForm, currentPage: e.target.value })}
-                  className="px-2.5 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                  className="px-2.5 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                 />
               </div>
 
@@ -3291,7 +3558,7 @@ export default function App() {
                 placeholder="URL da Capa (opcional)"
                 value={bookForm.coverUrl}
                 onChange={(e) => setBookForm({ ...bookForm, coverUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
               />
 
               {/* Mood & Tropes */}
@@ -3299,7 +3566,7 @@ export default function App() {
                 <select
                   value={bookForm.mood}
                   onChange={(e) => setBookForm({ ...bookForm, mood: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                 >
                   {MOODS.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -3325,8 +3592,8 @@ export default function App() {
                         }
                         className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
                           active
-                            ? 'bg-[#F472B6] text-[#17110E]'
-                            : 'bg-[#17110E] text-[#A89582] border border-[#3A2B22]'
+                            ? 'bg-[#EC4899] text-white'
+                            : 'bg-[#0E0918] text-[#A78BFA] border border-[#2D1D49]'
                         }`}
                       >
                         #{tr}
@@ -3338,10 +3605,10 @@ export default function App() {
 
               {/* ARC / Parceria + Link de Afiliada Direto (Exclusivo Criador/Fundadora) */}
               {isCreatorOrFounder && (
-                <div className="bg-[#17110E] border border-[#F472B6]/40 rounded-xl p-3 space-y-3">
+                <div className="bg-[#0E0918] border border-[#EC4899]/40 rounded-xl p-3 space-y-3">
                   <div className="space-y-2">
-                    <label className="block font-mono text-[11px] font-bold uppercase text-[#FBBF24] flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-[#F97316]" />
+                    <label className="block font-mono text-[11px] font-bold uppercase text-[#E879F9] flex items-center gap-1.5">
+                      <Link2 className="w-3.5 h-3.5 text-[#38BDF8]" />
                       {lang === 'en'
                         ? 'Direct Affiliate Link (Wook, Bertrand, Amazon...)'
                         : 'Link de Afiliado Direto (Wook, Bertrand, Amazon...)'}
@@ -3354,7 +3621,7 @@ export default function App() {
                           setBookForm({ ...bookForm, affiliateUrl: e.target.value })
                         }
                         placeholder="https://www.wook.pt/?a_aid=..."
-                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                       />
                       <input
                         type="text"
@@ -3365,23 +3632,18 @@ export default function App() {
                         placeholder={
                           lang === 'en' ? 'Button (e.g. Buy on Wook)' : 'Botão (ex: Comprar na Wook)'
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
                       />
                     </div>
-                    <p className="text-[10px] text-[#A89582]">
-                      {lang === 'en'
-                        ? 'Appears automatically on your shelf card, Club Feed updates & Club Bookshop.'
-                        : 'Aparece automaticamente no cartão da estante, nas atualizações do Feed e na Livraria do Clube.'}
-                    </p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#2E221B] space-y-2">
+                  <div className="pt-2 border-t border-[#26183E] space-y-2">
                     <label className="flex items-center gap-2 text-xs font-bold text-[#F472B6] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={bookForm.isArc}
                         onChange={(e) => setBookForm({ ...bookForm, isArc: e.target.checked })}
-                        className="accent-[#F472B6]"
+                        className="accent-[#EC4899]"
                       />
                       📅 {t.arcShelf}
                     </label>
@@ -3393,7 +3655,7 @@ export default function App() {
                           onChange={(e) =>
                             setBookForm({ ...bookForm, arcDeadline: e.target.value })
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
                         />
                         <input
                           type="text"
@@ -3402,7 +3664,7 @@ export default function App() {
                           onChange={(e) =>
                             setBookForm({ ...bookForm, arcDeliverable: e.target.value })
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
                         />
                       </div>
                     )}
@@ -3410,8 +3672,8 @@ export default function App() {
                 </div>
               )}
 
-              <div className="bg-[#17110E] border border-[#3A2B22] rounded-xl p-3 flex items-center justify-between gap-2">
-                <span className="text-xs text-[#D6C5B3]">{t.privacyLabel}</span>
+              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-xl p-3 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#C4B5FD]">{t.privacyLabel}</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -3419,8 +3681,8 @@ export default function App() {
                   }
                   className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1 ${
                     bookForm.isPrivate
-                      ? 'bg-[#2E221B] text-[#F472B6]'
-                      : 'bg-[#FBBF24]/20 text-[#FBBF24]'
+                      ? 'bg-[#24163D] text-[#F472B6]'
+                      : 'bg-[#E879F9]/20 text-[#E879F9]'
                   }`}
                 >
                   {bookForm.isPrivate ? (
@@ -3437,7 +3699,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase rounded-xl"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
               >
                 {lang === 'en' ? 'Save to Shelf' : 'Guardar na Estante'}
               </button>
@@ -3451,15 +3713,15 @@ export default function App() {
          ====================================================================== */}
       {progressBook && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FEF3C7] truncate">
+              <h3 className="font-serif text-lg font-black text-[#FAF5FF] truncate">
                 {progressBook.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setProgressBook(null)}
-                className="p-1 text-[#A89582]"
+                className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -3467,7 +3729,7 @@ export default function App() {
 
             <form onSubmit={handleSaveProgress} className="space-y-3">
               <div>
-                <label className="block font-mono text-xs text-[#FBBF24] mb-1">
+                <label className="block font-mono text-xs text-[#E879F9] mb-1">
                   {lang === 'en'
                     ? `Current Page (of ${progressBook.totalPages}):`
                     : `Página Atual (de ${progressBook.totalPages}):`}
@@ -3478,13 +3740,13 @@ export default function App() {
                   max={progressBook.totalPages}
                   value={progressForm.page}
                   onChange={(e) => setProgressForm({ ...progressForm, page: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-sm font-bold text-[#FEF3C7]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold text-[#FAF5FF]"
                 />
               </div>
 
               {/* Diário de Emoções */}
               <div className="space-y-1.5">
-                <span className="block text-xs text-[#D6C5B3]">{t.emotionPrompt}</span>
+                <span className="block text-xs text-[#C4B5FD]">{t.emotionPrompt}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {EMOTION_REACTIONS.map((em) => (
                     <button
@@ -3498,8 +3760,8 @@ export default function App() {
                       }
                       className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
                         progressForm.emotionId === em.id
-                          ? 'bg-[#F97316] text-[#17110E] border-[#F97316]'
-                          : 'bg-[#17110E] text-[#D6C5B3] border-[#3A2B22]'
+                          ? 'bg-[#A855F7] text-white border-[#A855F7]'
+                          : 'bg-[#0E0918] text-[#C4B5FD] border-[#2D1D49]'
                       }`}
                     >
                       {em.emoji} {em.label[lang]}
@@ -3518,14 +3780,14 @@ export default function App() {
                       ? 'Add a note or favorite quote...'
                       : 'Escreve uma nota ou citação favorita...'
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                 />
               </div>
 
               {isCreatorOrFounder && (
-                <div className="bg-[#17110E] border border-[#FBBF24]/40 rounded-xl p-3 space-y-2">
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#FBBF24] flex items-center gap-1">
-                    <Link2 className="w-3 h-3 text-[#F97316]" />
+                <div className="bg-[#0E0918] border border-[#E879F9]/40 rounded-xl p-3 space-y-2">
+                  <label className="block font-mono text-[10px] font-bold uppercase text-[#E879F9] flex items-center gap-1">
+                    <Link2 className="w-3 h-3 text-[#38BDF8]" />
                     {lang === 'en'
                       ? 'Affiliate Link for this update:'
                       : 'Link de Afiliado nesta leitura:'}
@@ -3538,7 +3800,7 @@ export default function App() {
                         setProgressForm({ ...progressForm, affiliateUrl: e.target.value })
                       }
                       placeholder="https://..."
-                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                     />
                     <input
                       type="text"
@@ -3547,7 +3809,7 @@ export default function App() {
                         setProgressForm({ ...progressForm, affiliateStore: e.target.value })
                       }
                       placeholder="Loja / Botão"
-                      className="px-2.5 py-1.5 rounded-lg bg-[#231A15] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
                     />
                   </div>
                 </div>
@@ -3555,7 +3817,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase rounded-xl"
+                className="w-full py-3 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
               >
                 {t.logProgress}
               </button>
@@ -3569,21 +3831,21 @@ export default function App() {
          ====================================================================== */}
       {coverPickerBook && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-lg p-6 space-y-4">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FEF3C7]">
+              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
                 {t.coverModalTitle}
               </h3>
               <button
                 type="button"
                 onClick={() => setCoverPickerBook(null)}
-                className="p-1 text-[#A89582]"
+                className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex gap-2 border-b border-[#3A2B22] pb-3">
+            <div className="flex gap-2 border-b border-[#2D1D49] pb-3">
               {[
                 { id: 'search', label: t.coverSearchTab },
                 { id: 'url', label: t.coverUrlTab },
@@ -3595,8 +3857,8 @@ export default function App() {
                   onClick={() => setCoverPickerTab(tab.id)}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                     coverPickerTab === tab.id
-                      ? 'bg-[#FBBF24] text-[#17110E]'
-                      : 'bg-[#17110E] text-[#D6C5B3] border border-[#3A2B22]'
+                      ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                      : 'bg-[#0E0918] text-[#C4B5FD] border border-[#2D1D49]'
                   }`}
                 >
                   {tab.label}
@@ -3612,12 +3874,12 @@ export default function App() {
                     value={coverSearchQuery}
                     onChange={(e) => setCoverSearchQuery(e.target.value)}
                     placeholder={t.searchCatalogPlaceholder}
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs text-[#FEF3C7]"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
                   />
                   <button
                     type="submit"
                     disabled={isSearchingCoverEditions}
-                    className="px-3.5 py-2 bg-[#F97316] text-[#17110E] rounded-xl text-xs font-black uppercase"
+                    className="px-3.5 py-2 bg-[#A855F7] text-white rounded-xl text-xs font-black uppercase"
                   >
                     {isSearchingCoverEditions ? '...' : t.searchBtn}
                   </button>
@@ -3629,7 +3891,7 @@ export default function App() {
                       key={ed.key}
                       type="button"
                       onClick={() => applyCoverToBook(ed.coverUrl)}
-                      className="p-2 rounded-xl bg-[#17110E] hover:bg-[#2E221B] border border-[#3A2B22] hover:border-[#FBBF24] flex flex-col items-center text-center gap-1.5 transition-all"
+                      className="p-2 rounded-xl bg-[#0E0918] hover:bg-[#24163D] border border-[#2D1D49] hover:border-[#E879F9] flex flex-col items-center text-center gap-1.5 transition-all"
                     >
                       <RetroBookCover
                         title={ed.title}
@@ -3637,10 +3899,10 @@ export default function App() {
                         coverUrl={ed.coverUrl}
                         size="sm"
                       />
-                      <span className="text-[10px] font-bold text-[#FEF3C7] line-clamp-1 w-full">
+                      <span className="text-[10px] font-bold text-[#FAF5FF] line-clamp-1 w-full">
                         {ed.title}
                       </span>
-                      <span className="font-mono text-[9px] text-[#F97316]">{ed.source}</span>
+                      <span className="font-mono text-[9px] text-[#EC4899]">{ed.source}</span>
                     </button>
                   ))}
                 </div>
@@ -3661,11 +3923,11 @@ export default function App() {
                   value={customCoverUrlInput}
                   onChange={(e) => setCustomCoverUrlInput(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-xs text-[#FEF3C7]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-[#FAF5FF]"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-[#F97316] text-[#17110E] font-black text-xs uppercase rounded-xl"
+                  className="w-full py-2.5 bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase rounded-xl"
                 >
                   Aplicar Link da Capa
                 </button>
@@ -3673,16 +3935,16 @@ export default function App() {
             )}
 
             {coverPickerTab === 'upload' && (
-              <div className="p-6 border-2 border-dashed border-[#4A372B] rounded-2xl text-center space-y-2">
-                <ImageIcon className="w-8 h-8 text-[#FBBF24] mx-auto" />
-                <p className="text-xs text-[#D6C5B3]">
+              <div className="p-6 border-2 border-dashed border-[#3B265E] rounded-2xl text-center space-y-2">
+                <ImageIcon className="w-8 h-8 text-[#E879F9] mx-auto" />
+                <p className="text-xs text-[#C4B5FD]">
                   Escolhe uma fotografia da capa no teu telemóvel ou computador
                 </p>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleCoverFileUpload}
-                  className="text-xs text-[#FBBF24]"
+                  className="text-xs text-[#E879F9]"
                 />
               </div>
             )}
@@ -3695,28 +3957,28 @@ export default function App() {
          ====================================================================== */}
       {dnfBookModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#F472B6]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FEF3C7]">
+          <div className="bg-[#181028] border border-[#EC4899]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
+            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
               DNF sem Culpa • {dnfBookModal.title}
             </h3>
             <form onSubmit={handleSaveDnf} className="space-y-3">
               <div>
-                <label className="block text-xs text-[#D6C5B3] mb-1">Em que página paraste?</label>
+                <label className="block text-xs text-[#C4B5FD] mb-1">Em que página paraste?</label>
                 <input
                   type="number"
                   min="0"
                   max={dnfBookModal.totalPages}
                   value={dnfForm.stoppedPage}
                   onChange={(e) => setDnfForm({ ...dnfForm, stoppedPage: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#D6C5B3] mb-1">Qual foi o motivo?</label>
+                <label className="block text-xs text-[#C4B5FD] mb-1">Qual foi o motivo?</label>
                 <select
                   value={dnfForm.reason}
                   onChange={(e) => setDnfForm({ ...dnfForm, reason: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
                 >
                   {DNF_REASONS.map((r, i) => (
                     <option key={i} value={r[lang]}>
@@ -3729,13 +3991,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setDnfBookModal(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-[#17110E] text-xs font-bold"
+                  className="flex-1 py-2.5 rounded-xl bg-[#0E0918] text-xs font-bold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#F472B6] text-[#17110E] font-black text-xs uppercase"
+                  className="flex-1 py-2.5 rounded-xl bg-[#EC4899] text-white font-black text-xs uppercase"
                 >
                   Guardar DNF
                 </button>
@@ -3750,8 +4012,8 @@ export default function App() {
          ====================================================================== */}
       {showNewListModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FEF3C7]">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
+            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
               Nova Lista Temática
             </h3>
             <form
@@ -3782,19 +4044,19 @@ export default function App() {
                 placeholder="Ex: Leitura de Inverno"
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowNewListModal(false)}
-                  className="flex-1 py-2 rounded-xl bg-[#17110E] text-xs"
+                  className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#FBBF24] text-[#17110E] font-black text-xs uppercase"
+                  className="flex-1 py-2 rounded-xl bg-[#E879F9] text-[#0E0918] font-black text-xs uppercase"
                 >
                   Criar Lista
                 </button>
@@ -3809,8 +4071,8 @@ export default function App() {
          ====================================================================== */}
       {showGoalModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FEF3C7]">{t.annualGoal} 2026</h3>
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-sm p-6 space-y-4">
+            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">{t.annualGoal} 2026</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -3832,19 +4094,19 @@ export default function App() {
                 min="1"
                 value={goalInput}
                 onChange={(e) => setGoalInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-sm font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowGoalModal(false)}
-                  className="flex-1 py-2 rounded-xl bg-[#17110E] text-xs"
+                  className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase"
+                  className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
                 >
                   Guardar
                 </button>
@@ -3859,15 +4121,15 @@ export default function App() {
          ====================================================================== */}
       {showAddAffiliateModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FEF3C7]">
+              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
                 Novo Link de Afiliado
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddAffiliateModal(false)}
-                className="p-1 text-[#A89582]"
+                className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -3918,7 +4180,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, title: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
               />
               <input
                 type="text"
@@ -3927,7 +4189,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, author: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
               />
               <input
                 type="url"
@@ -3937,7 +4199,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, affiliateUrl: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] font-mono text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
               />
               <input
                 type="text"
@@ -3946,7 +4208,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, affiliateStore: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
               />
               <textarea
                 rows="2"
@@ -3955,11 +4217,11 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, curatorNote: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#17110E] border border-[#4A372B] text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#F97316] text-[#17110E] font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
               >
                 Publicar Recomendação
               </button>
@@ -3973,15 +4235,15 @@ export default function App() {
          ====================================================================== */}
       {socialCardModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#231A15] border border-[#FBBF24]/40 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
+          <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FEF3C7]">
+              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
                 Estúdio Stories / TikTok (PNG)
               </h3>
               <button
                 type="button"
                 onClick={() => setSocialCardModal(null)}
-                className="p-1 text-[#A89582]"
+                className="p-1 text-[#A78BFA]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -3989,9 +4251,9 @@ export default function App() {
 
             <div className="flex gap-2">
               {[
-                { id: 'vinyl80s', label: 'Vinil 80s' },
-                { id: 'sunset', label: 'Sunset Disco' },
-                { id: 'paper70s', label: 'Papel 70s' }
+                { id: 'neon80s', label: 'Roxo Neon' },
+                { id: 'cybercyan', label: 'Synthwave' },
+                { id: 'retroamber', label: 'Vinil Âmbar' }
               ].map((th) => (
                 <button
                   key={th.id}
@@ -3999,8 +4261,8 @@ export default function App() {
                   onClick={() => setSocialCardTheme(th.id)}
                   className={`flex-1 py-1.5 rounded-xl text-xs font-bold ${
                     socialCardTheme === th.id
-                      ? 'bg-[#FBBF24] text-[#17110E]'
-                      : 'bg-[#17110E] text-[#D6C5B3]'
+                      ? 'bg-[#E879F9] text-[#0E0918]'
+                      : 'bg-[#0E0918] text-[#C4B5FD]'
                   }`}
                 >
                   {th.label}
@@ -4019,8 +4281,8 @@ export default function App() {
                   onClick={() => setSocialCardFormat(fmt.id)}
                   className={`flex-1 py-1.5 rounded-xl text-xs font-bold ${
                     socialCardFormat === fmt.id
-                      ? 'bg-[#F97316] text-[#17110E]'
-                      : 'bg-[#17110E] text-[#D6C5B3]'
+                      ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
+                      : 'bg-[#0E0918] text-[#C4B5FD]'
                   }`}
                 >
                   {fmt.label}
@@ -4028,17 +4290,17 @@ export default function App() {
               ))}
             </div>
 
-            <div className="flex justify-center bg-[#17110E] p-3 rounded-2xl">
+            <div className="flex justify-center bg-[#0E0918] p-3 rounded-2xl">
               <canvas
                 ref={canvasRef}
-                className="max-h-72 w-auto rounded-xl border border-[#3A2B22]"
+                className="max-h-72 w-auto rounded-xl border border-[#2D1D49]"
               />
             </div>
 
             <button
               type="button"
               onClick={downloadSocialCardPng}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FBBF24] text-[#17110E] font-black text-xs uppercase flex items-center justify-center gap-1.5"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4" /> Descarregar PNG
             </button>
