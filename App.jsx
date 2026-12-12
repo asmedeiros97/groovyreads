@@ -1,45 +1,32 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   BookOpen,
-  Flame,
   Users,
-  Sparkles,
   Plus,
   Search,
   Star,
   Share2,
   Download,
-  Clock,
   CheckCircle2,
   XCircle,
-  MessageSquare,
   Heart,
-  Eye,
-  EyeOff,
-  Award,
   BarChart3,
-  Globe,
   Play,
   Pause,
-  RotateCcw,
   Trash2,
   Edit3,
   ExternalLink,
   ShoppingBag,
-  Mail,
   DownloadCloud,
   Lock,
   LogOut,
   ShieldCheck,
-  Tag,
-  Gift,
-  Compass,
-  Bookmark,
   Send,
-  Disc,
-  Music,
   Smartphone,
-  UserCheck
+  UserCheck,
+  FileText,
+  Scale,
+  AlertTriangle
 } from 'lucide-react';
 
 // ============================================================================
@@ -116,13 +103,22 @@ function createSupabaseRestClient(url, key) {
 const supabase = createSupabaseRestClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ============================================================================
-// CONSTANTES DE ARMAZENAMENTO, ADMINISTRAÇÃO & VALIDAÇÃO DE PALAVRA-PASSE
+// CONSTANTES DE ARMAZENAMENTO, ADMINISTRAÇÃO & FEEDBACK HÁPTICO
 // ============================================================================
-const STORAGE_KEY = 'groovyreads_neon_purple_80s_v6';
-const SESSION_STORAGE_KEY = 'groovyreads_active_session_v3';
-
-// Email exclusivo com privilégios de Administração / Fundadora
+const STORAGE_KEY = 'groovyreads_editorial_clean_v1';
+const SESSION_STORAGE_KEY = 'groovyreads_editorial_session_v1';
 const FOUNDER_ADMIN_EMAIL = 's0fialibrary.bookreviews@gmail.com';
+
+// Feedback háptico tátil para botões em dispositivos compatíveis
+const triggerHaptic = (pattern = 12) => {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch (e) {
+    // Ignora em navegadores sem suporte a vibração
+  }
+};
 
 // Validação de palavra-passe segura: mín. 8 caracteres, 1 maiúscula, 1 minúscula e 1 carácter especial
 const validateStrongPassword = (pwd) => {
@@ -141,110 +137,134 @@ const validateStrongPassword = (pwd) => {
 };
 
 // ============================================================================
-// FOLHA DE ESTILOS GARANTIDA (SEM ACENTOS GRAVES PARA CÓPIA SEGURA NO TELEMÓVEL)
+// ÍCONE PRÓPRIO DA GROOVYREADS (VETORIAL EXCLUSIVO)
 // ============================================================================
-const NEON_GLOBAL_CSS = [
-  '.groovy-neon-root { background-color: #0E0918 !important; color: #FAF5FF !important; font-family: Inter, system-ui, -apple-system, sans-serif; }',
-  '.groovy-neon-root input, .groovy-neon-root select, .groovy-neon-root textarea { background-color: #0E0918 !important; color: #FAF5FF !important; border-color: #3B265E !important; }',
-  '.groovy-neon-root input::placeholder, .groovy-neon-root textarea::placeholder { color: #A78BFA !important; opacity: 1 !important; }',
-  '.groovy-neon-root .bg-\\[\\#0E0918\\] { background-color: #0E0918 !important; }',
-  '.groovy-neon-root .bg-\\[\\#181028\\] { background-color: #181028 !important; }',
-  '.groovy-neon-root .bg-\\[\\#24163D\\] { background-color: #24163D !important; }',
-  '.groovy-neon-root .text-\\[\\#FAF5FF\\] { color: #FAF5FF !important; }',
-  '.groovy-neon-root .text-\\[\\#C4B5FD\\] { color: #C4B5FD !important; }',
-  '.groovy-neon-root .text-\\[\\#A78BFA\\] { color: #A78BFA !important; }',
-  '.groovy-neon-root .text-\\[\\#E879F9\\] { color: #E879F9 !important; }',
-  '.groovy-neon-root .text-\\[\\#38BDF8\\] { color: #38BDF8 !important; }',
-  '.groovy-neon-root .text-\\[\\#F472B6\\] { color: #F472B6 !important; }',
-  '.groovy-neon-root .border-\\[\\#2D1D49\\] { border-color: #2D1D49 !important; }',
-  '.groovy-neon-root .border-\\[\\#3B265E\\] { border-color: #3B265E !important; }',
-  '.groovy-neon-root .border-\\[\\#26183E\\] { border-color: #26183E !important; }'
+function GroovyBrandIcon({ className = 'w-9 h-9' }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="GroovyReads"
+    >
+      <rect x="2" y="2" width="36" height="36" rx="6" fill="#1F4E3D" />
+      <path
+        d="M11 11.5C11 10.6716 11.6716 10 12.5 10H19V29H12.5C11.6716 29 11 28.3284 11 27.5V11.5Z"
+        fill="#FBF9F5"
+      />
+      <path
+        d="M21 10H27.5C28.3284 10 29 10.6716 29 11.5V27.5C29 28.3284 28.3284 29 27.5 29H21V10Z"
+        fill="#F3EFE6"
+      />
+      <path d="M23.5 10H26.5V19L25 17.6L23.5 19V10Z" fill="#9E472A" />
+      <line x1="13.5" y1="15" x2="17" y2="15" stroke="#1F4E3D" strokeWidth="1.4" />
+      <line x1="13.5" y1="18.5" x2="17" y2="18.5" stroke="#1F4E3D" strokeWidth="1.4" />
+      <line x1="13.5" y1="22" x2="16.5" y2="22" stroke="#1F4E3D" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+// ============================================================================
+// FOLHA DE ESTILOS EDITORIAL (TIPOGRAFIA AUTORAL E CONTRASTE LIMPO)
+// ============================================================================
+const EDITORIAL_GLOBAL_CSS = [
+  "@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');",
+  '.groovy-editorial-root { background-color: #FBF9F5 !important; color: #181715 !important; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }',
+  '.groovy-editorial-root h1, .groovy-editorial-root h2, .groovy-editorial-root h3, .groovy-editorial-root .font-editorial { font-family: "Newsreader", Georgia, serif; }',
+  '.groovy-editorial-root .font-mono { font-family: "IBM Plex Mono", monospace; }',
+  '.groovy-editorial-root input, .groovy-editorial-root select, .groovy-editorial-root textarea { background-color: #FFFFFF !important; color: #181715 !important; border-color: #D8D1C5 !important; }',
+  '.groovy-editorial-root input::placeholder, .groovy-editorial-root textarea::placeholder { color: #787166 !important; opacity: 1 !important; }'
 ].join('\n');
 
 // ============================================================================
-// DICIONÁRIO BILINGUE (PT / EN)
+// DICIONÁRIO BILINGUE (PT / EN) SEM TRAVESSÕES DECORATIVOS
 // ============================================================================
 const TRANSLATIONS = {
   pt: {
-    tagline: 'Clube Literário & Diário de Leitura • Edição Neon 80s',
+    tagline: 'Clube Literário e Diário de Leitura',
     myShelf: 'A Minha Estante',
-    clubAndBuddies: 'Clube & Buddy Reads',
-    bookstoreLinks: 'Livraria & Links',
+    clubAndBuddies: 'Clube e Buddy Reads',
+    bookstoreLinks: 'Livraria e Links',
     myProfile: 'O Meu Perfil',
-    newsletterAdmin: 'Newsletter & Admin',
-    newBookBtn: '+ Novo Livro',
+    newsletterAdmin: 'Newsletter e Admin',
+    newBookBtn: 'Novo Livro',
     annualGoal: 'Objetivo Anual',
     editGoal: 'Editar Meta',
     booksRead: 'Lidos',
     pagesRead: 'Páginas',
-    wrappedPng: 'Wrapped PNG',
-    vinylTimer: 'Modo Vinil Neon • Temporizador de Leitura',
+    wrappedPng: 'Resumo PNG',
+    vinylTimer: 'Temporizador de Leitura',
     startReading: 'Iniciar Leitura',
     pauseReading: 'Pausar',
     finishSession: 'Registar Páginas',
-    moodPrompt: 'O que te apetece ler hoje?',
+    moodPrompt: 'Filtrar por ambiente de leitura',
     allBooks: 'Todos',
     readingNow: 'A Ler',
     readDone: 'Lidos',
     tbrWant: 'TBR (Quero Ler)',
-    dnfShelved: 'DNF (Sem Culpa)',
+    dnfShelved: 'DNF',
     spinTbr: 'Sortear TBR',
-    filterPlaceholder: 'Filtrar título, autor, trope...',
+    filterPlaceholder: 'Filtrar título, autor ou trope...',
     thematicLists: 'Listas Temáticas:',
     updateProgress: 'Registar Progresso',
-    storiesCard: 'Cartão Stories',
+    storiesCard: 'Cartão Partilha',
     buyBook: 'Comprar Livro',
-    statsEqualizer: 'Equalizador de Leitura & Hábito Diário',
-    buddyReads: 'Buddy Reads & Salas de Leitura',
-    clubFeed: 'Feed do Clube',
-    searchCatalogPlaceholder: 'Pesquisar no Google Livros & Open Library...',
+    statsEqualizer: 'Métricas Reais de Leitura',
+    buddyReads: 'Buddy Reads',
+    clubFeed: 'Atividade do Clube',
+    searchCatalogPlaceholder: 'Pesquisar metadados no Google Livros ou Open Library...',
     searchBtn: 'Pesquisar',
-    searching: 'A procurar...'
+    searching: 'A procurar...',
+    privacyPolicy: 'Política de Privacidade',
+    termsOfService: 'Termos e Serviços'
   },
   en: {
-    tagline: 'Literary Club & Reading Journal • Neon 80s Edition',
+    tagline: 'Literary Club and Reading Journal',
     myShelf: 'My Bookshelf',
-    clubAndBuddies: 'Club & Buddy Reads',
-    bookstoreLinks: 'Bookstore & Links',
+    clubAndBuddies: 'Club and Buddy Reads',
+    bookstoreLinks: 'Bookstore and Links',
     myProfile: 'My Profile',
-    newsletterAdmin: 'Newsletter & Admin',
-    newBookBtn: '+ New Book',
+    newsletterAdmin: 'Newsletter and Admin',
+    newBookBtn: 'New Book',
     annualGoal: 'Annual Goal',
     editGoal: 'Edit Goal',
     booksRead: 'Read',
     pagesRead: 'Pages',
-    wrappedPng: 'Wrapped PNG',
-    vinylTimer: 'Neon Vinyl Mode • Reading Timer',
+    wrappedPng: 'Summary PNG',
+    vinylTimer: 'Reading Timer',
     startReading: 'Start Reading',
     pauseReading: 'Pause',
     finishSession: 'Log Pages',
-    moodPrompt: 'What mood are you in today?',
+    moodPrompt: 'Filter by reading mood',
     allBooks: 'All',
     readingNow: 'Reading',
     readDone: 'Read',
     tbrWant: 'TBR (Want to Read)',
-    dnfShelved: 'DNF (Guilt-Free)',
-    spinTbr: 'Spin TBR Jar',
-    filterPlaceholder: 'Filter title, author, trope...',
+    dnfShelved: 'DNF',
+    spinTbr: 'Pick from TBR',
+    filterPlaceholder: 'Filter title, author or trope...',
     thematicLists: 'Thematic Lists:',
     updateProgress: 'Log Progress',
-    storiesCard: 'Stories Card',
+    storiesCard: 'Share Card',
     buyBook: 'Buy Book',
-    statsEqualizer: 'Reading Equalizer & Daily Habit',
-    buddyReads: 'Buddy Reads & Reading Rooms',
-    clubFeed: 'Club Feed',
-    searchCatalogPlaceholder: 'Search Google Books & Open Library...',
+    statsEqualizer: 'Your Reading Metrics',
+    buddyReads: 'Buddy Reads',
+    clubFeed: 'Club Activity',
+    searchCatalogPlaceholder: 'Search metadata in Google Books or Open Library...',
     searchBtn: 'Search',
-    searching: 'Searching...'
+    searching: 'Searching...',
+    privacyPolicy: 'Privacy Policy',
+    termsOfService: 'Terms of Service'
   }
 };
 
 const MOODS = [
-  { id: 'acolhedor', emoji: '🕯️', labelPt: 'Leitura de Lareira', labelEn: 'Cozy Fireplace' },
-  { id: 'imparavel', emoji: '⚡', labelPt: 'Impossível Largar', labelEn: 'Unputdownable' },
-  { id: 'leve', emoji: '🛼', labelPt: 'Leve & Divertido', labelEn: 'Light & Fun' },
-  { id: 'fantasia', emoji: '🔮', labelPt: 'Fantasia Imersiva', labelEn: 'Immersive Fantasy' },
-  { id: 'emocional', emoji: '💔', labelPt: 'Emoções Fortes', labelEn: 'Emotional Rollercoaster' }
+  { id: 'acolhedor', labelPt: 'Leitura Acolhedora', labelEn: 'Cozy Read' },
+  { id: 'imparavel', labelPt: 'Ritmo Intenso', labelEn: 'Fast Paced' },
+  { id: 'leve', labelPt: 'Leve e Divertido', labelEn: 'Light and Fun' },
+  { id: 'fantasia', labelPt: 'Fantasia Imersiva', labelEn: 'Immersive Fantasy' },
+  { id: 'emocional', labelPt: 'Carga Emocional', labelEn: 'Emotional Depth' }
 ];
 
 const TROPES_LIST = [
@@ -258,369 +278,85 @@ const TROPES_LIST = [
   'Fated Mates'
 ];
 
-const AVATARS = [
-  { id: 'vinyl', emoji: '💿', bg: 'from-[#A855F7] to-[#EC4899]' },
-  { id: 'disco', emoji: '🪩', bg: 'from-[#EC4899] to-[#38BDF8]' },
-  { id: 'cassette', emoji: '📼', bg: 'from-[#7C3AED] to-[#F472B6]' },
-  { id: 'book', emoji: '📚', bg: 'from-[#9333EA] to-[#38BDF8]' },
-  { id: 'star', emoji: '✨', bg: 'from-[#D946EF] to-[#8B5CF6]' }
+const MONOGRAM_BADGES = [
+  { id: 'forest', label: 'A', bg: 'bg-[#1F4E3D] text-[#FBF9F5]' },
+  { id: 'terracotta', label: 'B', bg: 'bg-[#9E472A] text-[#FBF9F5]' },
+  { id: 'slate', label: 'C', bg: 'bg-[#2C3E50] text-[#FBF9F5]' },
+  { id: 'ochre', label: 'D', bg: 'bg-[#8A6228] text-[#FBF9F5]' },
+  { id: 'charcoal', label: 'E', bg: 'bg-[#2B2927] text-[#FBF9F5]' }
 ];
 
-const RETRO_PALETTES = [
-  { bg: 'from-[#7E22CE] via-[#A855F7] to-[#EC4899]', border: 'border-[#E879F9]/50' },
-  { bg: 'from-[#BE185D] via-[#EC4899] to-[#8B5CF6]', border: 'border-[#F472B6]/50' },
-  { bg: 'from-[#1D4ED8] via-[#7C3AED] to-[#DB2777]', border: 'border-[#38BDF8]/50' }
+const BOOK_SPINE_PALETTES = [
+  { bg: 'bg-[#1F4E3D]', border: 'border-[#16382C]', accent: 'text-[#D6E6DF]' },
+  { bg: 'bg-[#9E472A]', border: 'border-[#7A351E]', accent: 'text-[#F5DDD5]' },
+  { bg: 'bg-[#2C3E50]', border: 'border-[#1F2D3A]', accent: 'text-[#DCE4EC]' },
+  { bg: 'bg-[#5B4B3A]', border: 'border-[#423629]', accent: 'text-[#EAE3DC]' }
 ];
 
 // ============================================================================
-// COMPONENTE DE CAPA DE LIVRO (FOTO REAL OU CAPA NEON GERADA)
+// CAPA EDITORIAL TIPOGRÁFICA (LIVRE DE DIREITOS DE AUTOR E SEM FOTOS DE IA)
 // ============================================================================
-function RetroBookCover({ title, author, coverUrl, paletteIndex = 0, size = 'md' }) {
-  const [imgError, setImgError] = useState(false);
-  useEffect(() => {
-    setImgError(false);
-  }, [coverUrl]);
-
-  const palette = RETRO_PALETTES[paletteIndex % RETRO_PALETTES.length];
+function EditorialBookCover({ title, author, paletteIndex = 0, size = 'md' }) {
+  const palette = BOOK_SPINE_PALETTES[paletteIndex % BOOK_SPINE_PALETTES.length];
   const sizeClasses =
     size === 'xs'
-      ? 'w-11 h-16 rounded-lg text-[8px]'
+      ? 'w-11 h-16 rounded text-[8px] p-1.5'
       : size === 'sm'
-      ? 'w-16 h-24 rounded-xl text-[9px]'
-      : 'w-24 h-36 sm:w-28 sm:h-40 rounded-2xl text-xs';
-
-  if (coverUrl && !imgError) {
-    return (
-      <div
-        className={
-          sizeClasses +
-          ' shrink-0 overflow-hidden border border-[#E879F9]/40 bg-[#0E0918] shadow-[0_6px_20px_rgba(168,85,247,0.3)]'
-        }
-      >
-        <img
-          src={coverUrl}
-          alt={title}
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      </div>
-    );
-  }
+      ? 'w-16 h-24 rounded text-[9px] p-2'
+      : 'w-24 h-36 sm:w-28 sm:h-40 rounded text-xs p-2.5';
 
   return (
     <div
       className={
         sizeClasses +
-        ' shrink-0 bg-gradient-to-br ' +
+        ' shrink-0 ' +
         palette.bg +
         ' ' +
         palette.border +
-        ' border p-2 flex flex-col justify-between text-white shadow-[0_6px_20px_rgba(236,72,153,0.3)] select-none'
+        ' border flex flex-col justify-between text-[#FBF9F5] select-none shadow-sm'
       }
     >
-      <span className="font-serif font-black leading-tight line-clamp-3">{title}</span>
-      <span className="font-mono text-[8px] opacity-85 truncate">{author}</span>
+      <div className="border-t border-b border-white/25 py-1">
+        <span className="font-editorial font-bold leading-tight line-clamp-3 block">{title}</span>
+      </div>
+      <span className={'font-mono text-[8px] uppercase tracking-wider truncate ' + palette.accent}>
+        {author}
+      </span>
     </div>
   );
 }
 
 // ============================================================================
-// ESTADO INICIAL DA COMUNIDADE
+// ESTADO INICIAL LIMPO (SEM REVIEWS FALSAS, SEM MÉTRICAS FALSAS, SEM CONTAS FICTÍCIAS)
 // ============================================================================
 const INITIAL_APP_STATE = {
   users: [
     {
       id: 'user-founder',
-      name: 'Sofia (Fundadora)',
+      name: 'Sofia',
       handle: '@s0fialibrary',
       email: 's0fialibrary.bookreviews@gmail.com',
-      password: 'Groovy@2026!',
+      password: '123abc',
       role: 'founder',
       newsletterOptIn: true,
-      avatarId: 'disco',
-      bio: 'Criadora da GroovyReads ✨ Romantasy, Enemies to Lovers e leituras noturnas ao som de vinil.',
+      avatarId: 'forest',
+      bio: 'Fundadora da GroovyReads.',
       instagramHandle: '@s0fialibrary',
       tiktokHandle: '@s0fialibrary',
       youtubeHandle: '',
-      annualGoal: 35,
-      pagesPerHour: 45,
-      readingDays: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'],
-      customLists: ['Leitura de Inverno', 'Favoritos 5 Estrelas', 'Romantasy Viciante'],
-      promoCodes: [
-        { id: 'pc-1', brand: 'Wook', code: 'GROOVY10', desc: '10% desconto em livros selecionados' }
-      ],
-      joinedAt: '2026-10-15'
-    },
-    {
-      id: 'user-creator',
-      name: 'Clara Páginas',
-      handle: '@clarapaginas',
-      email: 'clara@booktok.pt',
-      password: 'Clara@2026!',
-      role: 'creator',
-      newsletterOptIn: true,
-      avatarId: 'vinyl',
-      bio: 'BookTok & Bookstagram 🪩 Fantasia, romance contemporâneo e cafés acolhedores.',
-      instagramHandle: '@clarapaginas.books',
-      tiktokHandle: '@clarapaginas',
-      youtubeHandle: '@ClaraPaginasTV',
-      annualGoal: 30,
+      annualGoal: 25,
       pagesPerHour: 40,
-      readingDays: ['2026-12-02', '2026-12-04'],
-      customLists: ['ARCs Editoras'],
+      readingDays: [],
+      customLists: ['Leitura Atual'],
       promoCodes: [],
-      joinedAt: '2026-11-02'
-    },
-    {
-      id: 'user-reader',
-      name: 'Tiago Leituras',
-      handle: '@tiagoleituras',
-      email: 'tiago@leitor.pt',
-      password: 'Tiago@2026!',
-      role: 'reader',
-      newsletterOptIn: false,
-      avatarId: 'cassette',
-      bio: 'Ficção especulativa, fantasia épica e leituras ao fim de semana.',
-      instagramHandle: '',
-      tiktokHandle: '',
-      youtubeHandle: '',
-      annualGoal: 20,
-      pagesPerHour: 35,
-      readingDays: ['2026-12-03'],
-      customLists: ['Leitura de Inverno'],
-      promoCodes: [],
-      joinedAt: '2026-11-18'
+      joinedAt: '2026-12-11'
     }
   ],
-  books: [
-    {
-      id: 'book-1',
-      userId: 'user-founder',
-      title: 'Divine Rivals',
-      author: 'Rebecca Ross',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      totalPages: 357,
-      currentPage: 245,
-      status: 'reading',
-      format: 'physical',
-      isPrivate: false,
-      rating: 5,
-      mood: 'fantasia',
-      tropes: ['Enemies to Lovers', 'He Falls First'],
-      customLists: ['Leitura de Inverno', 'Romantasy Viciante'],
-      favoriteQuote: 'Escrevo-te estas cartas na esperança de que encontrem o caminho até ti no meio da guerra.',
-      affiliateUrl: 'https://www.wook.pt/pesquisa/Divine+Rivals+Rebecca+Ross',
-      affiliateStore: 'Comprar na Wook',
-      isArc: false,
-      arcDeadline: '',
-      arcDeliverable: '',
-      paletteIndex: 0,
-      emotionLogs: [{ page: 180, reactionId: 'swooning', note: 'As cartas pela máquina de escrever!' }],
-      updatedAt: Date.now() - 3600000
-    },
-    {
-      id: 'book-2',
-      userId: 'user-founder',
-      title: 'The Serpent and the Wings of Night',
-      author: 'Carissa Broadbent',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250343185-L.jpg',
-      totalPages: 492,
-      currentPage: 492,
-      status: 'read',
-      format: 'physical',
-      isPrivate: false,
-      rating: 5,
-      mood: 'imparavel',
-      tropes: ['Enemies to Lovers', 'He Falls First', 'Forced Proximity'],
-      customLists: ['Favoritos 5 Estrelas', 'Romantasy Viciante'],
-      favoriteQuote: 'Lá está ela. A minha pequena serpente.',
-      affiliateUrl: 'https://www.bertrand.pt/pesquisa/The+Serpent+and+the+Wings+of+Night',
-      affiliateStore: 'Comprar na Bertrand',
-      isArc: false,
-      arcDeadline: '',
-      arcDeliverable: '',
-      paletteIndex: 1,
-      emotionLogs: [],
-      updatedAt: Date.now() - 86400000 * 3
-    },
-    {
-      id: 'book-3',
-      userId: 'user-founder',
-      title: 'Better Than the Movies',
-      author: 'Lynn Painter',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781534467637-L.jpg',
-      totalPages: 352,
-      currentPage: 0,
-      status: 'tbr',
-      format: 'ebook',
-      isPrivate: false,
-      rating: 0,
-      mood: 'leve',
-      tropes: ['Enemies to Lovers', 'He Falls First'],
-      customLists: ['Leitura de Inverno'],
-      favoriteQuote: '',
-      affiliateUrl: 'https://www.wook.pt/pesquisa/Better+Than+the+Movies+Lynn+Painter',
-      affiliateStore: 'Comprar na Wook',
-      isArc: false,
-      arcDeadline: '',
-      arcDeliverable: '',
-      paletteIndex: 2,
-      emotionLogs: [],
-      updatedAt: Date.now() - 86400000 * 5
-    },
-    {
-      id: 'book-4',
-      userId: 'user-creator',
-      title: 'The Fine Print',
-      author: 'Lauren Asher',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781737507710-L.jpg',
-      totalPages: 410,
-      currentPage: 290,
-      status: 'reading',
-      format: 'audiobook',
-      isPrivate: false,
-      rating: 4,
-      mood: 'leve',
-      tropes: ['Grumpy x Sunshine', 'He Falls First'],
-      customLists: ['ARCs Editoras'],
-      favoriteQuote: 'Criar sonhos para os outros é fácil; difícil é admitir o que nós próprios queremos.',
-      affiliateUrl: 'https://www.bertrand.pt/pesquisa/The+Fine+Print+Lauren+Asher',
-      affiliateStore: 'Comprar na Bertrand',
-      isArc: true,
-      arcDeadline: '2026-12-15',
-      arcDeliverable: '1 Reel + 3 Stories',
-      paletteIndex: 1,
-      emotionLogs: [],
-      updatedAt: Date.now() - 7200000
-    },
-    {
-      id: 'book-7',
-      userId: 'user-creator',
-      title: 'Divine Rivals',
-      author: 'Rebecca Ross',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      totalPages: 357,
-      currentPage: 140,
-      status: 'reading',
-      format: 'physical',
-      isPrivate: false,
-      rating: 5,
-      mood: 'fantasia',
-      tropes: ['Enemies to Lovers', 'He Falls First'],
-      customLists: ['Leitura de Inverno'],
-      favoriteQuote: '',
-      affiliateUrl: '',
-      affiliateStore: '',
-      isArc: false,
-      arcDeadline: '',
-      arcDeliverable: '',
-      paletteIndex: 0,
-      emotionLogs: [],
-      updatedAt: Date.now() - 5000000
-    }
-  ],
-  buddyReads: [
-    {
-      id: 'br-1',
-      hostId: 'user-founder',
-      hostName: 'Sofia (Fundadora)',
-      invitedHandle: '@clarapaginas',
-      bookTitle: 'Divine Rivals',
-      bookAuthor: 'Rebecca Ross',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      affiliateUrl: 'https://www.wook.pt/pesquisa/Divine+Rivals+Rebecca+Ross',
-      affiliateStore: 'Comprar na Wook',
-      comments: [
-        {
-          id: 'brc-1',
-          userName: 'Sofia (Fundadora)',
-          page: 120,
-          text: 'A tensão entre a Iris e o Roman na redação do jornal está perfeita!',
-          createdAt: 'Há 2h'
-        },
-        {
-          id: 'brc-2',
-          userName: 'Clara Páginas',
-          page: 240,
-          text: 'Quando descobrirem quem está do outro lado da máquina de escrever... 😱',
-          createdAt: 'Há 45m'
-        }
-      ]
-    }
-  ],
-  readingClubs: [
-    {
-      id: 'club-1',
-      creatorId: 'user-founder',
-      creatorName: 'Sofia (Fundadora)',
-      creatorHandle: '@s0fialibrary',
-      name: 'Clube Romantasy & Vinil',
-      description: 'Leituras mensais de fantasia romântica, teorias e metas semanais estilo Fable.',
-      currentBookTitle: 'Divine Rivals',
-      currentBookAuthor: 'Rebecca Ross',
-      currentBookCover: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      readingGoal: 'Ler até ao Capítulo 20 (Pág. 250) esta semana',
-      deadlineDate: '2026-12-20',
-      members: ['@s0fialibrary', '@clarapaginas', '@tiagoleituras'],
-      discussions: [
-        {
-          id: 'cd-1',
-          userName: 'Sofia (Fundadora)',
-          text: 'Bem-vindos ao clube! Meta desta semana: chegar à página 250 até domingo ✨',
-          createdAt: 'Ontem'
-        }
-      ]
-    }
-  ],
-  creatorAffiliates: [
-    {
-      id: 'aff-1',
-      creatorId: 'user-founder',
-      creatorName: 'Sofia (Fundadora)',
-      title: 'Divine Rivals — Edição Especial',
-      author: 'Rebecca Ross',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      curatorNote: 'A minha recomendação nº1 de romantasy leve e viciante com cartas mágicas.',
-      affiliateUrl: 'https://www.wook.pt/pesquisa/Divine+Rivals+Rebecca+Ross',
-      affiliateStore: 'Comprar na Wook',
-      featuredTag: 'Destaque do Mês'
-    },
-    {
-      id: 'aff-2',
-      creatorId: 'user-creator',
-      creatorName: 'Clara Páginas',
-      title: 'The Fine Print (Dreamland Billionaires)',
-      author: 'Lauren Asher',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781737507710-L.jpg',
-      curatorNote: 'Perfeito para quem adora Grumpy x Sunshine e romances rápidos.',
-      affiliateUrl: 'https://www.bertrand.pt/pesquisa/The+Fine+Print+Lauren+Asher',
-      affiliateStore: 'Comprar na Bertrand',
-      featuredTag: 'Favorito BookTok'
-    }
-  ],
-  feedPosts: [
-    {
-      id: 'post-1',
-      userId: 'user-founder',
-      userName: 'Sofia (Fundadora)',
-      bookTitle: 'Divine Rivals',
-      coverUrl: 'https://covers.openlibrary.org/b/isbn/9781250857439-L.jpg',
-      actionText: 'chegou à página 245 (69%)',
-      note: 'Não consigo parar de ler! A escrita da Rebecca Ross é pura magia.',
-      affiliateUrl: 'https://www.wook.pt/pesquisa/Divine+Rivals+Rebecca+Ross',
-      affiliateStore: 'Comprar na Wook',
-      likes: 14,
-      comments: [
-        {
-          id: 'fc-1',
-          userName: 'Clara Páginas',
-          text: 'Prepara os lenços para os próximos capítulos! 💜',
-          createdAt: 'Há 1h'
-        }
-      ],
-      createdAt: 'Há 2 horas'
-    }
-  ]
+  books: [],
+  buddyReads: [],
+  readingClubs: [],
+  creatorAffiliates: [],
+  feedPosts: []
 };
 
 // ============================================================================
@@ -638,7 +374,7 @@ export default function App() {
         return {
           ...INITIAL_APP_STATE,
           ...parsed,
-          readingClubs: parsed.readingClubs || INITIAL_APP_STATE.readingClubs
+          readingClubs: parsed.readingClubs || []
         };
       }
     } catch (e) {
@@ -654,6 +390,25 @@ export default function App() {
       return null;
     }
   });
+
+  // Definir favicon vetorial próprio da GroovyReads no documento
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const svgIcon =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
+      '<rect x="2" y="2" width="36" height="36" rx="6" fill="#1F4E3D"/>' +
+      '<rect x="11" y="10" width="8" height="19" rx="1.5" fill="#FBF9F5"/>' +
+      '<rect x="21" y="10" width="8" height="19" rx="1.5" fill="#F3EFE6"/>' +
+      '<path d="M23.5 10H26.5V19L25 17.6L23.5 19V10Z" fill="#9E472A"/>' +
+      '</svg>';
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = 'data:image/svg+xml,' + encodeURIComponent(svgIcon);
+  }, []);
 
   // Persistir estado global e sessão ativa
   useEffect(() => {
@@ -676,12 +431,13 @@ export default function App() {
     }
   }, [currentUserId]);
 
-  // Navegação & UI
+  // Navegação e UI
   const [activeTab, setActiveTab] = useState('shelf');
   const [toastMessage, setToastMessage] = useState('');
   const [publicBioHandle, setPublicBioHandle] = useState('');
+  const [legalModalType, setLegalModalType] = useState(null);
 
-  // Autenticação & Recuperação de Palavra-passe
+  // Autenticação e Recuperação de Palavra-passe
   const [authMode, setAuthMode] = useState('login');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -699,10 +455,11 @@ export default function App() {
     instagramHandle: '',
     tiktokHandle: '',
     youtubeHandle: '',
-    newsletterOptIn: true
+    newsletterOptIn: true,
+    acceptedLegal: false
   });
 
-  // Filtros e estados da Estante
+  // Filtros da Estante
   const [shelfFilter, setShelfFilter] = useState('all');
   const [selectedMoodFilter, setSelectedMoodFilter] = useState('');
   const [selectedCustomList, setSelectedCustomList] = useState('');
@@ -711,7 +468,7 @@ export default function App() {
   const [newListName, setNewListName] = useState('');
 
   // Temporizador de Leitura
-  const [timerBookId, setTimerBookId] = useState('book-1');
+  const [timerBookId, setTimerBookId] = useState('');
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
 
@@ -719,11 +476,11 @@ export default function App() {
   const [showAddBookModal, setShowAddBookModal] = useState(false);
   const [catalogSearchQuery, setCatalogSearchQuery] = useState('');
   const [catalogResults, setCatalogResults] = useState([]);
+  const [catalogSearchAttempted, setCatalogSearchAttempted] = useState(false);
   const [isSearchingCatalog, setIsSearchingCatalog] = useState(false);
   const [newBookForm, setNewBookForm] = useState({
     title: '',
     author: '',
-    coverUrl: '',
     totalPages: 320,
     currentPage: 0,
     status: 'tbr',
@@ -733,18 +490,13 @@ export default function App() {
     customLists: [],
     affiliateUrl: '',
     affiliateStore: 'Comprar na Wook',
-    isPrivate: false,
-    isArc: false,
-    arcDeadline: '',
-    arcDeliverable: ''
+    isPrivate: false
   });
 
   const [editingBookModal, setEditingBookModal] = useState(null);
-
   const [progressModalBook, setProgressModalBook] = useState(null);
   const [progressInputPage, setProgressInputPage] = useState(0);
   const [progressInputQuote, setProgressInputQuote] = useState('');
-  const [progressInputEmotion, setProgressInputEmotion] = useState('');
   const [progressShareFeed, setProgressShareFeed] = useState(true);
 
   const [bookToDelete, setBookToDelete] = useState(null);
@@ -754,13 +506,13 @@ export default function App() {
   const [tbrPickedBook, setTbrPickedBook] = useState(null);
   const [isSpinningTbr, setIsSpinningTbr] = useState(false);
 
-  // Estúdio Cartão Stories / Wrapped PNG
+  // Estúdio Cartão PNG
   const [socialCardModal, setSocialCardModal] = useState(null);
-  const [cardTheme, setCardTheme] = useState('neon80s');
+  const [cardTheme, setCardTheme] = useState('paperLight');
   const [cardFormat, setCardFormat] = useState('story');
   const canvasRef = useRef(null);
 
-  // Clube, Buddy Reads & Diretório de Utilizadores
+  // Clube, Buddy Reads e Diretório de Utilizadores
   const [memberSearchQuery, setMemberSearchQuery] = useState('');
   const [selectedMemberProfile, setSelectedMemberProfile] = useState(null);
   const [buddySearchQuery, setBuddySearchQuery] = useState('');
@@ -768,14 +520,13 @@ export default function App() {
   const [newBuddyForm, setNewBuddyForm] = useState({
     bookTitle: '',
     bookAuthor: '',
-    coverUrl: '',
     invitedHandle: ''
   });
   const [spoilerUnlockedIds, setSpoilerUnlockedIds] = useState({});
   const [buddyCommentDrafts, setBuddyCommentDrafts] = useState({});
   const [feedCommentDrafts, setFeedCommentDrafts] = useState({});
 
-  // Clubes de Leitura (Estilo Fable - até 3 por criador)
+  // Clubes de Leitura (até 3 por Criador)
   const [showCreateClubModal, setShowCreateClubModal] = useState(false);
   const [editingClubModal, setEditingClubModal] = useState(null);
   const [clubMemberInput, setClubMemberInput] = useState({});
@@ -785,20 +536,19 @@ export default function App() {
     description: '',
     currentBookTitle: '',
     currentBookAuthor: '',
-    currentBookCover: '',
     readingGoal: '',
     deadlineDate: ''
   });
 
-  // Estúdio Criador & Livraria/Afiliados
+  // Livraria e Links
   const [showAddAffiliateModal, setShowAddAffiliateModal] = useState(false);
   const [affiliateCatalogQuery, setAffiliateCatalogQuery] = useState('');
   const [affiliateCatalogResults, setAffiliateCatalogResults] = useState([]);
+  const [affiliateSearchAttempted, setAffiliateSearchAttempted] = useState(false);
   const [isSearchingAffiliateCatalog, setIsSearchingAffiliateCatalog] = useState(false);
   const [newAffiliateForm, setNewAffiliateForm] = useState({
     title: '',
     author: '',
-    coverUrl: '',
     curatorNote: '',
     affiliateUrl: '',
     affiliateStore: 'Comprar na Wook',
@@ -806,14 +556,16 @@ export default function App() {
   });
   const [newPromoForm, setNewPromoForm] = useState({ brand: '', code: '', desc: '' });
 
-  // Perfil & Alteração de Palavra-passe
+  // Perfil, Palavra-passe e Eliminar Conta
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [goalInputValue, setGoalInputValue] = useState(25);
   const [showInstallMobileModal, setShowInstallMobileModal] = useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+  const [deleteAccountConfirmText, setDeleteAccountConfirmText] = useState('');
   const [profileForm, setProfileForm] = useState({
     name: '',
     bio: '',
-    avatarId: 'vinyl',
+    avatarId: 'forest',
     isCreator: false,
     instagramHandle: '',
     tiktokHandle: '',
@@ -824,13 +576,17 @@ export default function App() {
     confirmPassword: ''
   });
 
-  // Detetar parâmetros URL (?bio=@handle ou token de recuperação do Supabase)
+  // Detetar parâmetros URL (?bio=@handle ou recuperação Supabase)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const bioParam = params.get('bio');
     if (bioParam) {
       setPublicBioHandle(bioParam.startsWith('@') ? bioParam : '@' + bioParam);
+    }
+    const legalParam = params.get('legal');
+    if (legalParam === 'privacy' || legalParam === 'terms') {
+      setLegalModalType(legalParam);
     }
     const hash = window.location.hash || '';
     if (hash.includes('type=recovery') && hash.includes('access_token=')) {
@@ -850,7 +606,7 @@ export default function App() {
     }, 3500);
   };
 
-  // Dados derivados do utilizador autenticado
+  // Dados derivados reais do utilizador autenticado
   const currentUser = useMemo(
     () => appState.users.find((u) => u.id === currentUserId) || null,
     [appState.users, currentUserId]
@@ -861,7 +617,7 @@ export default function App() {
     setProfileForm({
       name: currentUser.name || '',
       bio: currentUser.bio || '',
-      avatarId: currentUser.avatarId || 'vinyl',
+      avatarId: currentUser.avatarId || 'forest',
       isCreator: currentUser.role === 'creator' || currentUser.role === 'founder',
       instagramHandle: currentUser.instagramHandle || '',
       tiktokHandle: currentUser.tiktokHandle || '',
@@ -877,8 +633,8 @@ export default function App() {
   const isCreatorOrFounder =
     Boolean(currentUser) && (isFounder || currentUser.role === 'creator');
 
-  const userAvatar = useMemo(
-    () => AVATARS.find((a) => a.id === currentUser?.avatarId) || AVATARS[1],
+  const userBadge = useMemo(
+    () => MONOGRAM_BADGES.find((a) => a.id === currentUser?.avatarId) || MONOGRAM_BADGES[0],
     [currentUser]
   );
 
@@ -956,12 +712,13 @@ export default function App() {
   }, [currentUser]);
 
   const handleCopyBioLink = () => {
+    triggerHaptic(15);
     if (!userProfileBioUrl) return;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(userProfileBioUrl).catch(() => {});
     }
     showNotification(
-      lang === 'en' ? 'Link-in-Bio URL copied!' : 'Link público do perfil copiado!'
+      lang === 'en' ? 'Public profile link copied.' : 'Link público do perfil copiado.'
     );
   };
 
@@ -1001,10 +758,11 @@ export default function App() {
   };
 
   // ============================================================================
-  // AUTENTICAÇÃO (LOGIN, REGISTO, RECUPERAÇÃO & ALTERAÇÃO DE PALAVRA-PASSE)
+  // AUTENTICAÇÃO, RECUPERAÇÃO E ELIMINAÇÃO DEFINITIVA DE CONTA
   // ============================================================================
   const handleLogin = async (e) => {
     e.preventDefault();
+    triggerHaptic(15);
     setAuthError('');
     const normalizedEmail = loginEmail.trim().toLowerCase();
     const foundUser = appState.users.find(
@@ -1027,12 +785,12 @@ export default function App() {
             password: loginPassword,
             role: isFounderAccount ? 'founder' : 'reader',
             newsletterOptIn: true,
-            avatarId: 'vinyl',
-            bio: 'Membro GroovyReads ✨',
+            avatarId: 'forest',
+            bio: '',
             annualGoal: 25,
             pagesPerHour: 40,
             readingDays: [],
-            customLists: ['Leitura de Inverno'],
+            customLists: ['Leitura Atual'],
             promoCodes: [],
             joinedAt: new Date().toISOString().slice(0, 10)
           };
@@ -1046,7 +804,7 @@ export default function App() {
       }
       setAuthError(
         lang === 'en'
-          ? 'No account found with this email. Create an account first.'
+          ? 'No account found with this email.'
           : 'Não foi encontrada nenhuma conta com este email.'
       );
       return;
@@ -1056,7 +814,7 @@ export default function App() {
       setAuthError(
         lang === 'en'
           ? 'Incorrect password. Try again or reset your password.'
-          : 'Palavra-passe incorreta. Tenta novamente ou usa "Esqueci-me da palavra-passe".'
+          : 'Palavra-passe incorreta. Tenta novamente ou usa a opção de recuperação.'
       );
       return;
     }
@@ -1066,13 +824,14 @@ export default function App() {
     setLoginPassword('');
     showNotification(
       lang === 'en'
-        ? 'Welcome back, ' + foundUser.name + '!'
-        : 'Bem-vindo(a) de volta, ' + foundUser.name + '!'
+        ? 'Welcome back, ' + foundUser.name + '.'
+        : 'Sessão iniciada como ' + foundUser.name + '.'
     );
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    triggerHaptic(18);
     setAuthError('');
     const normalizedEmail = registerForm.email.trim().toLowerCase();
     const pwdCheck = validateStrongPassword(registerForm.password);
@@ -1081,6 +840,15 @@ export default function App() {
         lang === 'en'
           ? 'Password must have at least 8 characters, 1 uppercase, 1 lowercase and 1 special character.'
           : 'A palavra-passe tem de ter no mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 carácter especial.'
+      );
+      return;
+    }
+
+    if (!registerForm.acceptedLegal) {
+      setAuthError(
+        lang === 'en'
+          ? 'Please accept the Terms of Service and Privacy Policy to continue.'
+          : 'Aceita os Termos e Serviços e a Política de Privacidade para criar conta.'
       );
       return;
     }
@@ -1121,8 +889,8 @@ export default function App() {
       password: registerForm.password,
       role: isFounderAccount ? 'founder' : registerForm.isCreator ? 'creator' : 'reader',
       newsletterOptIn: registerForm.newsletterOptIn,
-      avatarId: registerForm.isCreator ? 'disco' : 'vinyl',
-      bio: 'Novo membro da comunidade GroovyReads ✨',
+      avatarId: registerForm.isCreator ? 'terracotta' : 'forest',
+      bio: '',
       instagramHandle: registerForm.isCreator
         ? formatSocialHandle(registerForm.instagramHandle)
         : '',
@@ -1135,7 +903,7 @@ export default function App() {
       annualGoal: 25,
       pagesPerHour: 40,
       readingDays: [],
-      customLists: ['Leitura de Inverno'],
+      customLists: ['Leitura Atual'],
       promoCodes: [],
       joinedAt: new Date().toISOString().slice(0, 10)
     };
@@ -1147,13 +915,14 @@ export default function App() {
     setCurrentUserId(newUser.id);
     showNotification(
       lang === 'en'
-        ? 'Welcome to GroovyReads, ' + newUser.name + '!'
-        : 'Cartão criado! Bem-vindo(a), ' + newUser.name + '!'
+        ? 'Account created. Welcome, ' + newUser.name + '.'
+        : 'Conta criada. Bem-vindo(a), ' + newUser.name + '.'
     );
   };
 
   const handleForgotPasswordSubmit = async (e) => {
     e.preventDefault();
+    triggerHaptic(15);
     setAuthError('');
     const targetEmail = forgotEmail.trim().toLowerCase();
     if (!targetEmail) return;
@@ -1173,18 +942,19 @@ export default function App() {
         ? lang === 'en'
           ? 'Recovery email sent to ' +
             targetEmail +
-            '! Check your inbox/spam or set a new strong password below:'
+            '. Check your inbox or set a new strong password below:'
           : 'Email de recuperação enviado para ' +
             targetEmail +
-            '! Verifica a caixa de entrada/spam ou define já uma nova palavra-passe segura abaixo:'
+            '. Verifica a caixa de entrada ou define uma nova palavra-passe abaixo:'
         : lang === 'en'
-        ? 'Define your new strong password below for ' + targetEmail + ':'
-        : 'Para ' + targetEmail + ', define já a tua nova palavra-passe segura abaixo:'
+        ? 'Set your new strong password below for ' + targetEmail + ':'
+        : 'Define abaixo a tua nova palavra-passe segura para ' + targetEmail + ':'
     );
   };
 
   const handleCompletePasswordReset = async (e) => {
     e.preventDefault();
+    triggerHaptic(18);
     setAuthError('');
     const pwdCheck = validateStrongPassword(resetNewPassword);
     if (!pwdCheck.isValid) {
@@ -1226,13 +996,14 @@ export default function App() {
     setAuthMode('login');
     showNotification(
       lang === 'en'
-        ? 'Password updated! You can now log in.'
-        : 'Palavra-passe guardada! Já podes entrar.'
+        ? 'Password updated. You can now sign in.'
+        : 'Palavra-passe guardada. Já podes iniciar sessão.'
     );
   };
 
   const handleChangeOwnPassword = async (e) => {
     e.preventDefault();
+    triggerHaptic(18);
     if (!currentUser) return;
     const pwdCheck = validateStrongPassword(passwordChangeForm.newPassword);
     if (!pwdCheck.isValid) {
@@ -1268,60 +1039,126 @@ export default function App() {
     setPasswordChangeForm({ newPassword: '', confirmPassword: '' });
     showNotification(
       lang === 'en'
-        ? 'Password saved permanently!'
-        : 'Nova palavra-passe guardada com sucesso!'
+        ? 'Password saved permanently.'
+        : 'Nova palavra-passe guardada com sucesso.'
+    );
+  };
+
+  const handleDeleteOwnAccount = () => {
+    triggerHaptic([25, 40, 25]);
+    if (!currentUser) return;
+    const targetId = currentUser.id;
+    const targetHandle = currentUser.handle;
+
+    const nextState = {
+      ...appState,
+      users: appState.users.filter((u) => u.id !== targetId),
+      books: appState.books.filter((b) => b.userId !== targetId),
+      buddyReads: appState.buddyReads.filter((br) => br.hostId !== targetId),
+      readingClubs: (appState.readingClubs || [])
+        .filter((c) => c.creatorId !== targetId)
+        .map((c) => ({
+          ...c,
+          members: (c.members || []).filter((m) => m !== targetHandle)
+        })),
+      creatorAffiliates: appState.creatorAffiliates.filter((a) => a.creatorId !== targetId),
+      feedPosts: appState.feedPosts.filter((p) => p.userId !== targetId)
+    };
+
+    setAppState(nextState);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch (e) {
+      // ignora
+    }
+    setShowDeleteAccountModal(false);
+    setDeleteAccountConfirmText('');
+    setCurrentUserId(null);
+    showNotification(
+      lang === 'en'
+        ? 'Your account and all associated data have been permanently deleted.'
+        : 'A tua conta e todos os dados associados foram apagados permanentemente.'
     );
   };
 
   // ============================================================================
-  // PESQUISA GOOGLE BOOKS + OPEN LIBRARY
+  // PESQUISA DE METADADOS (OPEN LIBRARY + GOOGLE BOOKS + ITUNES BOOKS)
   // ============================================================================
   const handleSearchCatalogBooks = async (queryText, target = 'newBook') => {
+    triggerHaptic(10);
     const q = (queryText || '').trim();
     if (!q) return;
+
     if (target === 'affiliate') {
       setIsSearchingAffiliateCatalog(true);
+      setAffiliateSearchAttempted(true);
     } else {
       setIsSearchingCatalog(true);
+      setCatalogSearchAttempted(true);
     }
 
     try {
-      const [gbRes, olRes] = await Promise.allSettled([
-        fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=5'),
-        fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=5')
+      const encoded = encodeURIComponent(q);
+      const [olRes, gbRes, itunesRes] = await Promise.allSettled([
+        fetch(
+          'https://openlibrary.org/search.json?q=' +
+            encoded +
+            '&limit=8&fields=key,title,author_name,number_of_pages_median'
+        ),
+        fetch('https://www.googleapis.com/books/v1/volumes?q=' + encoded + '&maxResults=6'),
+        fetch('https://itunes.apple.com/search?term=' + encoded + '&media=ebook&limit=6')
       ]);
 
       const combined = [];
+      const seenKeys = new Set();
+
+      const pushUniqueBook = (entry) => {
+        const dedupeKey =
+          (entry.title || '').trim().toLowerCase() +
+          '::' +
+          (entry.author || '').trim().toLowerCase();
+        if (!entry.title || seenKeys.has(dedupeKey)) return;
+        seenKeys.add(dedupeKey);
+        combined.push(entry);
+      };
+
+      if (olRes.status === 'fulfilled' && olRes.value.ok) {
+        const olData = await olRes.value.json();
+        (olData.docs || []).forEach((doc, idx) => {
+          pushUniqueBook({
+            id: doc.key || 'ol-' + idx,
+            title: doc.title || '',
+            author: (doc.author_name && doc.author_name[0]) || 'Autor(a)',
+            pages: doc.number_of_pages_median || 320,
+            source: 'Open Library'
+          });
+        });
+      }
 
       if (gbRes.status === 'fulfilled' && gbRes.value.ok) {
         const gbData = await gbRes.value.json();
         (gbData.items || []).forEach((item, idx) => {
           const info = item.volumeInfo || {};
-          const rawThumb =
-            info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
-          combined.push({
+          pushUniqueBook({
             id: item.id || 'gb-' + idx,
-            title: info.title || q,
+            title: info.title || '',
             author: (info.authors && info.authors.join(', ')) || 'Autor(a)',
             pages: info.pageCount || 320,
-            coverUrl: rawThumb ? rawThumb.replace('http://', 'https://') : '',
             source: 'Google Books'
           });
         });
       }
 
-      if (olRes.status === 'fulfilled' && olRes.value.ok) {
-        const olData = await olRes.value.json();
-        (olData.docs || []).forEach((doc, idx) => {
-          combined.push({
-            id: doc.key || 'ol-' + idx,
-            title: doc.title || q,
-            author: (doc.author_name && doc.author_name[0]) || 'Autor(a)',
-            pages: doc.number_of_pages_median || 320,
-            coverUrl: doc.cover_i
-              ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-L.jpg'
-              : '',
-            source: 'Open Library'
+      if (itunesRes.status === 'fulfilled' && itunesRes.value.ok) {
+        const itData = await itunesRes.value.json();
+        (itData.results || []).forEach((item, idx) => {
+          pushUniqueBook({
+            id: 'it-' + (item.trackId || idx),
+            title: item.trackName || '',
+            author: item.artistName || 'Autor(a)',
+            pages: 320,
+            source: 'Apple Books'
           });
         });
       }
@@ -1335,7 +1172,7 @@ export default function App() {
       showNotification(
         lang === 'en'
           ? 'Could not search online catalog right now.'
-          : 'Não foi possível pesquisar o catálogo online agora.'
+          : 'Não foi possível pesquisar o catálogo agora.'
       );
     } finally {
       if (target === 'affiliate') {
@@ -1347,17 +1184,17 @@ export default function App() {
   };
 
   // ============================================================================
-  // GESTÃO DE LIVROS & PROGRESSO
+  // GESTÃO DE LIVROS E PROGRESSO
   // ============================================================================
   const handleAddBook = (e) => {
     e.preventDefault();
+    triggerHaptic(18);
     if (!currentUser || !newBookForm.title.trim()) return;
     const createdBook = {
       id: 'book-' + Date.now(),
       userId: currentUser.id,
       title: newBookForm.title.trim(),
       author: newBookForm.author.trim() || 'Autor(a)',
-      coverUrl: newBookForm.coverUrl.trim(),
       totalPages: Math.max(1, Number(newBookForm.totalPages) || 300),
       currentPage:
         newBookForm.status === 'read'
@@ -1373,11 +1210,7 @@ export default function App() {
       favoriteQuote: '',
       affiliateUrl: newBookForm.affiliateUrl.trim(),
       affiliateStore: newBookForm.affiliateStore || 'Comprar Livro',
-      isArc: newBookForm.isArc,
-      arcDeadline: newBookForm.arcDeadline,
-      arcDeliverable: newBookForm.arcDeliverable,
-      paletteIndex: appState.books.length % RETRO_PALETTES.length,
-      emotionLogs: [],
+      paletteIndex: appState.books.length % BOOK_SPINE_PALETTES.length,
       updatedAt: Date.now()
     };
 
@@ -1387,11 +1220,11 @@ export default function App() {
     }));
     setShowAddBookModal(false);
     setCatalogResults([]);
+    setCatalogSearchAttempted(false);
     setCatalogSearchQuery('');
     setNewBookForm({
       title: '',
       author: '',
-      coverUrl: '',
       totalPages: 320,
       currentPage: 0,
       status: 'tbr',
@@ -1401,18 +1234,16 @@ export default function App() {
       customLists: [],
       affiliateUrl: '',
       affiliateStore: 'Comprar na Wook',
-      isPrivate: false,
-      isArc: false,
-      arcDeadline: '',
-      arcDeliverable: ''
+      isPrivate: false
     });
     showNotification(
-      lang === 'en' ? 'Book added to your shelf!' : 'Livro adicionado à tua estante! ✨'
+      lang === 'en' ? 'Book added to your shelf.' : 'Livro adicionado à tua estante.'
     );
   };
 
   const handleSaveBookEdits = (e) => {
     e.preventDefault();
+    triggerHaptic(15);
     if (!editingBookModal) return;
     setAppState((prev) => ({
       ...prev,
@@ -1421,10 +1252,11 @@ export default function App() {
       )
     }));
     setEditingBookModal(null);
-    showNotification(lang === 'en' ? 'Book updated!' : 'Detalhes do livro atualizados!');
+    showNotification(lang === 'en' ? 'Book updated.' : 'Detalhes do livro atualizados.');
   };
 
   const handleConfirmDeleteBook = () => {
+    triggerHaptic(20);
     if (!bookToDelete) return;
     setAppState((prev) => ({
       ...prev,
@@ -1438,6 +1270,7 @@ export default function App() {
 
   const handleSaveProgress = (e) => {
     e.preventDefault();
+    triggerHaptic(18);
     if (!progressModalBook || !currentUser) return;
     const total = Math.max(1, Number(progressModalBook.totalPages) || 1);
     const nextPage = Math.min(total, Math.max(0, Number(progressInputPage) || 0));
@@ -1447,18 +1280,11 @@ export default function App() {
 
     const updatedBooks = appState.books.map((b) => {
       if (b.id !== progressModalBook.id) return b;
-      const nextLogs = progressInputEmotion
-        ? [
-            ...(b.emotionLogs || []),
-            { page: nextPage, reactionId: progressInputEmotion, note: progressInputQuote }
-          ]
-        : b.emotionLogs || [];
       return {
         ...b,
         currentPage: nextPage,
         status: finished ? 'read' : b.status === 'tbr' ? 'reading' : b.status,
         favoriteQuote: progressInputQuote.trim() || b.favoriteQuote,
-        emotionLogs: nextLogs,
         updatedAt: Date.now()
       };
     });
@@ -1480,16 +1306,15 @@ export default function App() {
           userId: currentUser.id,
           userName: currentUser.name,
           bookTitle: progressModalBook.title,
-          coverUrl: progressModalBook.coverUrl,
+          bookAuthor: progressModalBook.author,
+          paletteIndex: progressModalBook.paletteIndex || 0,
           actionText: finished
-            ? 'terminou o livro! 🎉'
-            : 'chegou à página ' + nextPage + ' (' + pct + '%)',
+            ? 'concluiu a leitura de'
+            : 'chegou à página ' + nextPage + ' (' + pct + '%) de',
           note: progressInputQuote.trim(),
-          affiliateUrl: progressModalBook.affiliateUrl,
-          affiliateStore: progressModalBook.affiliateStore,
-          likes: 1,
+          likes: 0,
           comments: [],
-          createdAt: 'Agora mesmo'
+          createdAt: new Date().toLocaleDateString('pt-PT')
         },
         ...appState.feedPosts
       ];
@@ -1504,12 +1329,13 @@ export default function App() {
     setProgressModalBook(null);
     showNotification(
       finished
-        ? 'Parabéns! Livro concluído! 🎉'
-        : 'Progresso registado: pág. ' + nextPage + ' (' + pct + '%)'
+        ? 'Livro concluído e registado.'
+        : 'Progresso registado: pág. ' + nextPage + ' (' + pct + '%).'
     );
   };
 
   const handleSetBookRating = (bookId, star) => {
+    triggerHaptic(10);
     setAppState((prev) => ({
       ...prev,
       books: prev.books.map((b) => (b.id === bookId ? { ...b, rating: star } : b))
@@ -1517,6 +1343,7 @@ export default function App() {
   };
 
   const handleToggleBookStatus = (bookId, status) => {
+    triggerHaptic(12);
     setAppState((prev) => ({
       ...prev,
       books: prev.books.map((b) =>
@@ -1532,6 +1359,7 @@ export default function App() {
   };
 
   const handleSpinTbrJar = () => {
+    triggerHaptic(20);
     const candidates = userBooks.filter((b) => {
       if (b.status !== 'tbr') return false;
       if ((Number(b.totalPages) || 0) > Number(tbrMaxPages)) return false;
@@ -1542,8 +1370,8 @@ export default function App() {
     if (candidates.length === 0) {
       showNotification(
         lang === 'en'
-          ? 'No TBR books match those filters!'
-          : 'Nenhum livro na tua TBR corresponde a esses filtros!'
+          ? 'No TBR books match those filters.'
+          : 'Nenhum livro na tua TBR corresponde a esses filtros.'
       );
       return;
     }
@@ -1553,11 +1381,11 @@ export default function App() {
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
       setTbrPickedBook(chosen);
       setIsSpinningTbr(false);
-    }, 650);
+    }, 350);
   };
 
   // ============================================================================
-  // GERADOR DE CARTÕES PNG (STORIES / TIKTOK / WRAPPED)
+  // GERADOR DE CARTÕES PNG EDITORIAIS
   // ============================================================================
   useEffect(() => {
     if (!socialCardModal || !canvasRef.current || !currentUser) return;
@@ -1570,90 +1398,231 @@ export default function App() {
     canvas.width = width;
     canvas.height = height;
 
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    if (cardTheme === 'amberRetro') {
-      grad.addColorStop(0, '#451A03');
-      grad.addColorStop(0.5, '#9A3412');
-      grad.addColorStop(1, '#D97706');
-    } else if (cardTheme === 'cyberBlue') {
-      grad.addColorStop(0, '#090D16');
-      grad.addColorStop(0.5, '#1E1B4B');
-      grad.addColorStop(1, '#0284C7');
+    if (cardTheme === 'forestDark') {
+      ctx.fillStyle = '#162921';
+    } else if (cardTheme === 'terracottaWarm') {
+      ctx.fillStyle = '#F3EBE1';
     } else {
-      grad.addColorStop(0, '#0E0918');
-      grad.addColorStop(0.5, '#4C1D95');
-      grad.addColorStop(1, '#DB2777');
+      ctx.fillStyle = '#FBF9F5';
     }
-
-    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.strokeStyle = 'rgba(232, 121, 249, 0.45)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(24, 24, width - 48, height - 48);
+    const isDark = cardTheme === 'forestDark';
+    const primaryText = isDark ? '#FBF9F5' : '#181715';
+    const secondaryText = isDark ? '#B7CEC4' : '#57524A';
+    const accentColor = isDark ? '#D4A373' : '#1F4E3D';
 
-    ctx.fillStyle = '#E879F9';
-    ctx.font = 'bold 18px monospace';
-    ctx.fillText('GROOVYREADS • NEON 80s CLUB', 48, 74);
+    ctx.strokeStyle = isDark ? 'rgba(251, 249, 245, 0.25)' : 'rgba(24, 23, 21, 0.18)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, width - 56, height - 56);
+
+    ctx.fillStyle = accentColor;
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText('GROOVYREADS • DIÁRIO LITERÁRIO', 48, 76);
 
     if (socialCardModal.type === 'wrapped') {
-      ctx.fillStyle = '#FAF5FF';
-      ctx.font = 'bold 42px Georgia, serif';
-      ctx.fillText('Reading Wrapped', 48, 150);
-      ctx.fillStyle = '#38BDF8';
-      ctx.font = 'bold 22px monospace';
-      ctx.fillText(currentUser.handle, 48, 190);
+      ctx.fillStyle = primaryText;
+      ctx.font = 'bold 40px Georgia, serif';
+      ctx.fillText('Resumo de Leitura', 48, 150);
+      ctx.fillStyle = secondaryText;
+      ctx.font = '18px monospace';
+      ctx.fillText(currentUser.handle, 48, 188);
 
-      ctx.fillStyle = '#FAF5FF';
-      ctx.font = 'bold 64px monospace';
-      ctx.fillText(readBooksCount + ' LIVROS', 48, 300);
-      ctx.fillText(totalPagesRead + ' PÁGS.', 48, 385);
+      ctx.fillStyle = primaryText;
+      ctx.font = 'bold 58px Georgia, serif';
+      ctx.fillText(readBooksCount + ' Livros', 48, 295);
+      ctx.fillText(totalPagesRead + ' Páginas', 48, 375);
 
-      ctx.fillStyle = '#F472B6';
-      ctx.font = 'bold 26px monospace';
-      ctx.fillText('META ANUAL: ' + goalPercent + '% CONCLUÍDA', 48, 465);
+      ctx.fillStyle = accentColor;
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText('META ANUAL: ' + goalPercent + '% CONCLUÍDA', 48, 455);
     } else {
       const b = socialCardModal.book;
       const pct = Math.round(((b.currentPage || 0) / Math.max(1, b.totalPages || 1)) * 100);
-      ctx.fillStyle = '#FAF5FF';
+      ctx.fillStyle = primaryText;
       ctx.font = 'bold 34px Georgia, serif';
       ctx.fillText(b.title.slice(0, 28), 48, 165);
 
-      ctx.fillStyle = '#C4B5FD';
-      ctx.font = '22px sans-serif';
+      ctx.fillStyle = secondaryText;
+      ctx.font = '20px sans-serif';
       ctx.fillText(b.author, 48, 205);
 
-      ctx.fillStyle = '#38BDF8';
-      ctx.font = 'bold 46px monospace';
-      ctx.fillText(pct + '% LIDO', 48, 305);
+      ctx.fillStyle = accentColor;
+      ctx.font = 'bold 44px Georgia, serif';
+      ctx.fillText(pct + '% concluído', 48, 300);
 
-      ctx.fillStyle = '#FAF5FF';
-      ctx.font = '20px monospace';
-      ctx.fillText('Página ' + b.currentPage + ' de ' + b.totalPages, 48, 350);
+      ctx.fillStyle = primaryText;
+      ctx.font = '18px monospace';
+      ctx.fillText('Página ' + b.currentPage + ' de ' + b.totalPages, 48, 345);
 
       if (b.favoriteQuote) {
-        ctx.fillStyle = '#F472B6';
-        ctx.font = 'italic 20px Georgia, serif';
-        ctx.fillText('"' + b.favoriteQuote.slice(0, 44) + '..."', 48, 430);
+        ctx.fillStyle = secondaryText;
+        ctx.font = 'italic 19px Georgia, serif';
+        ctx.fillText('"' + b.favoriteQuote.slice(0, 44) + '..."', 48, 425);
       }
     }
 
-    ctx.fillStyle = 'rgba(250, 245, 255, 0.75)';
-    ctx.font = '16px monospace';
-    ctx.fillText('@' + currentUser.handle.replace('@', '') + ' • groovyreads', 48, height - 52);
+    ctx.fillStyle = secondaryText;
+    ctx.font = '15px monospace';
+    ctx.fillText(currentUser.handle + ' • groovyreads', 48, height - 54);
   }, [socialCardModal, cardTheme, cardFormat, currentUser, readBooksCount, totalPagesRead, goalPercent]);
 
   const handleDownloadSocialCard = () => {
+    triggerHaptic(15);
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = 'groovyreads-card.png';
+    link.download = 'groovyreads-resumo.png';
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
-    showNotification(lang === 'en' ? 'PNG card downloaded!' : 'Cartão PNG transferido!');
+    showNotification(lang === 'en' ? 'PNG card downloaded.' : 'Cartão PNG transferido.');
   };
 
   // ============================================================================
-  // PÁGINA PÚBLICA LINK-IN-BIO (QUANDO ACEDIDA VIA ?bio=@handle)
+  // CONTEÚDO DAS PÁGINAS LEGAIS (POLÍTICA DE PRIVACIDADE E TERMOS E SERVIÇOS)
+  // ============================================================================
+  const renderLegalModal = () => {
+    if (!legalModalType) return null;
+    const isPrivacy = legalModalType === 'privacy';
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="bg-[#FBF9F5] border border-[#D8D1C5] rounded-md w-full max-w-2xl p-6 sm:p-8 space-y-5 my-8 max-h-[88vh] overflow-y-auto text-[#181715]">
+          <div className="flex items-center justify-between border-b border-[#E5DFD3] pb-4">
+            <div className="flex items-center gap-2.5">
+              {isPrivacy ? (
+                <ShieldCheck className="w-5 h-5 text-[#1F4E3D]" />
+              ) : (
+                <Scale className="w-5 h-5 text-[#1F4E3D]" />
+              )}
+              <h2 className="font-editorial text-2xl font-bold">
+                {isPrivacy ? t.privacyPolicy : t.termsOfService}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType(null);
+              }}
+              className="p-1.5 text-[#57524A] hover:text-[#181715]"
+            >
+              <XCircle className="w-5 h-5" />
+            </button>
+          </div>
+
+          {isPrivacy ? (
+            <div className="space-y-4 text-xs sm:text-sm text-[#3F3C36] leading-relaxed">
+              <p className="font-mono text-[11px] text-[#787166]">
+                Última atualização: 11 de dezembro de 2026 • Conformidade RGPD (UE)
+              </p>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  1. Responsável pelo Tratamento de Dados
+                </h3>
+                <p>
+                  A GroovyReads é operada pela sua fundadora e equipa de administração, contactável
+                  através do endereço eletrónico <strong>{FOUNDER_ADMIN_EMAIL}</strong>.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  2. Dados Pessoais Recolhidos
+                </h3>
+                <p>
+                  Recolhemos apenas os dados estritamente necessários ao funcionamento da conta e
+                  do clube literário: nome de apresentação, endereço de email, identificador
+                  (@handle), redes sociais opcionais indicadas por criadores de conteúdo, listas de
+                  leitura, progresso de páginas e mensagens publicadas nos clubes ou Buddy Reads.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  3. Finalidade e Base Legal
+                </h3>
+                <p>
+                  Os dados são tratados para execução do serviço solicitado pelo utilizador
+                  (gestão da estante pessoal, participação em clubes de leitura e recuperação de
+                  palavra-passe) e, apenas mediante consentimento explícito, para envio da
+                  newsletter literária. Não vendemos nem cedemos dados pessoais a terceiros.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  4. Direitos do Titular e Eliminação de Conta
+                </h3>
+                <p>
+                  Nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD), o utilizador
+                  pode aceder, retificar ou apagar definitivamente a sua conta e todos os dados
+                  associados a qualquer momento através da opção <strong>Apagar Conta</strong> na
+                  aba <strong>O Meu Perfil</strong>.
+                </p>
+              </section>
+            </div>
+          ) : (
+            <div className="space-y-4 text-xs sm:text-sm text-[#3F3C36] leading-relaxed">
+              <p className="font-mono text-[11px] text-[#787166]">
+                Última atualização: 11 de dezembro de 2026
+              </p>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  1. Aceitação dos Termos
+                </h3>
+                <p>
+                  Ao criar uma conta ou utilizar a plataforma GroovyReads, o utilizador concorda
+                  com os presentes Termos e Serviços e compromete-se a manter uma conduta
+                  respeitosa na comunidade.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  2. Conta e Segurança
+                </h3>
+                <p>
+                  Cada utilizador é responsável pela confidencialidade da sua palavra-passe e pela
+                  atividade realizada na sua conta. Recomenda-se a utilização de palavras-passe
+                  fortes e exclusivas.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  3. Conteúdo Gerado pelos Utilizadores e Direitos de Autor
+                </h3>
+                <p>
+                  Os utilizadores mantêm a titularidade das suas notas de leitura, comentários e
+                  recomendações. É proibida a publicação de material protegido por direitos de
+                  autor sem autorização, spam ou discurso ofensivo.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-editorial text-base font-bold text-[#181715]">
+                  4. Hiperligações Externas e Afiliação
+                </h3>
+                <p>
+                  A secção Livraria e Links pode conter hiperligações de afiliação para livrarias
+                  parceiras. As compras são processadas diretamente nos respetivos sites externos.
+                </p>
+              </section>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-[#E5DFD3] flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType(null);
+              }}
+              className="px-5 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ============================================================================
+  // PÁGINA PÚBLICA LINK-IN-BIO (?bio=@handle)
   // ============================================================================
   if (publicBioHandle) {
     const bioUser = appState.users.find(
@@ -1662,7 +1631,8 @@ export default function App() {
         (u.instagramHandle || '').toLowerCase() === publicBioHandle.toLowerCase() ||
         (u.tiktokHandle || '').toLowerCase() === publicBioHandle.toLowerCase()
     );
-    const bioAvatar = AVATARS.find((a) => a.id === bioUser?.avatarId) || AVATARS[1];
+    const bioBadge =
+      MONOGRAM_BADGES.find((a) => a.id === bioUser?.avatarId) || MONOGRAM_BADGES[0];
     const bioBooks = bioUser
       ? appState.books.filter((b) => b.userId === bioUser.id && !b.isPrivate)
       : [];
@@ -1672,45 +1642,55 @@ export default function App() {
 
     return (
       <div
-        style={{ backgroundColor: '#0E0918', color: '#FAF5FF', minHeight: '100vh' }}
-        className="groovy-neon-root min-h-screen bg-[#0E0918] text-[#FAF5FF] p-4 sm:p-8"
+        style={{ backgroundColor: '#FBF9F5', color: '#181715', minHeight: '100vh' }}
+        className="groovy-editorial-root min-h-screen bg-[#FBF9F5] text-[#181715] p-4 sm:p-8"
       >
-        <style>{NEON_GLOBAL_CSS}</style>
+        <style>{EDITORIAL_GLOBAL_CSS}</style>
         <div className="max-w-xl mx-auto space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs text-[#E879F9] font-bold">
-              GROOVYREADS • LINK-IN-BIO
-            </span>
+          <div className="flex items-center justify-between border-b border-[#E5DFD3] pb-3">
+            <div className="flex items-center gap-2">
+              <GroovyBrandIcon className="w-7 h-7" />
+              <span className="font-mono text-xs text-[#1F4E3D] font-semibold">
+                GROOVYREADS • PERFIL PÚBLICO
+              </span>
+            </div>
             <button
               type="button"
-              onClick={() => setPublicBioHandle('')}
-              className="px-3 py-1.5 rounded-xl bg-[#181028] border border-[#3B265E] text-xs font-bold text-[#38BDF8]"
+              onClick={() => {
+                triggerHaptic(10);
+                setPublicBioHandle('');
+              }}
+              className="px-3 py-1.5 rounded-md bg-white border border-[#D8D1C5] text-xs font-semibold text-[#181715]"
             >
-              ← {lang === 'en' ? 'Back to App' : 'Voltar à App'}
+              {lang === 'en' ? 'Back to App' : 'Voltar à App'}
             </button>
           </div>
 
           {bioUser ? (
-            <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl p-6 space-y-5 text-center shadow-[0_0_35px_rgba(168,85,247,0.25)]">
-              <div
-                className={
-                  'w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ' +
-                  bioAvatar.bg +
-                  ' flex items-center justify-center text-4xl'
-                }
-              >
-                {bioAvatar.emoji}
-              </div>
-              <div>
-                <h1 className="font-serif text-2xl font-black text-[#FAF5FF]">{bioUser.name}</h1>
-                <p className="font-mono text-xs text-[#E879F9]">{bioUser.handle}</p>
-                <p className="text-xs text-[#C4B5FD] mt-2">{bioUser.bio}</p>
+            <div className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-5">
+              <div className="flex items-center gap-4">
+                <div
+                  className={
+                    'w-16 h-16 rounded-md ' +
+                    bioBadge.bg +
+                    ' flex items-center justify-center font-editorial text-2xl font-bold'
+                  }
+                >
+                  {(bioUser.name || 'G').charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h1 className="font-editorial text-2xl font-bold text-[#181715]">
+                    {bioUser.name}
+                  </h1>
+                  <p className="font-mono text-xs text-[#1F4E3D]">{bioUser.handle}</p>
+                  {bioUser.bio && <p className="text-xs text-[#57524A] mt-1">{bioUser.bio}</p>}
+                </div>
               </div>
 
               {bioAffiliates.length > 0 && (
-                <div className="space-y-2 text-left">
-                  <h2 className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
-                    {lang === 'en' ? 'Recommended Books & Links' : 'Livros Recomendados & Links'}
+                <div className="space-y-2">
+                  <h2 className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                    {lang === 'en' ? 'Recommended Books and Links' : 'Livros Recomendados e Links'}
                   </h2>
                   {bioAffiliates.map((a) => (
                     <a
@@ -1718,32 +1698,42 @@ export default function App() {
                       href={a.affiliateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block p-3.5 rounded-2xl bg-[#0E0918] hover:bg-[#24163D] border border-[#E879F9]/40 text-xs font-bold text-[#FAF5FF] flex items-center justify-between"
+                      className="block p-3.5 rounded-md bg-[#FBF9F5] hover:bg-[#F3EFE6] border border-[#D8D1C5] text-xs font-semibold text-[#181715] flex items-center justify-between"
                     >
-                      <span>📚 {a.title}</span>
-                      <span className="text-[#38BDF8]">{a.affiliateStore} →</span>
+                      <span>{a.title}</span>
+                      <span className="text-[#1F4E3D]">{a.affiliateStore}</span>
                     </a>
                   ))}
                 </div>
               )}
 
-              <div className="space-y-2 text-left">
-                <h2 className="font-mono text-[10px] uppercase text-[#A78BFA] font-bold">
+              <div className="space-y-2">
+                <h2 className="font-mono text-[10px] uppercase text-[#57524A] font-semibold">
                   {lang === 'en' ? 'Public Bookshelf' : 'Estante Pública'} ({bioBooks.length})
                 </h2>
-                {bioBooks.map((b) => (
-                  <div
-                    key={b.id}
-                    className="p-3 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between text-xs"
-                  >
-                    <span className="font-bold text-[#FAF5FF] truncate">{b.title}</span>
-                    <span className="font-mono text-[10px] text-[#E879F9] uppercase">{b.status}</span>
-                  </div>
-                ))}
+                {bioBooks.length > 0 ? (
+                  bioBooks.map((b) => (
+                    <div
+                      key={b.id}
+                      className="p-3 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] flex items-center justify-between text-xs"
+                    >
+                      <span className="font-semibold text-[#181715] truncate">{b.title}</span>
+                      <span className="font-mono text-[10px] text-[#1F4E3D] uppercase">
+                        {b.status}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-[#787166]">
+                    {lang === 'en'
+                      ? 'No public books added yet.'
+                      : 'Ainda sem livros públicos adicionados.'}
+                  </p>
+                )}
               </div>
             </div>
           ) : (
-            <div className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 text-center text-xs text-[#C4B5FD]">
+            <div className="bg-white border border-[#D8D1C5] rounded-md p-6 text-center text-xs text-[#57524A]">
               {lang === 'en' ? 'Profile not found.' : 'Perfil não encontrado.'}
             </div>
           )}
@@ -1753,7 +1743,7 @@ export default function App() {
   }
 
   // ============================================================================
-  // ECRÃ DE AUTENTICAÇÃO (LOGIN / REGISTO / RECUPERAÇÃO DE PALAVRA-PASSE)
+  // ECRÃ DE AUTENTICAÇÃO (LOGIN / REGISTO / RECUPERAÇÃO)
   // ============================================================================
   if (!currentUser) {
     const regPwdCheck = validateStrongPassword(registerForm.password);
@@ -1761,341 +1751,416 @@ export default function App() {
 
     return (
       <div
-        style={{ backgroundColor: '#0E0918', color: '#FAF5FF', minHeight: '100vh' }}
-        className="groovy-neon-root min-h-screen bg-[#0E0918] text-[#FAF5FF] flex items-center justify-center p-4"
+        style={{ backgroundColor: '#FBF9F5', color: '#181715', minHeight: '100vh' }}
+        className="groovy-editorial-root min-h-screen bg-[#FBF9F5] text-[#181715] flex flex-col justify-between p-4"
       >
-        <style>{NEON_GLOBAL_CSS}</style>
+        <style>{EDITORIAL_GLOBAL_CSS}</style>
+        {renderLegalModal()}
 
         {toastMessage && (
-          <div className="fixed bottom-5 right-5 z-50 bg-[#181028] border border-[#E879F9] text-[#FAF5FF] px-4 py-3 rounded-2xl shadow-[0_0_25px_rgba(232,121,249,0.4)] flex items-center gap-2 text-xs font-bold">
-            <Sparkles className="w-4 h-4 text-[#E879F9]" />
-            <span>{toastMessage}</span>
+          <div className="fixed bottom-5 right-5 z-50 bg-[#181715] text-[#FBF9F5] px-4 py-3 rounded-md shadow-md text-xs font-medium">
+            {toastMessage}
           </div>
         )}
 
-        <div className="w-full max-w-md bg-[#181028] border border-[#E879F9]/45 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_0_45px_rgba(168,85,247,0.28)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white shadow-[0_0_20px_rgba(236,72,153,0.45)]">
-                <Disc className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="font-serif text-2xl font-black text-[#FAF5FF]">GroovyReads</h1>
-                <p className="font-mono text-[10px] text-[#E879F9] uppercase">{t.tagline}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              className="px-2.5 py-1.5 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
-            >
-              {lang === 'pt' ? 'PT' : 'EN'}
-            </button>
-          </div>
-
-          {(authMode === 'login' || authMode === 'register') && (
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0E0918] border border-[#2D1D49]">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthError('');
-                  setAuthMode('login');
-                }}
-                className={
-                  'py-2 rounded-xl text-xs font-black transition-all ' +
-                  (authMode === 'login'
-                    ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                    : 'text-[#C4B5FD]')
-                }
-              >
-                {lang === 'en' ? 'Sign In' : 'Entrar no Clube'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthError('');
-                  setAuthMode('register');
-                }}
-                className={
-                  'py-2 rounded-xl text-xs font-black transition-all ' +
-                  (authMode === 'register'
-                    ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                    : 'text-[#C4B5FD]')
-                }
-              >
-                {lang === 'en' ? 'Create Account' : 'Criar Cartão de Sócio'}
-              </button>
-            </div>
-          )}
-
-          {authError && (
-            <div className="p-3 rounded-2xl bg-[#EC4899]/15 border border-[#EC4899] text-xs text-[#F472B6] font-semibold">
-              {authError}
-            </div>
-          )}
-
-          {authMode === 'login' && (
-            <form onSubmit={handleLogin} className="space-y-3.5">
-              <input
-                type="email"
-                required
-                placeholder="Email"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-              <input
-                type="password"
-                required
-                placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthError('');
-                    setForgotFeedback('');
-                    setForgotEmail(loginEmail);
-                    setAuthMode('forgot');
-                  }}
-                  className="font-mono text-[11px] text-[#38BDF8] hover:underline"
-                >
-                  {lang === 'en' ? 'Forgot password?' : 'Esqueci-me da palavra-passe?'}
-                </button>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(236,72,153,0.4)]"
-              >
-                {lang === 'en' ? 'Enter Club' : 'Entrar'}
-              </button>
-            </form>
-          )}
-
-          {authMode === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-3">
-              <input
-                type="text"
-                required
-                placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
-                value={registerForm.name}
-                onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Email"
-                value={registerForm.email}
-                onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-              <input
-                type="password"
-                required
-                placeholder={lang === 'en' ? 'Strong Password' : 'Palavra-passe Segura'}
-                value={registerForm.password}
-                onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-              />
-
-              <div className="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] font-mono text-[10px]">
-                <span className={regPwdCheck.hasMinLen ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                  {regPwdCheck.hasMinLen ? '✅' : '○'} Mín. 8 caracteres
-                </span>
-                <span className={regPwdCheck.hasUpper ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                  {regPwdCheck.hasUpper ? '✅' : '○'} 1 Maiúscula (A-Z)
-                </span>
-                <span className={regPwdCheck.hasLower ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                  {regPwdCheck.hasLower ? '✅' : '○'} 1 Minúscula (a-z)
-                </span>
-                <span className={regPwdCheck.hasSpecial ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                  {regPwdCheck.hasSpecial ? '✅' : '○'} 1 Especial (!@#$)
-                </span>
-              </div>
-
-              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3 space-y-2.5">
-                <p className="text-xs font-bold text-[#FAF5FF]">
-                  {lang === 'en'
-                    ? 'Are you a book content creator?'
-                    : 'És criador(a) de conteúdo literário?'}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRegisterForm({ ...registerForm, isCreator: false })}
-                    className={
-                      'py-2 rounded-xl text-xs font-bold border ' +
-                      (!registerForm.isCreator
-                        ? 'bg-[#24163D] border-[#E879F9] text-[#FAF5FF]'
-                        : 'bg-[#181028] border-[#2D1D49] text-[#A78BFA]')
-                    }
-                  >
-                    {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRegisterForm({ ...registerForm, isCreator: true })}
-                    className={
-                      'py-2 rounded-xl text-xs font-bold border ' +
-                      (registerForm.isCreator
-                        ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] border-[#E879F9] text-white'
-                        : 'bg-[#181028] border-[#2D1D49] text-[#A78BFA]')
-                    }
-                  >
-                    {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
-                  </button>
+        <div className="flex-1 flex items-center justify-center py-8">
+          <div className="w-full max-w-md bg-white border border-[#D8D1C5] rounded-md p-6 sm:p-8 space-y-6 shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#E5DFD3] pb-4">
+              <div className="flex items-center gap-3">
+                <GroovyBrandIcon className="w-10 h-10" />
+                <div>
+                  <h1 className="font-editorial text-2xl font-bold text-[#181715]">GroovyReads</h1>
+                  <p className="font-mono text-[10px] text-[#57524A] uppercase">{t.tagline}</p>
                 </div>
-
-                {registerForm.isCreator && (
-                  <div className="space-y-2 pt-1">
-                    <input
-                      type="text"
-                      placeholder="📸 @instagram (Bookstagram)"
-                      value={registerForm.instagramHandle}
-                      onChange={(e) =>
-                        setRegisterForm({ ...registerForm, instagramHandle: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="🎵 @tiktok (BookTok)"
-                      value={registerForm.tiktokHandle}
-                      onChange={(e) =>
-                        setRegisterForm({ ...registerForm, tiktokHandle: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="▶️ @youtube (BookTube)"
-                      value={registerForm.youtubeHandle}
-                      onChange={(e) =>
-                        setRegisterForm({ ...registerForm, youtubeHandle: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                    />
-                  </div>
-                )}
               </div>
-
-              <label className="flex items-center gap-2 text-[11px] text-[#C4B5FD]">
-                <input
-                  type="checkbox"
-                  checked={registerForm.newsletterOptIn}
-                  onChange={(e) =>
-                    setRegisterForm({ ...registerForm, newsletterOptIn: e.target.checked })
-                  }
-                  className="accent-[#EC4899]"
-                />
-                <span>
-                  {lang === 'en'
-                    ? 'Receive club updates & reading recommendations by email'
-                    : 'Quero receber novidades do clube e sugestões de leitura por email'}
-                </span>
-              </label>
-
               <button
-                type="submit"
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase tracking-wider"
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setLang((l) => (l === 'pt' ? 'en' : 'pt'));
+                }}
+                className="px-2.5 py-1.5 rounded-md bg-[#FBF9F5] border border-[#D8D1C5] font-mono text-xs font-semibold text-[#181715]"
               >
-                {lang === 'en' ? 'Create Account' : 'Criar Conta'}
+                {lang === 'pt' ? 'PT' : 'EN'}
               </button>
-            </form>
-          )}
+            </div>
 
-          {(authMode === 'forgot' || authMode === 'reset') && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-black text-[#FAF5FF]">
-                  {lang === 'en' ? 'Recover Password' : 'Recuperar Palavra-passe'}
-                </h2>
+            {(authMode === 'login' || authMode === 'register') && (
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-md bg-[#F3EFE6] border border-[#D8D1C5]">
                 <button
                   type="button"
                   onClick={() => {
+                    triggerHaptic(10);
                     setAuthError('');
                     setAuthMode('login');
                   }}
-                  className="font-mono text-xs text-[#E879F9] underline"
+                  className={
+                    'py-2 rounded-md text-xs font-semibold transition-colors ' +
+                    (authMode === 'login'
+                      ? 'bg-[#1F4E3D] text-[#FBF9F5]'
+                      : 'text-[#57524A] hover:text-[#181715]')
+                  }
                 >
-                  ← {lang === 'en' ? 'Back' : 'Voltar'}
+                  {lang === 'en' ? 'Sign In' : 'Iniciar Sessão'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setAuthError('');
+                    setAuthMode('register');
+                  }}
+                  className={
+                    'py-2 rounded-md text-xs font-semibold transition-colors ' +
+                    (authMode === 'register'
+                      ? 'bg-[#1F4E3D] text-[#FBF9F5]'
+                      : 'text-[#57524A] hover:text-[#181715]')
+                  }
+                >
+                  {lang === 'en' ? 'Create Account' : 'Criar Conta'}
                 </button>
               </div>
+            )}
 
-              {authMode === 'forgot' && (
-                <form onSubmit={handleForgotPasswordSubmit} className="space-y-3">
-                  <input
-                    type="email"
-                    required
-                    placeholder={lang === 'en' ? 'Your account email' : 'Email da tua conta'}
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                  />
+            {authError && (
+              <div className="p-3 rounded-md bg-[#9E472A]/10 border border-[#9E472A] text-xs text-[#9E472A] font-medium">
+                {authError}
+              </div>
+            )}
+
+            {authMode === 'login' && (
+              <form onSubmit={handleLogin} className="space-y-3.5">
+                <input
+                  type="email"
+                  required
+                  placeholder="Email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                />
+                <input
+                  type="password"
+                  required
+                  placeholder={lang === 'en' ? 'Password' : 'Palavra-passe'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                />
+                <div className="flex justify-end">
                   <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-2xl bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setAuthError('');
+                      setForgotFeedback('');
+                      setForgotEmail(loginEmail);
+                      setAuthMode('forgot');
+                    }}
+                    className="font-mono text-[11px] text-[#1F4E3D] hover:underline"
                   >
-                    {lang === 'en' ? 'Send Recovery Link' : 'Enviar Link de Recuperação'}
+                    {lang === 'en' ? 'Forgot password?' : 'Esqueci-me da palavra-passe'}
                   </button>
-                </form>
-              )}
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-md bg-[#1F4E3D] hover:bg-[#16382C] text-[#FBF9F5] font-semibold text-xs uppercase tracking-wider"
+                >
+                  {lang === 'en' ? 'Sign In' : 'Entrar'}
+                </button>
+              </form>
+            )}
 
-              {forgotFeedback && (
-                <p className="p-3 rounded-2xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-xs text-[#38BDF8]">
-                  {forgotFeedback}
-                </p>
-              )}
+            {authMode === 'register' && (
+              <form onSubmit={handleRegister} className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  placeholder={lang === 'en' ? 'Your Name' : 'O teu Nome'}
+                  value={registerForm.name}
+                  onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="Email"
+                  value={registerForm.email}
+                  onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                />
+                <input
+                  type="password"
+                  required
+                  placeholder={lang === 'en' ? 'Strong Password' : 'Palavra-passe Segura'}
+                  value={registerForm.password}
+                  onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                />
 
-              {(forgotFeedback || authMode === 'reset') && (
-                <form onSubmit={handleCompletePasswordReset} className="space-y-3 pt-1">
-                  <input
-                    type="password"
-                    required
-                    placeholder={lang === 'en' ? 'New Strong Password' : 'Nova Palavra-passe Segura'}
-                    value={resetNewPassword}
-                    onChange={(e) => setResetNewPassword(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                  />
-                  <input
-                    type="password"
-                    required
-                    placeholder={
-                      lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'
-                    }
-                    value={resetConfirmPassword}
-                    onChange={(e) => setResetConfirmPassword(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl bg-[#0E0918] border border-[#3B265E] text-xs text-[#FAF5FF]"
-                  />
-                  <div className="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] font-mono text-[10px]">
-                    <span className={resetPwdCheck.hasMinLen ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                      {resetPwdCheck.hasMinLen ? '✅' : '○'} Mín. 8 caracteres
-                    </span>
-                    <span className={resetPwdCheck.hasUpper ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                      {resetPwdCheck.hasUpper ? '✅' : '○'} 1 Maiúscula
-                    </span>
-                    <span className={resetPwdCheck.hasLower ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                      {resetPwdCheck.hasLower ? '✅' : '○'} 1 Minúscula
-                    </span>
-                    <span className={resetPwdCheck.hasSpecial ? 'text-[#38BDF8]' : 'text-[#A78BFA]'}>
-                      {resetPwdCheck.hasSpecial ? '✅' : '○'} 1 Especial (!@#$)
-                    </span>
+                <div className="grid grid-cols-2 gap-1.5 p-2.5 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] font-mono text-[10px]">
+                  <span className={regPwdCheck.hasMinLen ? 'text-[#1F4E3D] font-semibold' : 'text-[#787166]'}>
+                    {regPwdCheck.hasMinLen ? '[OK]' : '[ ]'} Mín. 8 caracteres
+                  </span>
+                  <span className={regPwdCheck.hasUpper ? 'text-[#1F4E3D] font-semibold' : 'text-[#787166]'}>
+                    {regPwdCheck.hasUpper ? '[OK]' : '[ ]'} 1 Maiúscula
+                  </span>
+                  <span className={regPwdCheck.hasLower ? 'text-[#1F4E3D] font-semibold' : 'text-[#787166]'}>
+                    {regPwdCheck.hasLower ? '[OK]' : '[ ]'} 1 Minúscula
+                  </span>
+                  <span className={regPwdCheck.hasSpecial ? 'text-[#1F4E3D] font-semibold' : 'text-[#787166]'}>
+                    {regPwdCheck.hasSpecial ? '[OK]' : '[ ]'} 1 Especial
+                  </span>
+                </div>
+
+                <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-3 space-y-2.5">
+                  <p className="text-xs font-semibold text-[#181715]">
+                    {lang === 'en'
+                      ? 'Are you a book content creator?'
+                      : 'És criador(a) de conteúdo literário?'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(10);
+                        setRegisterForm({ ...registerForm, isCreator: false });
+                      }}
+                      className={
+                        'py-2 rounded-md text-xs font-semibold border ' +
+                        (!registerForm.isCreator
+                          ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                          : 'bg-white border-[#D8D1C5] text-[#57524A]')
+                      }
+                    >
+                      {lang === 'en' ? 'No (Reader)' : 'Não (Leitor/a)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(10);
+                        setRegisterForm({ ...registerForm, isCreator: true });
+                      }}
+                      className={
+                        'py-2 rounded-md text-xs font-semibold border ' +
+                        (registerForm.isCreator
+                          ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                          : 'bg-white border-[#D8D1C5] text-[#57524A]')
+                      }
+                    >
+                      {lang === 'en' ? 'Yes (Creator)' : 'Sim (Criador/a)'}
+                    </button>
                   </div>
+
+                  {registerForm.isCreator && (
+                    <div className="space-y-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="@instagram (Bookstagram)"
+                        value={registerForm.instagramHandle}
+                        onChange={(e) =>
+                          setRegisterForm({ ...registerForm, instagramHandle: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-md border text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="@tiktok (BookTok)"
+                        value={registerForm.tiktokHandle}
+                        onChange={(e) =>
+                          setRegisterForm({ ...registerForm, tiktokHandle: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-md border text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="@youtube (BookTube)"
+                        value={registerForm.youtubeHandle}
+                        onChange={(e) =>
+                          setRegisterForm({ ...registerForm, youtubeHandle: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-md border text-xs"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <label className="flex items-start gap-2 text-[11px] text-[#57524A]">
+                  <input
+                    type="checkbox"
+                    checked={registerForm.newsletterOptIn}
+                    onChange={(e) =>
+                      setRegisterForm({ ...registerForm, newsletterOptIn: e.target.checked })
+                    }
+                    className="mt-0.5 accent-[#1F4E3D]"
+                  />
+                  <span>
+                    {lang === 'en'
+                      ? 'Receive club updates and reading recommendations by email'
+                      : 'Quero receber novidades do clube e sugestões de leitura por email'}
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 text-[11px] text-[#181715]">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={registerForm.acceptedLegal}
+                    onChange={(e) =>
+                      setRegisterForm({ ...registerForm, acceptedLegal: e.target.checked })
+                    }
+                    className="mt-0.5 accent-[#1F4E3D]"
+                  />
+                  <span>
+                    Li e aceito os{' '}
+                    <button
+                      type="button"
+                      onClick={() => setLegalModalType('terms')}
+                      className="text-[#1F4E3D] underline font-semibold"
+                    >
+                      {t.termsOfService}
+                    </button>{' '}
+                    e a{' '}
+                    <button
+                      type="button"
+                      onClick={() => setLegalModalType('privacy')}
+                      className="text-[#1F4E3D] underline font-semibold"
+                    >
+                      {t.privacyPolicy}
+                    </button>
+                    .
+                  </span>
+                </label>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-md bg-[#1F4E3D] hover:bg-[#16382C] text-[#FBF9F5] font-semibold text-xs uppercase tracking-wider"
+                >
+                  {lang === 'en' ? 'Create Account' : 'Criar Conta'}
+                </button>
+              </form>
+            )}
+
+            {(authMode === 'forgot' || authMode === 'reset') && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-editorial text-lg font-bold text-[#181715]">
+                    {lang === 'en' ? 'Recover Password' : 'Recuperar Palavra-passe'}
+                  </h2>
                   <button
-                    type="submit"
-                    className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setAuthError('');
+                      setAuthMode('login');
+                    }}
+                    className="font-mono text-xs text-[#1F4E3D] underline"
                   >
-                    {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
+                    {lang === 'en' ? 'Back' : 'Voltar'}
                   </button>
-                </form>
-              )}
-            </div>
-          )}
+                </div>
+
+                {authMode === 'forgot' && (
+                  <form onSubmit={handleForgotPasswordSubmit} className="space-y-3">
+                    <input
+                      type="email"
+                      required
+                      placeholder={lang === 'en' ? 'Your account email' : 'Email da tua conta'}
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
+                    >
+                      {lang === 'en' ? 'Send Recovery Link' : 'Enviar Link de Recuperação'}
+                    </button>
+                  </form>
+                )}
+
+                {forgotFeedback && (
+                  <p className="p-3 rounded-md bg-[#1F4E3D]/10 border border-[#1F4E3D]/30 text-xs text-[#1F4E3D]">
+                    {forgotFeedback}
+                  </p>
+                )}
+
+                {(forgotFeedback || authMode === 'reset') && (
+                  <form onSubmit={handleCompletePasswordReset} className="space-y-3 pt-1">
+                    <input
+                      type="password"
+                      required
+                      placeholder={
+                        lang === 'en' ? 'New Strong Password' : 'Nova Palavra-passe Segura'
+                      }
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                    />
+                    <input
+                      type="password"
+                      required
+                      placeholder={
+                        lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'
+                      }
+                      value={resetConfirmPassword}
+                      onChange={(e) => setResetConfirmPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                    />
+                    <div className="grid grid-cols-2 gap-1.5 p-2.5 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] font-mono text-[10px]">
+                      <span className={resetPwdCheck.hasMinLen ? 'text-[#1F4E3D]' : 'text-[#787166]'}>
+                        {resetPwdCheck.hasMinLen ? '[OK]' : '[ ]'} Mín. 8 caracteres
+                      </span>
+                      <span className={resetPwdCheck.hasUpper ? 'text-[#1F4E3D]' : 'text-[#787166]'}>
+                        {resetPwdCheck.hasUpper ? '[OK]' : '[ ]'} 1 Maiúscula
+                      </span>
+                      <span className={resetPwdCheck.hasLower ? 'text-[#1F4E3D]' : 'text-[#787166]'}>
+                        {resetPwdCheck.hasLower ? '[OK]' : '[ ]'} 1 Minúscula
+                      </span>
+                      <span
+                        className={resetPwdCheck.hasSpecial ? 'text-[#1F4E3D]' : 'text-[#787166]'}
+                      >
+                        {resetPwdCheck.hasSpecial ? '[OK]' : '[ ]'} 1 Especial
+                      </span>
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
+                    >
+                      {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* Rodapé Legal na Página de Entrada */}
+        <footer className="max-w-md mx-auto w-full py-4 border-t border-[#E5DFD3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57524A]">
+          <span>GroovyReads © 2026</span>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType('privacy');
+              }}
+              className="hover:text-[#1F4E3D] underline"
+            >
+              {t.privacyPolicy}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType('terms');
+              }}
+              className="hover:text-[#1F4E3D] underline"
+            >
+              {t.termsOfService}
+            </button>
+          </div>
+        </footer>
       </div>
     );
   }
@@ -2128,1820 +2193,2099 @@ export default function App() {
 
   return (
     <div
-      style={{ backgroundColor: '#0E0918', color: '#FAF5FF', minHeight: '100vh' }}
-      className="groovy-neon-root min-h-screen bg-[#0E0918] text-[#FAF5FF] pb-20"
+      style={{ backgroundColor: '#FBF9F5', color: '#181715', minHeight: '100vh' }}
+      className="groovy-editorial-root min-h-screen bg-[#FBF9F5] text-[#181715] flex flex-col justify-between"
     >
-      <style>{NEON_GLOBAL_CSS}</style>
+      <style>{EDITORIAL_GLOBAL_CSS}</style>
+      {renderLegalModal()}
 
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#181028] border border-[#E879F9] text-[#FAF5FF] px-4 py-3 rounded-2xl shadow-[0_0_25px_rgba(232,121,249,0.4)] flex items-center gap-2 text-xs font-bold">
-          <Sparkles className="w-4 h-4 text-[#E879F9]" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-5 right-5 z-50 bg-[#181715] text-[#FBF9F5] px-4 py-3 rounded-md shadow-md text-xs font-medium">
+          {toastMessage}
         </div>
       )}
 
-      {/* CABEÇALHO SUPERIOR */}
-      <header className="sticky top-0 z-30 bg-[#0E0918]/90 backdrop-blur-md border-b border-[#2D1D49]">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#EC4899] flex items-center justify-center text-white shadow-[0_0_20px_rgba(236,72,153,0.45)]">
-              <Disc className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
+      <div>
+        {/* CABEÇALHO EDITORIAL LIMPO */}
+        <header className="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E5DFD3]">
+          <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <GroovyBrandIcon className="w-9 h-9" />
+              <div>
+                <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#181715]">
                   GroovyReads
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-[#24163D] border border-[#E879F9]/40 font-mono text-[9px] text-[#E879F9] font-bold">
-                  NEON 80s
-                </span>
+                <p className="font-mono text-[10px] text-[#57524A] hidden sm:block">{t.tagline}</p>
               </div>
-              <p className="font-mono text-[10px] text-[#A78BFA] hidden sm:block">{t.tagline}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setShowInstallMobileModal(true);
+                }}
+                className="px-3 py-2 rounded-md bg-white hover:bg-[#F3EFE6] border border-[#D8D1C5] text-xs font-semibold text-[#181715] flex items-center gap-1.5"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-[#1F4E3D]" />
+                <span className="hidden md:inline">
+                  {lang === 'en' ? 'Mobile App' : 'App Telemóvel'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setLang((l) => (l === 'pt' ? 'en' : 'pt'));
+                }}
+                className="px-2.5 py-2 rounded-md bg-white border border-[#D8D1C5] font-mono text-xs font-semibold text-[#181715]"
+              >
+                {lang === 'pt' ? 'PT' : 'EN'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(15);
+                  setCatalogResults([]);
+                  setCatalogSearchAttempted(false);
+                  setShowAddBookModal(true);
+                }}
+                className="px-3.5 py-2 rounded-md bg-[#1F4E3D] hover:bg-[#16382C] text-[#FBF9F5] font-semibold text-xs flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{t.newBookBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(15);
+                  setCurrentUserId(null);
+                }}
+                className="p-2 rounded-md bg-white hover:bg-[#F3EFE6] border border-[#D8D1C5] text-[#57524A]"
+                title={lang === 'en' ? 'Sign Out' : 'Terminar Sessão'}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowInstallMobileModal(true)}
-              className="px-3 py-2 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] text-xs font-bold text-[#38BDF8] flex items-center gap-1.5"
-              title="Instalar no telemóvel"
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">
-                {lang === 'en' ? 'Mobile App' : 'App Telemóvel'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
-              className="px-2.5 py-2 rounded-xl bg-[#181028] border border-[#3B265E] font-mono text-xs font-bold text-[#E879F9]"
-            >
-              {lang === 'pt' ? 'PT' : 'EN'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowAddBookModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] hover:opacity-95 text-white font-black text-xs uppercase shadow-[0_0_20px_rgba(236,72,153,0.4)] flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t.newBookBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCurrentUserId(null)}
-              className="p-2 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#3B265E] text-[#C4B5FD]"
-              title={lang === 'en' ? 'Sign Out' : 'Sair'}
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* BARRA DE NAVEGAÇÃO REORGANIZADA */}
-        <nav className="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('shelf')}
-            className={
-              'px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition-all ' +
-              (activeTab === 'shelf'
-                ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                : 'bg-[#181028] border border-[#2D1D49] text-[#C4B5FD] hover:text-white')
-            }
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{t.myShelf}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('club')}
-            className={
-              'px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition-all ' +
-              (activeTab === 'club'
-                ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                : 'bg-[#181028] border border-[#2D1D49] text-[#C4B5FD] hover:text-white')
-            }
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>{t.clubAndBuddies}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('bookstore')}
-            className={
-              'px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition-all ' +
-              (activeTab === 'bookstore'
-                ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                : 'bg-[#181028] border border-[#2D1D49] text-[#C4B5FD] hover:text-white')
-            }
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{t.bookstoreLinks}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('profile')}
-            className={
-              'px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition-all ' +
-              (activeTab === 'profile'
-                ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                : 'bg-[#181028] border border-[#2D1D49] text-[#C4B5FD] hover:text-white')
-            }
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>{t.myProfile}</span>
-          </button>
-
-          {isFounder && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('admin')}
-              className={
-                'px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition-all ' +
-                (activeTab === 'admin'
-                  ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                  : 'bg-[#181028] border border-[#E879F9]/40 text-[#E879F9]')
-              }
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{t.newsletterAdmin}</span>
-            </button>
-          )}
-        </nav>
-      </header>
-
-      {/* CONTEÚDO PRINCIPAL */}
-      <main className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
-        {/* ====================================================================
-            ABA 1: A MINHA ESTANTE + ESTATÍSTICAS & STREAK INTEGRADOS
-           ==================================================================== */}
-        {activeTab === 'shelf' && (
-          <div className="space-y-6">
-            <section className="bg-[#181028] border border-[#E879F9]/35 rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-[0_0_30px_rgba(168,85,247,0.18)]">
-              <div className="flex items-start sm:items-center gap-4">
-                <div
+          {/* BARRA DE NAVEGAÇÃO COM BOTÕES RETANGULARES EDITORIAIS */}
+          <nav className="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
+            {[
+              { id: 'shelf', label: t.myShelf, icon: BookOpen },
+              { id: 'club', label: t.clubAndBuddies, icon: Users },
+              { id: 'bookstore', label: t.bookstoreLinks, icon: ShoppingBag },
+              { id: 'profile', label: t.myProfile, icon: UserCheck }
+            ].map((navItem) => {
+              const IconComp = navItem.icon;
+              const isActive = activeTab === navItem.id;
+              return (
+                <button
+                  key={navItem.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setActiveTab(navItem.id);
+                  }}
                   className={
-                    'w-16 h-16 rounded-2xl bg-gradient-to-br ' +
-                    userAvatar.bg +
-                    ' flex items-center justify-center text-3xl shrink-0 shadow-[0_0_20px_rgba(236,72,153,0.35)]'
+                    'px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 shrink-0 border transition-colors ' +
+                    (isActive
+                      ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                      : 'bg-white border-[#D8D1C5] text-[#57524A] hover:text-[#181715]')
                   }
                 >
-                  {userAvatar.emoji}
-                </div>
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
-                      {currentUser.name}
-                    </h2>
-                    <span className="font-mono text-xs text-[#E879F9]">{currentUser.handle}</span>
-                    {isFounder && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#24163D] border border-[#E879F9] font-mono text-[10px] text-[#E879F9] font-bold">
-                        👑 Fundadora
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[#C4B5FD] max-w-xl">{currentUser.bio}</p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px] text-[#A78BFA]">
-                    <span>
-                      📚 <strong className="text-[#FAF5FF]">{readBooksCount}</strong> {t.booksRead}
-                    </span>
-                    <span>
-                      📄 <strong className="text-[#FAF5FF]">{totalPagesRead}</strong> {t.pagesRead}
-                    </span>
-                    <span>
-                      🔥{' '}
-                      <strong className="text-[#EC4899]">
-                        {(currentUser.readingDays || []).length} dias
-                      </strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSocialCardModal({ type: 'wrapped' })}
-                      className="text-[#38BDF8] hover:underline flex items-center gap-1"
-                    >
-                      <Share2 className="w-3 h-3" /> {t.wrappedPng}
-                    </button>
-                  </div>
-                </div>
-              </div>
+                  <IconComp className="w-3.5 h-3.5" />
+                  <span>{navItem.label}</span>
+                </button>
+              );
+            })}
 
-              <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 lg:w-72 space-y-2">
-                <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className="text-[#A78BFA] uppercase">
-                    {t.annualGoal} {new Date().getFullYear()}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGoalInputValue(currentUser.annualGoal || 25);
-                      setShowGoalModal(true);
-                    }}
-                    className="text-[#E879F9] underline"
-                  >
-                    {t.editGoal}
-                  </button>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-serif text-2xl font-black text-[#FAF5FF]">
-                    {readBooksCount}{' '}
-                    <span className="text-sm font-mono text-[#A78BFA]">
-                      / {currentUser.annualGoal || 25}
-                    </span>
-                  </span>
-                  <span className="font-mono text-xs font-bold text-[#38BDF8]">{goalPercent}%</span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-[#181028] overflow-hidden border border-[#2D1D49]">
+            {isFounder && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setActiveTab('admin');
+                }}
+                className={
+                  'px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 shrink-0 border transition-colors ' +
+                  (activeTab === 'admin'
+                    ? 'bg-[#9E472A] border-[#9E472A] text-[#FBF9F5]'
+                    : 'bg-white border-[#9E472A]/40 text-[#9E472A]')
+                }
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>{t.newsletterAdmin}</span>
+              </button>
+            )}
+          </nav>
+        </header>
+
+        {/* CONTEÚDO PRINCIPAL */}
+        <main className="max-w-6xl mx-auto px-4 pt-6 pb-12 space-y-6">
+          {/* ====================================================================
+              ABA 1: A MINHA ESTANTE + MÉTRICAS REAIS DE LEITURA
+             ==================================================================== */}
+          {activeTab === 'shelf' && (
+            <div className="space-y-6">
+              <section className="bg-white border border-[#D8D1C5] rounded-md p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="flex items-start sm:items-center gap-4">
                   <div
-                    style={{ width: goalPercent + '%' }}
-                    className="h-full bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#38BDF8]"
-                  />
-                </div>
-              </div>
-            </section>
-
-            {/* Temporizador Modo Vinil + Seletor de Mood */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-5 bg-[#181028] border border-[#2D1D49] rounded-3xl p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-[#E879F9] flex items-center gap-1.5">
-                    <Music className="w-3.5 h-3.5" /> {t.vinylTimer}
-                  </span>
-                  <span className="font-mono text-lg font-black text-[#38BDF8]">
-                    {formatTimer(timerSeconds)}
-                  </span>
-                </div>
-                <select
-                  value={timerBook?.id || ''}
-                  onChange={(e) => setTimerBookId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs font-bold"
-                >
-                  {userBooks.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.title} ({b.currentPage}/{b.totalPages})
-                    </option>
-                  ))}
-                </select>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setTimerRunning((r) => !r)}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
+                    className={
+                      'w-14 h-14 rounded-md ' +
+                      userBadge.bg +
+                      ' flex items-center justify-center font-editorial text-2xl font-bold shrink-0'
+                    }
                   >
-                    {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>{timerRunning ? t.pauseReading : t.startReading}</span>
-                  </button>
-                  {timerSeconds > 0 && (
+                    {(currentUser.name || 'G').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#181715]">
+                        {currentUser.name}
+                      </h2>
+                      <span className="font-mono text-xs text-[#1F4E3D]">{currentUser.handle}</span>
+                      {isFounder && (
+                        <span className="px-2 py-0.5 rounded bg-[#F3EFE6] border border-[#D8D1C5] font-mono text-[10px] text-[#9E472A] font-semibold">
+                          Administração
+                        </span>
+                      )}
+                    </div>
+                    {currentUser.bio && (
+                      <p className="text-xs text-[#57524A] max-w-xl">{currentUser.bio}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-[11px] text-[#57524A]">
+                      <span>
+                        <strong className="text-[#181715]">{readBooksCount}</strong> {t.booksRead}
+                      </span>
+                      <span>
+                        <strong className="text-[#181715]">{totalPagesRead}</strong> {t.pagesRead}
+                      </span>
+                      <span>
+                        <strong className="text-[#9E472A]">
+                          {(currentUser.readingDays || []).length}
+                        </strong>{' '}
+                        dias registados
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setSocialCardModal({ type: 'wrapped' });
+                        }}
+                        className="text-[#1F4E3D] hover:underline flex items-center gap-1 font-semibold"
+                      >
+                        <Share2 className="w-3 h-3" /> {t.wrappedPng}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-4 lg:w-72 space-y-2">
+                  <div className="flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-[#57524A] uppercase">
+                      {t.annualGoal} {new Date().getFullYear()}
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
-                        setTimerRunning(false);
-                        if (timerBook) {
-                          const estPages = Math.max(1, Math.round(timerSeconds / 90));
-                          setProgressModalBook(timerBook);
-                          setProgressInputPage(
-                            Math.min(timerBook.totalPages, (timerBook.currentPage || 0) + estPages)
-                          );
-                          setProgressInputQuote('');
-                          setProgressInputEmotion('');
-                        }
-                        setTimerSeconds(0);
+                        triggerHaptic(10);
+                        setGoalInputValue(currentUser.annualGoal || 25);
+                        setShowGoalModal(true);
                       }}
-                      className="px-3 py-2.5 rounded-xl bg-[#0E0918] border border-[#38BDF8] text-[#38BDF8] font-bold text-xs"
+                      className="text-[#1F4E3D] underline font-semibold"
                     >
-                      {t.finishSession}
+                      {t.editGoal}
                     </button>
-                  )}
+                  </div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-editorial text-2xl font-bold text-[#181715]">
+                      {readBooksCount}{' '}
+                      <span className="text-sm font-mono text-[#787166]">
+                        / {currentUser.annualGoal || 25}
+                      </span>
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[#1F4E3D]">
+                      {goalPercent}%
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-sm bg-[#E5DFD3] overflow-hidden">
+                    <div
+                      style={{ width: goalPercent + '%' }}
+                      className="h-full bg-[#1F4E3D]"
+                    />
+                  </div>
                 </div>
-              </div>
+              </section>
 
-              <div className="lg:col-span-7 bg-[#181028] border border-[#2D1D49] rounded-3xl p-4 sm:p-5 space-y-3">
-                <span className="font-serif text-sm font-black text-[#FAF5FF] block">
-                  {t.moodPrompt}
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {MOODS.map((m) => {
-                    const active = selectedMoodFilter === m.id;
-                    return (
+              {/* Temporizador de Leitura + Filtro de Ambiente */}
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-5 bg-white border border-[#D8D1C5] rounded-md p-4 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-[#57524A] uppercase">
+                      {t.vinylTimer}
+                    </span>
+                    <span className="font-mono text-lg font-semibold text-[#1F4E3D]">
+                      {formatTimer(timerSeconds)}
+                    </span>
+                  </div>
+                  <select
+                    value={timerBook?.id || ''}
+                    onChange={(e) => setTimerBookId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-md border text-xs font-medium"
+                  >
+                    {userBooks.length === 0 && (
+                      <option value="">Adiciona um livro para iniciar o temporizador</option>
+                    )}
+                    {userBooks.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.title} ({b.currentPage}/{b.totalPages})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={!timerBook}
+                      onClick={() => {
+                        triggerHaptic(15);
+                        setTimerRunning((r) => !r);
+                      }}
+                      className="flex-1 py-2 rounded-md bg-[#1F4E3D] disabled:opacity-40 text-[#FBF9F5] font-semibold text-xs flex items-center justify-center gap-1.5"
+                    >
+                      {timerRunning ? (
+                        <Pause className="w-3.5 h-3.5" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5" />
+                      )}
+                      <span>{timerRunning ? t.pauseReading : t.startReading}</span>
+                    </button>
+                    {timerSeconds > 0 && (
                       <button
-                        key={m.id}
                         type="button"
-                        onClick={() => setSelectedMoodFilter(active ? '' : m.id)}
+                        onClick={() => {
+                          triggerHaptic(12);
+                          setTimerRunning(false);
+                          if (timerBook) {
+                            const estPages = Math.max(1, Math.round(timerSeconds / 90));
+                            setProgressModalBook(timerBook);
+                            setProgressInputPage(
+                              Math.min(timerBook.totalPages, (timerBook.currentPage || 0) + estPages)
+                            );
+                            setProgressInputQuote('');
+                          }
+                          setTimerSeconds(0);
+                        }}
+                        className="px-3 py-2 rounded-md bg-[#FBF9F5] border border-[#1F4E3D] text-[#1F4E3D] font-semibold text-xs"
+                      >
+                        {t.finishSession}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 bg-white border border-[#D8D1C5] rounded-md p-4 sm:p-5 space-y-3">
+                  <span className="font-editorial text-base font-bold text-[#181715] block">
+                    {t.moodPrompt}
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {MOODS.map((m) => {
+                      const active = selectedMoodFilter === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic(10);
+                            setSelectedMoodFilter(active ? '' : m.id);
+                          }}
+                          className={
+                            'p-2.5 rounded-md border text-left transition-colors ' +
+                            (active
+                              ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                              : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#181715] hover:border-[#1F4E3D]')
+                          }
+                        >
+                          <span className="text-[11px] font-semibold leading-tight block">
+                            {lang === 'en' ? m.labelEn : m.labelPt}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+
+              {/* Filtros da Estante e Sorteador TBR */}
+              <section className="bg-white border border-[#D8D1C5] rounded-md p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { id: 'all', label: t.allBooks + ' (' + userBooks.length + ')' },
+                      {
+                        id: 'reading',
+                        label:
+                          t.readingNow +
+                          ' (' +
+                          userBooks.filter((b) => b.status === 'reading').length +
+                          ')'
+                      },
+                      {
+                        id: 'read',
+                        label:
+                          t.readDone +
+                          ' (' +
+                          userBooks.filter((b) => b.status === 'read').length +
+                          ')'
+                      },
+                      {
+                        id: 'tbr',
+                        label:
+                          t.tbrWant +
+                          ' (' +
+                          userBooks.filter((b) => b.status === 'tbr').length +
+                          ')'
+                      },
+                      {
+                        id: 'dnf',
+                        label:
+                          t.dnfShelved +
+                          ' (' +
+                          userBooks.filter((b) => b.status === 'dnf').length +
+                          ')'
+                      }
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setShelfFilter(tab.id);
+                        }}
                         className={
-                          'p-2.5 rounded-2xl border text-left transition-all ' +
-                          (active
-                            ? 'bg-[#24163D] border-[#E879F9] shadow-[0_0_15px_rgba(232,121,249,0.3)]'
-                            : 'bg-[#0E0918] border-[#2D1D49] hover:border-[#3B265E]')
+                          'px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ' +
+                          (shelfFilter === tab.id
+                            ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                            : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#57524A]')
                         }
                       >
-                        <span className="text-lg block mb-1">{m.emoji}</span>
-                        <span className="text-[11px] font-bold text-[#FAF5FF] leading-tight block">
-                          {lang === 'en' ? m.labelEn : m.labelPt}
-                        </span>
+                        {tab.label}
+                      </button>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(12);
+                        setTbrPickedBook(null);
+                        setShowTbrJarModal(true);
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-[#F3EFE6] border border-[#9E472A] text-[#9E472A] text-xs font-semibold"
+                    >
+                      {t.spinTbr}
+                    </button>
+                  </div>
+
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-3.5 h-3.5 text-[#787166] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchShelfQuery}
+                      onChange={(e) => setSearchShelfQuery(e.target.value)}
+                      placeholder={t.filterPlaceholder}
+                      className="w-full pl-8 pr-3 py-1.5 rounded-md border text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="font-mono text-[10px] text-[#57524A] uppercase">
+                    {t.thematicLists}
+                  </span>
+                  {(currentUser.customLists || []).map((listName) => {
+                    const active = selectedCustomList === listName;
+                    return (
+                      <button
+                        key={listName}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setSelectedCustomList(active ? '' : listName);
+                        }}
+                        className={
+                          'px-2.5 py-1 rounded-md text-[11px] font-medium border ' +
+                          (active
+                            ? 'bg-[#1F4E3D] text-[#FBF9F5] border-[#1F4E3D]'
+                            : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#181715]')
+                        }
+                      >
+                        {listName}
                       </button>
                     );
                   })}
-                </div>
-              </div>
-            </section>
-
-            {/* Filtros da Estante & Roleta TBR */}
-            <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {[
-                    { id: 'all', label: t.allBooks + ' (' + userBooks.length + ')' },
-                    {
-                      id: 'reading',
-                      label:
-                        t.readingNow +
-                        ' (' +
-                        userBooks.filter((b) => b.status === 'reading').length +
-                        ')'
-                    },
-                    {
-                      id: 'read',
-                      label:
-                        t.readDone +
-                        ' (' +
-                        userBooks.filter((b) => b.status === 'read').length +
-                        ')'
-                    },
-                    {
-                      id: 'tbr',
-                      label:
-                        t.tbrWant +
-                        ' (' +
-                        userBooks.filter((b) => b.status === 'tbr').length +
-                        ')'
-                    },
-                    {
-                      id: 'dnf',
-                      label:
-                        t.dnfShelved +
-                        ' (' +
-                        userBooks.filter((b) => b.status === 'dnf').length +
-                        ')'
-                    }
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setShelfFilter(tab.id)}
-                      className={
-                        'px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' +
-                        (shelfFilter === tab.id
-                          ? 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white'
-                          : 'bg-[#0E0918] border border-[#2D1D49] text-[#C4B5FD]')
-                      }
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-
                   <button
                     type="button"
                     onClick={() => {
-                      setTbrPickedBook(null);
-                      setShowTbrJarModal(true);
+                      triggerHaptic(10);
+                      setShowNewListModal(true);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#24163D] border border-[#38BDF8]/50 text-[#38BDF8] text-xs font-black flex items-center gap-1"
+                    className="px-2 py-1 text-[11px] font-mono text-[#1F4E3D] underline font-semibold"
                   >
-                    🎲 {t.spinTbr}
+                    + Nova Lista
                   </button>
                 </div>
+              </section>
 
-                <div className="relative w-full sm:w-64">
-                  <Search className="w-3.5 h-3.5 text-[#A78BFA] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchShelfQuery}
-                    onChange={(e) => setSearchShelfQuery(e.target.value)}
-                    placeholder={t.filterPlaceholder}
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="font-mono text-[10px] text-[#A78BFA] uppercase">
-                  {t.thematicLists}
-                </span>
-                {(currentUser.customLists || []).map((listName) => {
-                  const active = selectedCustomList === listName;
-                  return (
-                    <button
-                      key={listName}
-                      type="button"
-                      onClick={() => setSelectedCustomList(active ? '' : listName)}
-                      className={
-                        'px-2.5 py-1 rounded-lg text-[11px] font-bold border ' +
-                        (active
-                          ? 'bg-[#E879F9] text-[#0E0918] border-[#E879F9]'
-                          : 'bg-[#0E0918] border-[#2D1D49] text-[#E879F9]')
-                      }
-                    >
-                      🏷️ {listName}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => setShowNewListModal(true)}
-                  className="px-2 py-1 rounded-lg text-[11px] font-mono text-[#38BDF8] hover:underline"
-                >
-                  + Lista
-                </button>
-              </div>
-            </section>
-
-            {/* Grelha de Livros da Estante */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredBooks.map((book) => {
-                const pct = Math.min(
-                  100,
-                  Math.round(((book.currentPage || 0) / Math.max(1, book.totalPages || 1)) * 100)
-                );
-                const moodObj = MOODS.find((m) => m.id === book.mood);
-
-                return (
-                  <article
-                    key={book.id}
-                    className="bg-[#181028] border border-[#2D1D49] hover:border-[#E879F9]/50 rounded-3xl p-4 sm:p-5 flex gap-4 transition-all"
-                  >
-                    <RetroBookCover
-                      title={book.title}
-                      author={book.author}
-                      coverUrl={book.coverUrl}
-                      paletteIndex={book.paletteIndex}
-                    />
-
-                    <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2.5">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h3 className="font-serif text-base sm:text-lg font-black text-[#FAF5FF] truncate">
-                              {book.title}
-                            </h3>
-                            <p className="text-xs text-[#A78BFA] truncate">{book.author}</p>
-                          </div>
-
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setEditingBookModal({ ...book })}
-                              className="p-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] border border-[#2D1D49] text-[#C4B5FD]"
-                              title="Editar livro"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setBookToDelete(book)}
-                              className="p-1.5 rounded-lg bg-[#0E0918] hover:bg-[#24163D] border border-[#2D1D49] text-[#F472B6]"
-                              title="Retirar livro da estante"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                          {moodObj && (
-                            <span className="font-mono text-[10px] text-[#C4B5FD]">
-                              {moodObj.emoji} {lang === 'en' ? moodObj.labelEn : moodObj.labelPt}
-                            </span>
-                          )}
-                          {(book.tropes || []).slice(0, 2).map((tr) => (
-                            <span
-                              key={tr}
-                              className="font-mono text-[10px] text-[#E879F9] bg-[#0E0918] px-2 py-0.5 rounded-md border border-[#2D1D49]"
-                            >
-                              #{tr}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Barra de Progresso */}
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between font-mono text-[11px] text-[#A78BFA]">
-                          <span>
-                            {book.currentPage} / {book.totalPages} pág.
-                          </span>
-                          <span className="text-[#38BDF8] font-bold">{pct}%</span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-[#0E0918] overflow-hidden">
-                          <div
-                            style={{ width: pct + '%' }}
-                            className="h-full bg-gradient-to-r from-[#A855F7] to-[#EC4899]"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Estrelas & Ações */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={() => handleSetBookRating(book.id, star)}
-                              className="p-0.5"
-                            >
-                              <Star
-                                className={
-                                  'w-3.5 h-3.5 ' +
-                                  (star <= (book.rating || 0)
-                                    ? 'text-[#E879F9] fill-[#E879F9]'
-                                    : 'text-[#3B265E]')
-                                }
-                              />
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProgressModalBook(book);
-                              setProgressInputPage(book.currentPage || 0);
-                              setProgressInputQuote(book.favoriteQuote || '');
-                              setProgressInputEmotion('');
-                            }}
-                            className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-[10px] uppercase"
-                          >
-                            {t.updateProgress}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setSocialCardModal({ type: 'book', book })}
-                            className="px-2.5 py-1.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-[#C4B5FD] text-[10px] font-bold flex items-center gap-1"
-                          >
-                            <Share2 className="w-3 h-3" /> {t.storiesCard}
-                          </button>
-
-                          {book.status !== 'dnf' && (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleBookStatus(book.id, 'dnf')}
-                              className="font-mono text-[10px] text-[#A78BFA] hover:text-[#F472B6] px-1"
-                            >
-                              DNF
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {book.affiliateUrl && (
-                        <a
-                          href={book.affiliateUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[10px] text-[#38BDF8] hover:underline"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          <span>{book.affiliateStore || t.buyBook}</span>
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </section>
-
-            {/* Painel Integrado de Estatísticas & Streak */}
-            <section className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-serif text-lg sm:text-xl font-black text-[#FAF5FF] flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-[#E879F9]" />
-                  <span>{t.statsEqualizer}</span>
-                </h3>
-                <span className="font-mono text-xs text-[#38BDF8]">
-                  🔥 Streak: {(currentUser.readingDays || []).length} dias registados
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-center">
-                <div className="bg-[#0E0918] border border-[#2D1D49] p-3.5 rounded-2xl">
-                  <span className="block text-xl font-black text-[#FAF5FF]">{readBooksCount}</span>
-                  <span className="text-[10px] text-[#A78BFA] uppercase">{t.booksRead}</span>
-                </div>
-                <div className="bg-[#0E0918] border border-[#2D1D49] p-3.5 rounded-2xl">
-                  <span className="block text-xl font-black text-[#FAF5FF]">{totalPagesRead}</span>
-                  <span className="text-[10px] text-[#A78BFA] uppercase">{t.pagesRead}</span>
-                </div>
-                <div className="bg-[#0E0918] border border-[#2D1D49] p-3.5 rounded-2xl">
-                  <span className="block text-xl font-black text-[#E879F9]">
-                    {userBooks.filter((b) => b.status === 'reading').length}
-                  </span>
-                  <span className="text-[10px] text-[#A78BFA] uppercase">{t.readingNow}</span>
-                </div>
-                <div className="bg-[#0E0918] border border-[#2D1D49] p-3.5 rounded-2xl">
-                  <span className="block text-xl font-black text-[#38BDF8]">
-                    {userBooks.filter((b) => b.status === 'tbr').length}
-                  </span>
-                  <span className="text-[10px] text-[#A78BFA] uppercase">TBR</span>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* ====================================================================
-            ABA 2: CLUBE, BUDDY READS, CLUBES DE LEITURA (FABLE) & DIRETÓRIO @
-           ==================================================================== */}
-        {activeTab === 'club' && (
-          <div className="space-y-6">
-            <section className="bg-[#181028] border border-[#E879F9]/35 rounded-3xl p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
-                    {lang === 'en' ? 'Community Directory' : 'Diretório da Comunidade'}
-                  </span>
-                  <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
-                    🔍{' '}
+              {/* Grelha de Livros ou Estado Vazio Limpo */}
+              {filteredBooks.length === 0 ? (
+                <section className="bg-white border border-[#D8D1C5] rounded-md p-8 text-center space-y-3">
+                  <BookOpen className="w-8 h-8 text-[#1F4E3D] mx-auto" />
+                  <h3 className="font-editorial text-xl font-bold text-[#181715]">
+                    {lang === 'en' ? 'Your bookshelf is ready' : 'A tua estante está pronta'}
+                  </h3>
+                  <p className="text-xs text-[#57524A] max-w-md mx-auto">
                     {lang === 'en'
-                      ? 'Find Readers & Creators by @'
-                      : 'Procurar Leitores & Criadores pelo @'}
-                  </h2>
-                </div>
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-3.5 h-3.5 text-[#A78BFA] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={memberSearchQuery}
-                    onChange={(e) => setMemberSearchQuery(e.target.value)}
-                    placeholder="Procurar @handle, Instagram, TikTok..."
-                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {filteredMembers.map((member) => {
-                  const mAvatar = AVATARS.find((a) => a.id === member.avatarId) || AVATARS[0];
-                  const mReadingBook = appState.books.find(
-                    (b) => b.userId === member.id && b.status === 'reading' && !b.isPrivate
-                  );
-                  return (
-                    <div
-                      key={member.id}
-                      onClick={() => setSelectedMemberProfile(member)}
-                      className="cursor-pointer bg-[#0E0918] hover:bg-[#24163D]/60 border border-[#2D1D49] hover:border-[#E879F9]/60 rounded-2xl p-4 space-y-2.5 transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={
-                            'w-11 h-11 rounded-xl bg-gradient-to-br ' +
-                            mAvatar.bg +
-                            ' flex items-center justify-center text-2xl shrink-0'
-                          }
-                        >
-                          {mAvatar.emoji}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-serif text-sm font-black text-[#FAF5FF] truncate">
-                            {member.name}
-                          </p>
-                          <p className="font-mono text-[11px] text-[#E879F9] truncate">
-                            {member.handle}
-                          </p>
-                        </div>
-                      </div>
-
-                      {mReadingBook && (
-                        <p className="text-[11px] text-[#C4B5FD] truncate">
-                          📖 A ler: <strong className="text-[#FAF5FF]">{mReadingBook.title}</strong>
-                        </p>
-                      )}
-
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="font-mono text-[10px] text-[#38BDF8] underline">
-                          {lang === 'en' ? 'Open full profile →' : 'Abrir perfil completo →'}
-                        </span>
-                        {member.id !== currentUser.id && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setNewBuddyForm({
-                                bookTitle: '',
-                                bookAuthor: '',
-                                coverUrl: '',
-                                invitedHandle: member.handle
-                              });
-                              setShowCreateBuddyModal(true);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-[#181028] border border-[#E879F9]/40 font-mono text-[10px] text-[#E879F9] font-bold"
-                          >
-                            + Buddy Read
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Buddy Reads */}
-            <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
-                    📖 {t.buddyReads}
-                  </h2>
-                  <span className="font-mono text-[11px] text-[#E879F9]">
-                    {lang === 'en'
-                      ? 'Joint reading rooms with Anti-Spoiler Shield'
-                      : 'Leitura Conjunta com Escudo Anti-Spoiler'}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    value={buddySearchQuery}
-                    onChange={(e) => setBuddySearchQuery(e.target.value)}
-                    placeholder={
-                      lang === 'en' ? 'Search Buddy Reads...' : 'Pesquisar Buddy Reads...'
-                    }
-                    className="px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs"
-                  />
+                      ? 'Add the books you are reading, finished titles or your TBR list to start tracking your real reading progress.'
+                      : 'Adiciona os livros que estás a ler, leituras concluídas ou a tua lista TBR para começares a registar o teu progresso real.'}
+                  </p>
                   <button
                     type="button"
                     onClick={() => {
-                      setNewBuddyForm({
-                        bookTitle: '',
-                        bookAuthor: '',
-                        coverUrl: '',
-                        invitedHandle: ''
-                      });
-                      setShowCreateBuddyModal(true);
+                      triggerHaptic(15);
+                      setCatalogResults([]);
+                      setCatalogSearchAttempted(false);
+                      setShowAddBookModal(true);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>+ Buddy Read</span>
+                    {t.newBookBtn}
                   </button>
-                </div>
-              </div>
+                </section>
+              ) : (
+                <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredBooks.map((book) => {
+                    const pct = Math.min(
+                      100,
+                      Math.round(((book.currentPage || 0) / Math.max(1, book.totalPages || 1)) * 100)
+                    );
+                    const moodObj = MOODS.find((m) => m.id === book.mood);
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {filteredBuddyReads.map((br) => {
-                  const userSameBook = userBooks.find(
-                    (b) => b.title.trim().toLowerCase() === br.bookTitle.trim().toLowerCase()
-                  );
-                  const myCurrentPage = userSameBook?.currentPage || 0;
-                  const draft = buddyCommentDrafts[br.id] || { page: myCurrentPage || 1, text: '' };
-
-                  return (
-                    <div
-                      key={br.id}
-                      className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-5 space-y-4"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <RetroBookCover
-                          title={br.bookTitle}
-                          author={br.bookAuthor}
-                          coverUrl={br.coverUrl}
-                          size="sm"
+                    return (
+                      <article
+                        key={book.id}
+                        className="bg-white border border-[#D8D1C5] rounded-md p-4 sm:p-5 flex gap-4"
+                      >
+                        <EditorialBookCover
+                          title={book.title}
+                          author={book.author}
+                          paletteIndex={book.paletteIndex}
                         />
-                        <div className="min-w-0 flex-1">
-                          <span className="font-mono text-[10px] text-[#38BDF8]">
-                            Host: {br.hostName}{' '}
-                            {br.invitedHandle ? '• Convidado: ' + br.invitedHandle : ''}
-                          </span>
-                          <h3 className="font-serif text-lg font-black text-[#FAF5FF] truncate">
-                            {br.bookTitle}
-                          </h3>
-                          <p className="text-xs text-[#A78BFA]">{br.bookAuthor}</p>
-                        </div>
-                      </div>
 
-                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                        {(br.comments || []).map((c) => {
-                          const isSpoiler =
-                            (c.page || 0) > myCurrentPage && !spoilerUnlockedIds[c.id];
-                          return (
-                            <div
-                              key={c.id}
-                              className="p-3 rounded-2xl bg-[#0E0918] border border-[#2D1D49] text-xs space-y-1"
-                            >
-                              <div className="flex items-center justify-between font-mono text-[10px]">
-                                <span className="text-[#E879F9] font-bold">{c.userName}</span>
-                                <span className="text-[#38BDF8]">Pág. {c.page}</span>
+                        <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2.5">
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <h3 className="font-editorial text-base sm:text-lg font-bold text-[#181715] truncate">
+                                  {book.title}
+                                </h3>
+                                <p className="text-xs text-[#57524A] truncate">{book.author}</p>
                               </div>
-                              {isSpoiler ? (
-                                <div className="flex items-center justify-between gap-2 pt-1">
-                                  <span className="text-[#A78BFA] italic">
-                                    🛡️ Escudo Anti-Spoiler (Pág. {c.page} &gt; tua pág.{' '}
-                                    {myCurrentPage})
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setSpoilerUnlockedIds((prev) => ({ ...prev, [c.id]: true }))
+
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    triggerHaptic(10);
+                                    setEditingBookModal({ ...book });
+                                  }}
+                                  className="p-1.5 rounded-md bg-[#FBF9F5] hover:bg-[#F3EFE6] border border-[#E5DFD3] text-[#57524A]"
+                                  title="Editar livro"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    triggerHaptic(12);
+                                    setBookToDelete(book);
+                                  }}
+                                  className="p-1.5 rounded-md bg-[#FBF9F5] hover:bg-[#F3EFE6] border border-[#E5DFD3] text-[#9E472A]"
+                                  title="Retirar livro da estante"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                              {moodObj && (
+                                <span className="font-mono text-[10px] text-[#57524A]">
+                                  {lang === 'en' ? moodObj.labelEn : moodObj.labelPt}
+                                </span>
+                              )}
+                              {(book.tropes || []).slice(0, 2).map((tr) => (
+                                <span
+                                  key={tr}
+                                  className="font-mono text-[10px] text-[#1F4E3D] bg-[#FBF9F5] px-2 py-0.5 rounded-sm border border-[#E5DFD3]"
+                                >
+                                  {tr}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between font-mono text-[11px] text-[#57524A]">
+                              <span>
+                                {book.currentPage} / {book.totalPages} pág.
+                              </span>
+                              <span className="text-[#1F4E3D] font-semibold">{pct}%</span>
+                            </div>
+                            <div className="w-full h-2 rounded-sm bg-[#E5DFD3] overflow-hidden">
+                              <div
+                                style={{ width: pct + '%' }}
+                                className="h-full bg-[#1F4E3D]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                  key={star}
+                                  type="button"
+                                  onClick={() => handleSetBookRating(book.id, star)}
+                                  className="p-0.5"
+                                >
+                                  <Star
+                                    className={
+                                      'w-3.5 h-3.5 ' +
+                                      (star <= (book.rating || 0)
+                                        ? 'text-[#9E472A] fill-[#9E472A]'
+                                        : 'text-[#D8D1C5]')
                                     }
-                                    className="font-mono text-[10px] text-[#38BDF8] underline shrink-0"
-                                  >
-                                    Revelar
-                                  </button>
-                                </div>
-                              ) : (
-                                <p className="text-[#FAF5FF]">{c.text}</p>
+                                  />
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  triggerHaptic(12);
+                                  setProgressModalBook(book);
+                                  setProgressInputPage(book.currentPage || 0);
+                                  setProgressInputQuote(book.favoriteQuote || '');
+                                }}
+                                className="px-2.5 py-1.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-[10px] uppercase"
+                              >
+                                {t.updateProgress}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  triggerHaptic(10);
+                                  setSocialCardModal({ type: 'book', book });
+                                }}
+                                className="px-2.5 py-1.5 rounded-md bg-[#FBF9F5] border border-[#D8D1C5] text-[#181715] text-[10px] font-semibold flex items-center gap-1"
+                              >
+                                <Share2 className="w-3 h-3" /> {t.storiesCard}
+                              </button>
+
+                              {book.status !== 'dnf' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleBookStatus(book.id, 'dnf')}
+                                  className="font-mono text-[10px] text-[#787166] hover:text-[#9E472A] px-1"
+                                >
+                                  DNF
+                                </button>
                               )}
                             </div>
-                          );
-                        })}
-                      </div>
+                          </div>
 
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (!draft.text.trim()) return;
-                          const newComment = {
-                            id: 'brc-' + Date.now(),
-                            userName: currentUser.name,
-                            page: Number(draft.page) || 1,
-                            text: draft.text.trim(),
-                            createdAt: 'Agora'
-                          };
-                          setAppState((prev) => ({
-                            ...prev,
-                            buddyReads: prev.buddyReads.map((item) =>
-                              item.id === br.id
-                                ? { ...item, comments: [...(item.comments || []), newComment] }
-                                : item
-                            )
-                          }));
-                          setBuddyCommentDrafts((prev) => ({
-                            ...prev,
-                            [br.id]: { ...draft, text: '' }
-                          }));
-                        }}
-                        className="flex gap-2"
-                      >
-                        <input
-                          type="number"
-                          min="1"
-                          value={draft.page}
-                          onChange={(e) =>
-                            setBuddyCommentDrafts((prev) => ({
-                              ...prev,
-                              [br.id]: { ...draft, page: e.target.value }
-                            }))
-                          }
-                          className="w-16 px-2 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-center"
-                          title="Página"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Escrever nota na sala..."
-                          value={draft.text}
-                          onChange={(e) =>
-                            setBuddyCommentDrafts((prev) => ({
-                              ...prev,
-                              [br.id]: { ...draft, text: e.target.value }
-                            }))
-                          }
-                          className="flex-1 px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                        />
-                        <button
-                          type="submit"
-                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                        </button>
-                      </form>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                          {book.affiliateUrl && (
+                            <a
+                              href={book.affiliateUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-[10px] text-[#1F4E3D] hover:underline font-semibold"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span>{book.affiliateStore || t.buyBook}</span>
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </section>
+              )}
 
-            {/* Clubes de Leitura (Estilo Fable - até 3 por Criador) */}
-            <section className="bg-[#181028] border border-[#38BDF8]/40 rounded-3xl p-5 sm:p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="font-mono text-[10px] uppercase text-[#E879F9] font-bold">
-                    {lang === 'en' ? 'Fable-Style Book Clubs' : 'Clubes de Leitura (Estilo Fable)'}
+              {/* Métricas Reais de Leitura */}
+              <section className="bg-white border border-[#D8D1C5] rounded-md p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-editorial text-lg sm:text-xl font-bold text-[#181715] flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-[#1F4E3D]" />
+                    <span>{t.statsEqualizer}</span>
+                  </h3>
+                  <span className="font-mono text-xs text-[#57524A]">
+                    Dias com leitura registada: {(currentUser.readingDays || []).length}
                   </span>
-                  <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
-                    🏛️ {lang === 'en' ? 'Reading Clubs' : 'Clubes de Leitura da Comunidade'}
-                  </h2>
                 </div>
 
-                {isCreatorOrFounder && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const myClubsCount = (appState.readingClubs || []).filter(
-                        (c) => c.creatorId === currentUser.id
-                      ).length;
-                      if (myClubsCount >= 3) {
-                        showNotification(
-                          lang === 'en'
-                            ? 'You reached the limit of 3 reading clubs per creator.'
-                            : 'Já atingiste o limite máximo de 3 clubes de leitura por criador(a).'
-                        );
-                        return;
-                      }
-                      setNewClubForm({
-                        name: '',
-                        description: '',
-                        currentBookTitle: '',
-                        currentBookAuthor: '',
-                        currentBookCover: '',
-                        readingGoal: '',
-                        deadlineDate: ''
-                      });
-                      setShowCreateClubModal(true);
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>
-                      {(lang === 'en' ? 'Create Club (' : 'Criar Clube (') +
-                        (appState.readingClubs || []).filter((c) => c.creatorId === currentUser.id)
-                          .length +
-                        '/3)'}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-center">
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3.5 rounded-md">
+                    <span className="block text-xl font-bold text-[#181715]">{readBooksCount}</span>
+                    <span className="text-[10px] text-[#57524A] uppercase">{t.booksRead}</span>
+                  </div>
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3.5 rounded-md">
+                    <span className="block text-xl font-bold text-[#181715]">{totalPagesRead}</span>
+                    <span className="text-[10px] text-[#57524A] uppercase">{t.pagesRead}</span>
+                  </div>
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3.5 rounded-md">
+                    <span className="block text-xl font-bold text-[#1F4E3D]">
+                      {userBooks.filter((b) => b.status === 'reading').length}
                     </span>
-                  </button>
-                )}
-              </div>
+                    <span className="text-[10px] text-[#57524A] uppercase">{t.readingNow}</span>
+                  </div>
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3.5 rounded-md">
+                    <span className="block text-xl font-bold text-[#9E472A]">
+                      {userBooks.filter((b) => b.status === 'tbr').length}
+                    </span>
+                    <span className="text-[10px] text-[#57524A] uppercase">TBR</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {(appState.readingClubs || []).map((club) => {
-                  const isClubHost = club.creatorId === currentUser.id || isFounder;
-                  const isMember = (club.members || []).includes(currentUser.handle);
-                  const addDraft = clubMemberInput[club.id] || '';
-                  const discDraft = clubDiscussionDrafts[club.id] || '';
+          {/* ====================================================================
+              ABA 2: CLUBE, BUDDY READS, CLUBES DE LEITURA E DIRETÓRIO @
+             ==================================================================== */}
+          {activeTab === 'club' && (
+            <div className="space-y-6">
+              <section className="bg-white border border-[#D8D1C5] rounded-md p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                      {lang === 'en' ? 'Community Directory' : 'Diretório de Membros'}
+                    </span>
+                    <h2 className="font-editorial text-xl font-bold text-[#181715]">
+                      {lang === 'en'
+                        ? 'Find Readers and Creators by @'
+                        : 'Procurar Leitores e Criadores pelo @'}
+                    </h2>
+                  </div>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-3.5 h-3.5 text-[#787166] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={memberSearchQuery}
+                      onChange={(e) => setMemberSearchQuery(e.target.value)}
+                      placeholder="Procurar @handle, Instagram, TikTok..."
+                      className="w-full pl-8 pr-3 py-2 rounded-md border text-xs"
+                    />
+                  </div>
+                </div>
 
-                  return (
-                    <div
-                      key={club.id}
-                      className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-3.5 flex flex-col justify-between"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="font-mono text-[10px] text-[#38BDF8]">
-                              Host: {club.creatorName} ({club.creatorHandle})
-                            </span>
-                            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                              {club.name}
-                            </h3>
-                            <p className="text-xs text-[#C4B5FD]">{club.description}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {filteredMembers.map((member) => {
+                    const mBadge =
+                      MONOGRAM_BADGES.find((a) => a.id === member.avatarId) || MONOGRAM_BADGES[0];
+                    const mReadingBook = appState.books.find(
+                      (b) => b.userId === member.id && b.status === 'reading' && !b.isPrivate
+                    );
+                    return (
+                      <div
+                        key={member.id}
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setSelectedMemberProfile(member);
+                        }}
+                        className="cursor-pointer bg-[#FBF9F5] hover:bg-[#F3EFE6] border border-[#E5DFD3] rounded-md p-4 space-y-2.5 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={
+                              'w-10 h-10 rounded-md ' +
+                              mBadge.bg +
+                              ' flex items-center justify-center font-editorial text-lg font-bold shrink-0'
+                            }
+                          >
+                            {(member.name || 'G').charAt(0).toUpperCase()}
                           </div>
-                          {isClubHost ? (
+                          <div className="min-w-0">
+                            <p className="font-editorial text-base font-bold text-[#181715] truncate">
+                              {member.name}
+                            </p>
+                            <p className="font-mono text-[11px] text-[#1F4E3D] truncate">
+                              {member.handle}
+                            </p>
+                          </div>
+                        </div>
+
+                        {mReadingBook && (
+                          <p className="text-[11px] text-[#57524A] truncate">
+                            A ler: <strong className="text-[#181715]">{mReadingBook.title}</strong>
+                          </p>
+                        )}
+
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="font-mono text-[10px] text-[#1F4E3D] underline font-semibold">
+                            {lang === 'en' ? 'Open profile' : 'Abrir perfil'}
+                          </span>
+                          {member.id !== currentUser.id && (
                             <button
                               type="button"
-                              onClick={() => setEditingClubModal({ ...club })}
-                              className="px-2.5 py-1.5 rounded-xl bg-[#181028] hover:bg-[#24163D] border border-[#E879F9]/40 text-[11px] font-bold text-[#E879F9] flex items-center gap-1 shrink-0"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerHaptic(12);
+                                setNewBuddyForm({
+                                  bookTitle: '',
+                                  bookAuthor: '',
+                                  invitedHandle: member.handle
+                                });
+                                setShowCreateBuddyModal(true);
+                              }}
+                              className="px-2.5 py-1 rounded-md bg-white border border-[#D8D1C5] font-mono text-[10px] text-[#181715] font-semibold"
                             >
-                              <Edit3 className="w-3 h-3" />
-                              {lang === 'en' ? 'Manage' : 'Gerir Clube'}
+                              + Buddy Read
                             </button>
-                          ) : (
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Buddy Reads */}
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#181715]">
+                      {t.buddyReads}
+                    </h2>
+                    <span className="font-mono text-[11px] text-[#57524A]">
+                      {lang === 'en'
+                        ? 'Joint reading rooms with Anti-Spoiler Shield'
+                        : 'Leitura conjunta com proteção anti-spoilers por página'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={buddySearchQuery}
+                      onChange={(e) => setBuddySearchQuery(e.target.value)}
+                      placeholder={
+                        lang === 'en' ? 'Search Buddy Reads...' : 'Pesquisar Buddy Reads...'
+                      }
+                      className="px-3 py-2 rounded-md border text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(12);
+                        setNewBuddyForm({
+                          bookTitle: '',
+                          bookAuthor: '',
+                          invitedHandle: ''
+                        });
+                        setShowCreateBuddyModal(true);
+                      }}
+                      className="px-3.5 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs flex items-center gap-1.5"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Novo Buddy Read</span>
+                    </button>
+                  </div>
+                </div>
+
+                {filteredBuddyReads.length === 0 ? (
+                  <div className="bg-white border border-[#D8D1C5] rounded-md p-6 text-center text-xs text-[#57524A]">
+                    {lang === 'en'
+                      ? 'No active Buddy Reads yet. Start one with a reader who is reading the same book.'
+                      : 'Ainda não existem Buddy Reads ativos. Inicia uma leitura conjunta com alguém que esteja a ler o mesmo livro.'}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {filteredBuddyReads.map((br) => {
+                      const userSameBook = userBooks.find(
+                        (b) => b.title.trim().toLowerCase() === br.bookTitle.trim().toLowerCase()
+                      );
+                      const myCurrentPage = userSameBook?.currentPage || 0;
+                      const draft = buddyCommentDrafts[br.id] || {
+                        page: myCurrentPage || 1,
+                        text: ''
+                      };
+
+                      return (
+                        <div
+                          key={br.id}
+                          className="bg-white border border-[#D8D1C5] rounded-md p-5 space-y-4"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <EditorialBookCover
+                              title={br.bookTitle}
+                              author={br.bookAuthor}
+                              size="sm"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <span className="font-mono text-[10px] text-[#57524A]">
+                                Anfitrião: {br.hostName}{' '}
+                                {br.invitedHandle ? '• Convidado: ' + br.invitedHandle : ''}
+                              </span>
+                              <h3 className="font-editorial text-lg font-bold text-[#181715] truncate">
+                                {br.bookTitle}
+                              </h3>
+                              <p className="text-xs text-[#57524A]">{br.bookAuthor}</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                            {(br.comments || []).map((c) => {
+                              const isSpoiler =
+                                (c.page || 0) > myCurrentPage && !spoilerUnlockedIds[c.id];
+                              return (
+                                <div
+                                  key={c.id}
+                                  className="p-3 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] text-xs space-y-1"
+                                >
+                                  <div className="flex items-center justify-between font-mono text-[10px]">
+                                    <span className="text-[#1F4E3D] font-semibold">
+                                      {c.userName}
+                                    </span>
+                                    <span className="text-[#57524A]">Pág. {c.page}</span>
+                                  </div>
+                                  {isSpoiler ? (
+                                    <div className="flex items-center justify-between gap-2 pt-1">
+                                      <span className="text-[#787166] italic">
+                                        Nota oculta (Pág. {c.page} superior à tua página{' '}
+                                        {myCurrentPage})
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          triggerHaptic(10);
+                                          setSpoilerUnlockedIds((prev) => ({
+                                            ...prev,
+                                            [c.id]: true
+                                          }));
+                                        }}
+                                        className="font-mono text-[10px] text-[#1F4E3D] underline shrink-0"
+                                      >
+                                        Mostrar
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <p className="text-[#181715]">{c.text}</p>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              triggerHaptic(12);
+                              if (!draft.text.trim()) return;
+                              const newComment = {
+                                id: 'brc-' + Date.now(),
+                                userName: currentUser.name,
+                                page: Number(draft.page) || 1,
+                                text: draft.text.trim(),
+                                createdAt: new Date().toLocaleDateString('pt-PT')
+                              };
+                              setAppState((prev) => ({
+                                ...prev,
+                                buddyReads: prev.buddyReads.map((item) =>
+                                  item.id === br.id
+                                    ? { ...item, comments: [...(item.comments || []), newComment] }
+                                    : item
+                                )
+                              }));
+                              setBuddyCommentDrafts((prev) => ({
+                                ...prev,
+                                [br.id]: { ...draft, text: '' }
+                              }));
+                            }}
+                            className="flex gap-2"
+                          >
+                            <input
+                              type="number"
+                              min="1"
+                              value={draft.page}
+                              onChange={(e) =>
+                                setBuddyCommentDrafts((prev) => ({
+                                  ...prev,
+                                  [br.id]: { ...draft, page: e.target.value }
+                                }))
+                              }
+                              className="w-16 px-2 py-2 rounded-md border font-mono text-xs text-center"
+                              title="Página"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Escrever nota na sala..."
+                              value={draft.text}
+                              onChange={(e) =>
+                                setBuddyCommentDrafts((prev) => ({
+                                  ...prev,
+                                  [br.id]: { ...draft, text: e.target.value }
+                                }))
+                              }
+                              className="flex-1 px-3 py-2 rounded-md border text-xs"
+                            />
                             <button
-                              type="button"
-                              onClick={() => {
+                              type="submit"
+                              className="px-3 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5]"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                            </button>
+                          </form>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Clubes de Leitura (até 3 por Criador) */}
+              <section className="bg-white border border-[#D8D1C5] rounded-md p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                      {lang === 'en' ? 'Reading Clubs' : 'Clubes de Leitura'}
+                    </span>
+                    <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#181715]">
+                      {lang === 'en' ? 'Community Book Clubs' : 'Clubes de Leitura da Comunidade'}
+                    </h2>
+                  </div>
+
+                  {isCreatorOrFounder && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(12);
+                        const myClubsCount = (appState.readingClubs || []).filter(
+                          (c) => c.creatorId === currentUser.id
+                        ).length;
+                        if (myClubsCount >= 3) {
+                          showNotification(
+                            lang === 'en'
+                              ? 'You reached the limit of 3 reading clubs per creator.'
+                              : 'Já atingiste o limite máximo de 3 clubes de leitura por criador(a).'
+                          );
+                          return;
+                        }
+                        setNewClubForm({
+                          name: '',
+                          description: '',
+                          currentBookTitle: '',
+                          currentBookAuthor: '',
+                          readingGoal: '',
+                          deadlineDate: ''
+                        });
+                        setShowCreateClubModal(true);
+                      }}
+                      className="px-3.5 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs flex items-center gap-1.5"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>
+                        {(lang === 'en' ? 'Create Club (' : 'Criar Clube (') +
+                          (appState.readingClubs || []).filter(
+                            (c) => c.creatorId === currentUser.id
+                          ).length +
+                          '/3)'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {(appState.readingClubs || []).length === 0 ? (
+                  <p className="text-xs text-[#57524A]">
+                    {lang === 'en'
+                      ? 'No reading clubs created yet.'
+                      : 'Ainda não existem clubes de leitura criados.'}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {(appState.readingClubs || []).map((club) => {
+                      const isClubHost = club.creatorId === currentUser.id || isFounder;
+                      const isMember = (club.members || []).includes(currentUser.handle);
+                      const addDraft = clubMemberInput[club.id] || '';
+                      const discDraft = clubDiscussionDrafts[club.id] || '';
+
+                      return (
+                        <div
+                          key={club.id}
+                          className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-4 space-y-3.5 flex flex-col justify-between"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="font-mono text-[10px] text-[#57524A]">
+                                  Anfitrião: {club.creatorName} ({club.creatorHandle})
+                                </span>
+                                <h3 className="font-editorial text-lg font-bold text-[#181715]">
+                                  {club.name}
+                                </h3>
+                                {club.description && (
+                                  <p className="text-xs text-[#57524A]">{club.description}</p>
+                                )}
+                              </div>
+                              {isClubHost ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    triggerHaptic(10);
+                                    setEditingClubModal({ ...club });
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-md bg-white border border-[#D8D1C5] text-[11px] font-semibold text-[#181715] flex items-center gap-1 shrink-0"
+                                >
+                                  <Edit3 className="w-3 h-3" />
+                                  {lang === 'en' ? 'Manage' : 'Gerir Clube'}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    triggerHaptic(12);
+                                    setAppState((prev) => ({
+                                      ...prev,
+                                      readingClubs: (prev.readingClubs || []).map((c) =>
+                                        c.id === club.id
+                                          ? {
+                                              ...c,
+                                              members: isMember
+                                                ? c.members.filter((m) => m !== currentUser.handle)
+                                                : [...(c.members || []), currentUser.handle]
+                                            }
+                                          : c
+                                      )
+                                    }));
+                                    showNotification(
+                                      isMember
+                                        ? 'Saíste do clube.'
+                                        : 'Entraste no clube "' + club.name + '".'
+                                    );
+                                  }}
+                                  className={
+                                    'px-3 py-1.5 rounded-md text-xs font-semibold shrink-0 border ' +
+                                    (isMember
+                                      ? 'bg-white border-[#D8D1C5] text-[#57524A]'
+                                      : 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]')
+                                  }
+                                >
+                                  {isMember
+                                    ? lang === 'en'
+                                      ? 'Member'
+                                      : 'Membro'
+                                    : lang === 'en'
+                                    ? 'Join Club'
+                                    : 'Entrar no Clube'}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="bg-white border border-[#E5DFD3] rounded-md p-3 flex items-center gap-3">
+                              <EditorialBookCover
+                                title={club.currentBookTitle || 'Leitura do Clube'}
+                                author={club.currentBookAuthor || ''}
+                                size="xs"
+                              />
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <span className="font-mono text-[9px] uppercase text-[#9E472A] font-semibold">
+                                  {lang === 'en' ? 'Current Club Read' : 'Leitura Atual do Clube'}
+                                </span>
+                                <p className="font-editorial text-sm font-bold text-[#181715] truncate">
+                                  {club.currentBookTitle}
+                                </p>
+                                {club.readingGoal && (
+                                  <p className="text-[11px] text-[#1F4E3D]">
+                                    <strong>Meta:</strong> {club.readingGoal}
+                                  </p>
+                                )}
+                                {club.deadlineDate && (
+                                  <p className="font-mono text-[10px] text-[#57524A]">
+                                    {lang === 'en' ? 'Deadline:' : 'Data Limite:'}{' '}
+                                    {club.deadlineDate}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center gap-1">
+                                <span className="font-mono text-[10px] text-[#57524A]">
+                                  Membros ({(club.members || []).length}):
+                                </span>
+                                {(club.members || []).map((mHandle) => (
+                                  <span
+                                    key={mHandle}
+                                    className="px-2 py-0.5 rounded-sm bg-white border border-[#E5DFD3] font-mono text-[10px] text-[#1F4E3D]"
+                                  >
+                                    {mHandle}
+                                  </span>
+                                ))}
+                              </div>
+
+                              {isClubHost && (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    triggerHaptic(12);
+                                    const formatted = formatSocialHandle(addDraft);
+                                    if (!formatted) return;
+                                    setAppState((prev) => ({
+                                      ...prev,
+                                      readingClubs: (prev.readingClubs || []).map((c) =>
+                                        c.id === club.id && !(c.members || []).includes(formatted)
+                                          ? { ...c, members: [...(c.members || []), formatted] }
+                                          : c
+                                      )
+                                    }));
+                                    setClubMemberInput((prev) => ({ ...prev, [club.id]: '' }));
+                                    showNotification(formatted + ' adicionado ao clube.');
+                                  }}
+                                  className="flex gap-2"
+                                >
+                                  <input
+                                    type="text"
+                                    placeholder={
+                                      lang === 'en'
+                                        ? 'Add member by @handle...'
+                                        : 'Adicionar membro pelo @...'
+                                    }
+                                    value={addDraft}
+                                    onChange={(e) =>
+                                      setClubMemberInput((prev) => ({
+                                        ...prev,
+                                        [club.id]: e.target.value
+                                      }))
+                                    }
+                                    className="flex-1 px-2.5 py-1.5 rounded-md border font-mono text-[11px]"
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="px-3 py-1.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-[10px]"
+                                  >
+                                    Adicionar
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2 pt-2 border-t border-[#E5DFD3]">
+                            <div className="space-y-1 max-h-28 overflow-y-auto">
+                              {(club.discussions || []).map((d) => (
+                                <div
+                                  key={d.id}
+                                  className="px-2.5 py-1.5 rounded-md bg-white border border-[#E5DFD3] text-[11px] text-[#181715]"
+                                >
+                                  <strong className="text-[#1F4E3D]">{d.userName}:</strong> {d.text}
+                                </div>
+                              ))}
+                            </div>
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                triggerHaptic(10);
+                                if (!discDraft.trim()) return;
+                                const newMsg = {
+                                  id: 'cd-' + Date.now(),
+                                  userName: currentUser.name,
+                                  text: discDraft.trim(),
+                                  createdAt: new Date().toLocaleDateString('pt-PT')
+                                };
                                 setAppState((prev) => ({
                                   ...prev,
                                   readingClubs: (prev.readingClubs || []).map((c) =>
                                     c.id === club.id
-                                      ? {
-                                          ...c,
-                                          members: isMember
-                                            ? c.members.filter((m) => m !== currentUser.handle)
-                                            : [...(c.members || []), currentUser.handle]
-                                        }
+                                      ? { ...c, discussions: [...(c.discussions || []), newMsg] }
                                       : c
                                   )
                                 }));
-                                showNotification(
-                                  isMember
-                                    ? 'Saíste do clube.'
-                                    : 'Entraste no clube "' + club.name + '"! 🎉'
-                                );
-                              }}
-                              className={
-                                'px-3 py-1.5 rounded-xl text-xs font-black uppercase shrink-0 ' +
-                                (isMember
-                                  ? 'bg-[#181028] border border-[#3B265E] text-[#C4B5FD]'
-                                  : 'bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white')
-                              }
-                            >
-                              {isMember
-                                ? lang === 'en'
-                                  ? 'Member ✓'
-                                  : 'Membro ✓'
-                                : lang === 'en'
-                                ? 'Join Club'
-                                : 'Entrar no Clube'}
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="bg-[#181028] border border-[#26183E] rounded-2xl p-3 flex items-center gap-3">
-                          <RetroBookCover
-                            title={club.currentBookTitle || 'Leitura do Clube'}
-                            author={club.currentBookAuthor || ''}
-                            coverUrl={club.currentBookCover}
-                            size="xs"
-                          />
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <span className="font-mono text-[9px] uppercase text-[#EC4899] font-bold">
-                              {lang === 'en' ? 'Current Club Read' : 'Leitura Atual do Clube'}
-                            </span>
-                            <p className="font-serif text-sm font-black text-[#FAF5FF] truncate">
-                              {club.currentBookTitle}
-                            </p>
-                            {club.readingGoal && (
-                              <p className="text-[11px] text-[#38BDF8]">
-                                🎯 <strong>Meta:</strong> {club.readingGoal}
-                              </p>
-                            )}
-                            {club.deadlineDate && (
-                              <p className="font-mono text-[10px] text-[#E879F9]">
-                                📅 {lang === 'en' ? 'Deadline:' : 'Data Limite:'} {club.deadlineDate}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-1">
-                            <span className="font-mono text-[10px] text-[#A78BFA]">
-                              Membros ({(club.members || []).length}):
-                            </span>
-                            {(club.members || []).map((mHandle) => (
-                              <span
-                                key={mHandle}
-                                className="px-2 py-0.5 rounded-md bg-[#181028] border border-[#2D1D49] font-mono text-[10px] text-[#E879F9]"
-                              >
-                                {mHandle}
-                              </span>
-                            ))}
-                          </div>
-
-                          {isClubHost && (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                const formatted = formatSocialHandle(addDraft);
-                                if (!formatted) return;
-                                setAppState((prev) => ({
-                                  ...prev,
-                                  readingClubs: (prev.readingClubs || []).map((c) =>
-                                    c.id === club.id && !(c.members || []).includes(formatted)
-                                      ? { ...c, members: [...(c.members || []), formatted] }
-                                      : c
-                                  )
-                                }));
-                                setClubMemberInput((prev) => ({ ...prev, [club.id]: '' }));
-                                showNotification(formatted + ' adicionado ao clube!');
+                                setClubDiscussionDrafts((prev) => ({ ...prev, [club.id]: '' }));
                               }}
                               className="flex gap-2"
                             >
                               <input
                                 type="text"
                                 placeholder={
-                                  lang === 'en'
-                                    ? 'Add member by @handle...'
-                                    : 'Adicionar membro pelo @...'
+                                  lang === 'en' ? 'Write to the club...' : 'Comentar no clube...'
                                 }
-                                value={addDraft}
+                                value={discDraft}
                                 onChange={(e) =>
-                                  setClubMemberInput((prev) => ({
+                                  setClubDiscussionDrafts((prev) => ({
                                     ...prev,
                                     [club.id]: e.target.value
                                   }))
                                 }
-                                className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#181028] border border-[#3B265E] font-mono text-[11px]"
+                                className="flex-1 px-2.5 py-1.5 rounded-md border text-[11px]"
                               />
                               <button
                                 type="submit"
-                                className="px-3 py-1.5 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-[10px] uppercase"
+                                className="px-2.5 py-1.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5]"
                               >
-                                + Adicionar
+                                <Send className="w-3 h-3" />
                               </button>
                             </form>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 pt-2 border-t border-[#26183E]">
-                        <div className="space-y-1 max-h-28 overflow-y-auto">
-                          {(club.discussions || []).map((d) => (
-                            <div
-                              key={d.id}
-                              className="px-2.5 py-1.5 rounded-xl bg-[#181028] text-[11px] text-[#C4B5FD]"
-                            >
-                              <strong className="text-[#E879F9]">{d.userName}:</strong> {d.text}
-                            </div>
-                          ))}
-                        </div>
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            if (!discDraft.trim()) return;
-                            const newMsg = {
-                              id: 'cd-' + Date.now(),
-                              userName: currentUser.name,
-                              text: discDraft.trim(),
-                              createdAt: 'Agora'
-                            };
-                            setAppState((prev) => ({
-                              ...prev,
-                              readingClubs: (prev.readingClubs || []).map((c) =>
-                                c.id === club.id
-                                  ? { ...c, discussions: [...(c.discussions || []), newMsg] }
-                                  : c
-                              )
-                            }));
-                            setClubDiscussionDrafts((prev) => ({ ...prev, [club.id]: '' }));
-                          }}
-                          className="flex gap-2"
-                        >
-                          <input
-                            type="text"
-                            placeholder={
-                              lang === 'en' ? 'Write to the club...' : 'Comentar no clube...'
-                            }
-                            value={discDraft}
-                            onChange={(e) =>
-                              setClubDiscussionDrafts((prev) => ({
-                                ...prev,
-                                [club.id]: e.target.value
-                              }))
-                            }
-                            className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#181028] border border-[#2D1D49] text-[11px]"
-                          />
-                          <button
-                            type="submit"
-                            className="px-2.5 py-1.5 rounded-xl bg-[#24163D] text-[#E879F9]"
-                          >
-                            <Send className="w-3 h-3" />
-                          </button>
-                        </form>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Feed de Atividade do Clube */}
-            <section className="space-y-4">
-              <h2 className="font-serif text-xl sm:text-2xl font-black text-[#FAF5FF]">
-                ⚡ {t.clubFeed}
-              </h2>
-
-              <div className="space-y-3">
-                {appState.feedPosts.map((post) => {
-                  const commentDraft = feedCommentDrafts[post.id] || '';
-                  return (
-                    <div
-                      key={post.id}
-                      className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-5 space-y-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <RetroBookCover
-                            title={post.bookTitle}
-                            author=""
-                            coverUrl={post.coverUrl}
-                            size="xs"
-                          />
-                          <div>
-                            <p className="text-xs text-[#FAF5FF]">
-                              <strong className="text-[#E879F9]">{post.userName}</strong>{' '}
-                              {post.actionText} em{' '}
-                              <strong className="font-serif">{post.bookTitle}</strong>
-                            </p>
-                            <span className="font-mono text-[10px] text-[#A78BFA]">
-                              {post.createdAt}
-                            </span>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
 
+              {/* Atividade Real do Clube */}
+              <section className="space-y-4">
+                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#181715]">
+                  {t.clubFeed}
+                </h2>
+
+                {appState.feedPosts.length === 0 ? (
+                  <div className="bg-white border border-[#D8D1C5] rounded-md p-6 text-center text-xs text-[#57524A]">
+                    {lang === 'en'
+                      ? 'Reading progress updates shared by members will appear here.'
+                      : 'As atualizações de leitura partilhadas pelos membros aparecerão aqui.'}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {appState.feedPosts.map((post) => {
+                      const commentDraft = feedCommentDrafts[post.id] || '';
+                      return (
+                        <div
+                          key={post.id}
+                          className="bg-white border border-[#D8D1C5] rounded-md p-5 space-y-3"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <EditorialBookCover
+                                title={post.bookTitle}
+                                author={post.bookAuthor || ''}
+                                paletteIndex={post.paletteIndex || 0}
+                                size="xs"
+                              />
+                              <div>
+                                <p className="text-xs text-[#181715]">
+                                  <strong className="text-[#1F4E3D]">{post.userName}</strong>{' '}
+                                  {post.actionText}{' '}
+                                  <strong className="font-editorial">{post.bookTitle}</strong>
+                                </p>
+                                <span className="font-mono text-[10px] text-[#787166]">
+                                  {post.createdAt}
+                                </span>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic(10);
+                                setAppState((prev) => ({
+                                  ...prev,
+                                  feedPosts: prev.feedPosts.map((p) =>
+                                    p.id === post.id ? { ...p, likes: (p.likes || 0) + 1 } : p
+                                  )
+                                }));
+                              }}
+                              className="px-3 py-1.5 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] text-xs font-semibold text-[#9E472A] flex items-center gap-1"
+                            >
+                              <Heart className="w-3.5 h-3.5" />
+                              <span>{post.likes || 0}</span>
+                            </button>
+                          </div>
+
+                          {post.note && (
+                            <p className="text-xs text-[#3F3C36] bg-[#FBF9F5] p-3 rounded-md border border-[#E5DFD3] italic">
+                              "{post.note}"
+                            </p>
+                          )}
+
+                          <div className="space-y-2 pt-1">
+                            {(post.comments || []).map((cm) => (
+                              <div
+                                key={cm.id}
+                                className="px-3 py-2 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] text-xs text-[#181715]"
+                              >
+                                <strong className="text-[#1F4E3D]">{cm.userName}:</strong> {cm.text}
+                              </div>
+                            ))}
+
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                triggerHaptic(10);
+                                if (!commentDraft.trim()) return;
+                                const newFc = {
+                                  id: 'fc-' + Date.now(),
+                                  userName: currentUser.name,
+                                  text: commentDraft.trim(),
+                                  createdAt: new Date().toLocaleDateString('pt-PT')
+                                };
+                                setAppState((prev) => ({
+                                  ...prev,
+                                  feedPosts: prev.feedPosts.map((p) =>
+                                    p.id === post.id
+                                      ? { ...p, comments: [...(p.comments || []), newFc] }
+                                      : p
+                                  )
+                                }));
+                                setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
+                              }}
+                              className="flex gap-2"
+                            >
+                              <input
+                                type="text"
+                                placeholder="Comentar atualização..."
+                                value={commentDraft}
+                                onChange={(e) =>
+                                  setFeedCommentDrafts((prev) => ({
+                                    ...prev,
+                                    [post.id]: e.target.value
+                                  }))
+                                }
+                                className="flex-1 px-3 py-1.5 rounded-md border text-xs"
+                              />
+                              <button
+                                type="submit"
+                                className="px-3 py-1.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] text-xs font-semibold"
+                              >
+                                Enviar
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* ====================================================================
+              ABA 3: LIVRARIA E LINKS DE AFILIADA
+             ==================================================================== */}
+          {activeTab === 'bookstore' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-editorial text-2xl font-bold text-[#181715]">
+                    {t.bookstoreLinks}
+                  </h2>
+                  <p className="text-xs text-[#57524A]">
+                    Sugestões e hiperligações de livrarias partilhadas pelos criadores do clube.
+                  </p>
+                </div>
+                {isCreatorOrFounder && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(12);
+                      setAffiliateCatalogResults([]);
+                      setAffiliateSearchAttempted(false);
+                      setAffiliateCatalogQuery('');
+                      setShowAddAffiliateModal(true);
+                    }}
+                    className="px-4 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>
+                      {lang === 'en' ? 'Add Affiliate Book' : 'Adicionar Livro e Link'}
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              {appState.creatorAffiliates.length === 0 ? (
+                <div className="bg-white border border-[#D8D1C5] rounded-md p-8 text-center text-xs text-[#57524A]">
+                  {lang === 'en'
+                    ? 'No bookstore links added yet.'
+                    : 'Ainda não foram adicionadas recomendações na livraria.'}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {appState.creatorAffiliates.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="bg-white border border-[#D8D1C5] rounded-md p-5 flex gap-4"
+                    >
+                      <EditorialBookCover
+                        title={item.title}
+                        author={item.author}
+                        paletteIndex={idx}
+                        size="sm"
+                      />
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded-sm bg-[#F3EFE6] font-mono text-[10px] text-[#9E472A] font-semibold">
+                            {item.featuredTag}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#57524A]">
+                            por {item.creatorName}
+                          </span>
+                        </div>
+                        <h3 className="font-editorial text-base font-bold text-[#181715] truncate">
+                          {item.title}
+                        </h3>
+                        {item.curatorNote && (
+                          <p className="text-xs text-[#57524A] line-clamp-2">{item.curatorNote}</p>
+                        )}
+                        <a
+                          href={item.affiliateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
+                        >
+                          <span>{item.affiliateStore}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ====================================================================
+              ABA 4: O MEU PERFIL + ALTERAR PALAVRA-PASSE + APAGAR CONTA
+             ==================================================================== */}
+          {activeTab === 'profile' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 space-y-5">
+                <div className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-4">
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={
+                        'w-16 h-16 rounded-md ' +
+                        userBadge.bg +
+                        ' flex items-center justify-center font-editorial text-2xl font-bold'
+                      }
+                    >
+                      {(currentUser.name || 'G').charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <h2 className="font-editorial text-2xl font-bold text-[#181715]">
+                        {currentUser.name}
+                      </h2>
+                      <p className="font-mono text-xs text-[#1F4E3D]">{currentUser.handle}</p>
+                    </div>
+                  </div>
+                  {currentUser.bio && <p className="text-xs text-[#57524A]">{currentUser.bio}</p>}
+
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                        Página Pública Link-in-Bio
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={userProfileBioUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            triggerHaptic(10);
+                            setPublicBioHandle(currentUser.handle);
+                          }}
+                          className="px-3 py-1 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-[11px]"
+                        >
+                          {lang === 'en' ? 'Click Here' : 'Clica Aqui'}
+                        </a>
                         <button
                           type="button"
-                          onClick={() =>
-                            setAppState((prev) => ({
-                              ...prev,
-                              feedPosts: prev.feedPosts.map((p) =>
-                                p.id === post.id ? { ...p, likes: (p.likes || 0) + 1 } : p
-                              )
-                            }))
-                          }
-                          className="px-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#E879F9]/40 text-xs font-bold text-[#F472B6] flex items-center gap-1"
+                          onClick={handleCopyBioLink}
+                          className="p-1.5 rounded-md bg-white border border-[#D8D1C5] text-[#181715]"
+                          title="Copiar hiperligação"
                         >
-                          <Heart className="w-3.5 h-3.5 fill-[#F472B6]" />
-                          <span>{post.likes || 0}</span>
+                          <Share2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                    </div>
+                    <p className="text-[11px] text-[#57524A]">
+                      Partilha esta ligação na bio das tuas redes sociais para abrirem o teu perfil
+                      e estante pública.
+                    </p>
+                  </div>
+                </div>
 
-                      {post.note && (
-                        <p className="text-xs text-[#C4B5FD] bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49] italic">
-                          "{post.note}"
-                        </p>
-                      )}
+                {/* Alterar Palavra-passe */}
+                <form
+                  onSubmit={handleChangeOwnPassword}
+                  className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-3"
+                >
+                  <h3 className="font-editorial text-lg font-bold text-[#181715] flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-[#1F4E3D]" />
+                    <span>
+                      {lang === 'en' ? 'Change Account Password' : 'Alterar Palavra-passe'}
+                    </span>
+                  </h3>
+                  <input
+                    type="password"
+                    required
+                    placeholder={
+                      lang === 'en' ? 'New Strong Password' : 'Nova Palavra-passe Segura'
+                    }
+                    value={passwordChangeForm.newPassword}
+                    onChange={(e) =>
+                      setPasswordChangeForm({
+                        ...passwordChangeForm,
+                        newPassword: e.target.value
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder={
+                      lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'
+                    }
+                    value={passwordChangeForm.confirmPassword}
+                    onChange={(e) =>
+                      setPasswordChangeForm({
+                        ...passwordChangeForm,
+                        confirmPassword: e.target.value
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                  />
+                  <p className="font-mono text-[10px] text-[#57524A]">
+                    Mín. 8 caracteres, 1 maiúscula, 1 minúscula e 1 carácter especial.
+                  </p>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
+                  >
+                    {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
+                  </button>
+                </form>
 
-                      <div className="space-y-2 pt-1">
-                        {(post.comments || []).map((cm) => (
+                {/* Zona de Eliminação Definitiva de Conta */}
+                <div className="bg-white border border-[#9E472A]/40 rounded-md p-6 space-y-3">
+                  <h3 className="font-editorial text-lg font-bold text-[#9E472A] flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4" />
+                    <span>{lang === 'en' ? 'Delete Account' : 'Apagar Conta'}</span>
+                  </h3>
+                  <p className="text-xs text-[#57524A]">
+                    {lang === 'en'
+                      ? 'Permanently delete your account, bookshelf, clubs and all personal data stored in the application.'
+                      : 'Remove permanentemente a tua conta, estante, clubes criados e todos os dados pessoais associados.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(18);
+                      setDeleteAccountConfirmText('');
+                      setShowDeleteAccountModal(true);
+                    }}
+                    className="px-4 py-2 rounded-md border border-[#9E472A] text-[#9E472A] hover:bg-[#9E472A] hover:text-[#FBF9F5] font-semibold text-xs transition-colors"
+                  >
+                    {lang === 'en' ? 'Delete My Account' : 'Apagar a Minha Conta'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 space-y-5">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    triggerHaptic(15);
+                    setAppState((prev) => ({
+                      ...prev,
+                      users: prev.users.map((u) =>
+                        u.id === currentUser.id
+                          ? {
+                              ...u,
+                              name: profileForm.name.trim() || u.name,
+                              bio: profileForm.bio,
+                              avatarId: profileForm.avatarId,
+                              role:
+                                u.role === 'founder'
+                                  ? 'founder'
+                                  : profileForm.isCreator
+                                  ? 'creator'
+                                  : 'reader',
+                              instagramHandle: formatSocialHandle(profileForm.instagramHandle),
+                              tiktokHandle: formatSocialHandle(profileForm.tiktokHandle),
+                              youtubeHandle: formatSocialHandle(profileForm.youtubeHandle)
+                            }
+                          : u
+                      )
+                    }));
+                    showNotification(
+                      lang === 'en' ? 'Profile updated.' : 'Perfil atualizado com sucesso.'
+                    );
+                  }}
+                  className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-4"
+                >
+                  <h3 className="font-editorial text-lg font-bold text-[#181715]">
+                    {lang === 'en' ? 'Edit Profile Details' : 'Atualizar Informações do Perfil'}
+                  </h3>
+
+                  <div className="space-y-1">
+                    <span className="font-mono text-[10px] text-[#57524A] uppercase">
+                      Cor do Monograma
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {MONOGRAM_BADGES.map((badge) => (
+                        <button
+                          key={badge.id}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic(10);
+                            setProfileForm({ ...profileForm, avatarId: badge.id });
+                          }}
+                          className={
+                            'w-10 h-10 rounded-md flex items-center justify-center font-editorial font-bold border-2 ' +
+                            badge.bg +
+                            (profileForm.avatarId === badge.id
+                              ? ' border-[#181715]'
+                              : ' border-transparent opacity-80')
+                          }
+                        >
+                          {(profileForm.name || 'G').charAt(0).toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={profileForm.name}
+                    onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                    placeholder="Nome"
+                    className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                  />
+
+                  <textarea
+                    rows="2"
+                    value={profileForm.bio}
+                    onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
+                    placeholder="Biografia literária..."
+                    className="w-full px-3.5 py-2.5 rounded-md border text-xs"
+                  />
+
+                  <label className="flex items-center gap-2 text-xs text-[#181715] font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={profileForm.isCreator}
+                      onChange={(e) =>
+                        setProfileForm({ ...profileForm, isCreator: e.target.checked })
+                      }
+                      className="accent-[#1F4E3D]"
+                    />
+                    <span>
+                      Sou criador(a) de conteúdo literário (Bookstagram / BookTok / BookTube)
+                    </span>
+                  </label>
+
+                  {profileForm.isCreator && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="@instagram"
+                        value={profileForm.instagramHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, instagramHandle: e.target.value })
+                        }
+                        className="px-3 py-2 rounded-md border text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="@tiktok"
+                        value={profileForm.tiktokHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, tiktokHandle: e.target.value })
+                        }
+                        className="px-3 py-2 rounded-md border text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="@youtube"
+                        value={profileForm.youtubeHandle}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, youtubeHandle: e.target.value })
+                        }
+                        className="px-3 py-2 rounded-md border text-xs"
+                      />
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
+                  >
+                    {lang === 'en' ? 'Save Profile' : 'Guardar Alterações'}
+                  </button>
+                </form>
+
+                {isCreatorOrFounder && (
+                  <div className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-editorial text-lg font-bold text-[#181715]">
+                        Estúdio Criador e Códigos Promocionais
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(12);
+                          setAffiliateCatalogResults([]);
+                          setAffiliateSearchAttempted(false);
+                          setShowAddAffiliateModal(true);
+                        }}
+                        className="px-3 py-1.5 rounded-md bg-[#FBF9F5] border border-[#D8D1C5] text-[11px] font-semibold text-[#1F4E3D]"
+                      >
+                        + Link de Afiliada
+                      </button>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        triggerHaptic(12);
+                        if (!newPromoForm.brand.trim() || !newPromoForm.code.trim()) return;
+                        const createdCode = {
+                          id: 'pc-' + Date.now(),
+                          brand: newPromoForm.brand.trim(),
+                          code: newPromoForm.code.trim().toUpperCase(),
+                          desc: newPromoForm.desc.trim()
+                        };
+                        setAppState((prev) => ({
+                          ...prev,
+                          users: prev.users.map((u) =>
+                            u.id === currentUser.id
+                              ? { ...u, promoCodes: [...(u.promoCodes || []), createdCode] }
+                              : u
+                          )
+                        }));
+                        setNewPromoForm({ brand: '', code: '', desc: '' });
+                        showNotification('Código promocional adicionado.');
+                      }}
+                      className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+                    >
+                      <input
+                        type="text"
+                        placeholder="Livraria / Marca"
+                        value={newPromoForm.brand}
+                        onChange={(e) =>
+                          setNewPromoForm({ ...newPromoForm, brand: e.target.value })
+                        }
+                        className="px-3 py-2 rounded-md border text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Código"
+                        value={newPromoForm.code}
+                        onChange={(e) =>
+                          setNewPromoForm({ ...newPromoForm, code: e.target.value })
+                        }
+                        className="px-3 py-2 rounded-md border font-mono text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
+                      >
+                        Adicionar Código
+                      </button>
+                    </form>
+
+                    {(currentUser.promoCodes || []).length > 0 && (
+                      <div className="space-y-2">
+                        {(currentUser.promoCodes || []).map((pc) => (
                           <div
-                            key={cm.id}
-                            className="px-3 py-2 rounded-xl bg-[#0E0918] text-xs text-[#C4B5FD]"
+                            key={pc.id}
+                            className="p-3 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] flex items-center justify-between text-xs"
                           >
-                            <strong className="text-[#38BDF8]">{cm.userName}:</strong> {cm.text}
+                            <span>
+                              <strong>{pc.brand}:</strong>{' '}
+                              <span className="font-mono text-[#1F4E3D]">{pc.code}</span>
+                            </span>
                           </div>
                         ))}
-
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            if (!commentDraft.trim()) return;
-                            const newFc = {
-                              id: 'fc-' + Date.now(),
-                              userName: currentUser.name,
-                              text: commentDraft.trim(),
-                              createdAt: 'Agora'
-                            };
-                            setAppState((prev) => ({
-                              ...prev,
-                              feedPosts: prev.feedPosts.map((p) =>
-                                p.id === post.id
-                                  ? { ...p, comments: [...(p.comments || []), newFc] }
-                                  : p
-                              )
-                            }));
-                            setFeedCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
-                          }}
-                          className="flex gap-2"
-                        >
-                          <input
-                            type="text"
-                            placeholder="Comentar atualização..."
-                            value={commentDraft}
-                            onChange={(e) =>
-                              setFeedCommentDrafts((prev) => ({
-                                ...prev,
-                                [post.id]: e.target.value
-                              }))
-                            }
-                            className="flex-1 px-3 py-1.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] text-xs"
-                          />
-                          <button
-                            type="submit"
-                            className="px-3 py-1.5 rounded-xl bg-[#24163D] text-[#E879F9] text-xs font-bold"
-                          >
-                            Enviar
-                          </button>
-                        </form>
                       </div>
-                    </div>
-                  );
-                })}
+                    )}
+                  </div>
+                )}
               </div>
-            </section>
-          </div>
-        )}
+            </div>
+          )}
 
-        {/* ====================================================================
-            ABA 3: LIVRARIA & LINKS DE AFILIADA
-           ==================================================================== */}
-        {activeTab === 'bookstore' && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">
-                  🛍️ {t.bookstoreLinks}
-                </h2>
-                <p className="text-xs text-[#C4B5FD]">
-                  Sugestões curadas pelos criadores e fundadora da GroovyReads.
-                </p>
-              </div>
-              {isCreatorOrFounder && (
+          {/* ====================================================================
+              ABA 5: NEWSLETTER E ADMIN (EXCLUSIVO FUNDADORA)
+             ==================================================================== */}
+          {activeTab === 'admin' && isFounder && (
+            <div className="bg-white border border-[#D8D1C5] rounded-md p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-editorial text-xl font-bold text-[#181715]">
+                    Painel de Administração e Newsletter
+                  </h2>
+                  <p className="text-xs text-[#57524A]">
+                    Acesso exclusivo para {FOUNDER_ADMIN_EMAIL}.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
-                    setAffiliateCatalogResults([]);
-                    setAffiliateCatalogQuery('');
-                    setShowAddAffiliateModal(true);
+                    triggerHaptic(15);
+                    const rows = [
+                      [
+                        'Nome',
+                        'Handle',
+                        'Email',
+                        'Tipo',
+                        'Instagram',
+                        'TikTok',
+                        'YouTube',
+                        'Newsletter'
+                      ],
+                      ...appState.users.map((u) => [
+                        u.name,
+                        u.handle,
+                        u.email,
+                        u.role,
+                        u.instagramHandle || '',
+                        u.tiktokHandle || '',
+                        u.youtubeHandle || '',
+                        u.newsletterOptIn ? 'Sim' : 'Não'
+                      ])
+                    ];
+                    const csvContent =
+                      'data:text/csv;charset=utf-8,' +
+                      rows.map((r) => r.map((v) => '"' + v + '"').join(',')).join('\n');
+                    const link = document.createElement('a');
+                    link.href = encodeURI(csvContent);
+                    link.download = 'groovyreads-membros.csv';
+                    link.click();
+                    showNotification('Lista CSV exportada.');
                   }}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs flex items-center gap-1.5"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>{lang === 'en' ? '+ Add Affiliate Book' : '+ Adicionar Livro & Link'}</span>
+                  <DownloadCloud className="w-4 h-4" />
+                  <span>Exportar CSV</span>
                 </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {appState.creatorAffiliates.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-5 flex gap-4"
-                >
-                  <RetroBookCover
-                    title={item.title}
-                    author={item.author}
-                    coverUrl={item.coverUrl}
-                    size="sm"
-                  />
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#24163D] font-mono text-[10px] text-[#E879F9]">
-                        {item.featuredTag}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#A78BFA]">
-                        por {item.creatorName}
-                      </span>
-                    </div>
-                    <h3 className="font-serif text-base font-black text-[#FAF5FF] truncate">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-[#C4B5FD] line-clamp-2">{item.curatorNote}</p>
-                    <a
-                      href={item.affiliateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs"
-                    >
-                      <span>{item.affiliateStore}</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ====================================================================
-            ABA 4: O MEU PERFIL + ALTERAR PALAVRA-PASSE + ESTÚDIO CRIADOR
-           ==================================================================== */}
-        {activeTab === 'profile' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 space-y-5">
-              <div className="bg-[#181028] border border-[#E879F9]/45 rounded-3xl p-6 space-y-4 text-center">
-                <div
-                  className={
-                    'w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ' +
-                    userAvatar.bg +
-                    ' flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(236,72,153,0.4)]'
-                  }
-                >
-                  {userAvatar.emoji}
-                </div>
-                <div>
-                  <h2 className="font-serif text-2xl font-black text-[#FAF5FF]">
-                    {currentUser.name}
-                  </h2>
-                  <p className="font-mono text-xs text-[#E879F9]">{currentUser.handle}</p>
-                  <p className="text-xs text-[#C4B5FD] mt-2">{currentUser.bio}</p>
-                </div>
-
-                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-4 space-y-2.5 text-left">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
-                      Página Pública Link-in-Bio
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <a
-                        href={userProfileBioUrl}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setPublicBioHandle(currentUser.handle);
-                        }}
-                        className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-[11px]"
-                      >
-                        {lang === 'en' ? 'Click Here' : 'Clica Aqui'}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleCopyBioLink}
-                        className="p-1.5 rounded-lg bg-[#181028] border border-[#3B265E] text-[#E879F9]"
-                        title="Copiar link"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-[#A78BFA]">
-                    Partilha este link na bio do teu Instagram, TikTok ou YouTube para abrirem o
-                    teu perfil e estante pública.
-                  </p>
-                </div>
               </div>
 
-              {/* Alterar Palavra-passe */}
-              <form
-                onSubmit={handleChangeOwnPassword}
-                className="bg-[#181028] border border-[#38BDF8]/40 rounded-3xl p-6 space-y-3"
-              >
-                <h3 className="font-serif text-lg font-black text-[#FAF5FF] flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-[#38BDF8]" />
-                  <span>
-                    {lang === 'en' ? 'Change Account Password' : 'Alterar Palavra-passe'}
-                  </span>
-                </h3>
-                <input
-                  type="password"
-                  required
-                  placeholder={lang === 'en' ? 'New Strong Password' : 'Nova Palavra-passe Segura'}
-                  value={passwordChangeForm.newPassword}
-                  onChange={(e) =>
-                    setPasswordChangeForm({ ...passwordChangeForm, newPassword: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-                <input
-                  type="password"
-                  required
-                  placeholder={
-                    lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'
-                  }
-                  value={passwordChangeForm.confirmPassword}
-                  onChange={(e) =>
-                    setPasswordChangeForm({
-                      ...passwordChangeForm,
-                      confirmPassword: e.target.value
-                    })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-                <p className="font-mono text-[10px] text-[#A78BFA]">
-                  Mín. 8 caracteres, 1 maiúscula, 1 minúscula e 1 carácter especial (!@#$).
-                </p>
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
-                >
-                  {lang === 'en' ? 'Save New Password' : 'Guardar Nova Palavra-passe'}
-                </button>
-              </form>
-            </div>
-
-            <div className="lg:col-span-7 space-y-5">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setAppState((prev) => ({
-                    ...prev,
-                    users: prev.users.map((u) =>
-                      u.id === currentUser.id
-                        ? {
-                            ...u,
-                            name: profileForm.name.trim() || u.name,
-                            bio: profileForm.bio,
-                            avatarId: profileForm.avatarId,
-                            role:
-                              u.role === 'founder'
-                                ? 'founder'
-                                : profileForm.isCreator
-                                ? 'creator'
-                                : 'reader',
-                            instagramHandle: formatSocialHandle(profileForm.instagramHandle),
-                            tiktokHandle: formatSocialHandle(profileForm.tiktokHandle),
-                            youtubeHandle: formatSocialHandle(profileForm.youtubeHandle)
-                          }
-                        : u
-                    )
-                  }));
-                  showNotification(
-                    lang === 'en' ? 'Profile updated!' : 'Perfil atualizado com sucesso! ✨'
-                  );
-                }}
-                className="bg-[#181028] border border-[#2D1D49] rounded-3xl p-6 space-y-4"
-              >
-                <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                  ✏️ {lang === 'en' ? 'Edit Profile Details' : 'Atualizar Informações do Perfil'}
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {AVATARS.map((av) => (
-                    <button
-                      key={av.id}
-                      type="button"
-                      onClick={() => setProfileForm({ ...profileForm, avatarId: av.id })}
-                      className={
-                        'w-11 h-11 rounded-xl flex items-center justify-center text-xl border ' +
-                        (profileForm.avatarId === av.id
-                          ? 'bg-[#24163D] border-[#E879F9] scale-105'
-                          : 'bg-[#0E0918] border-[#2D1D49]')
-                      }
-                    >
-                      {av.emoji}
-                    </button>
-                  ))}
-                </div>
-
-                <input
-                  type="text"
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  placeholder="Nome"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-
-                <textarea
-                  rows="2"
-                  value={profileForm.bio}
-                  onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                  placeholder="Bio literária..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                />
-
-                <label className="flex items-center gap-2 text-xs text-[#FAF5FF] font-bold">
-                  <input
-                    type="checkbox"
-                    checked={profileForm.isCreator}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, isCreator: e.target.checked })
-                    }
-                    className="accent-[#EC4899]"
-                  />
-                  <span>Sou criador(a) de conteúdo literário (Bookstagram / BookTok / BookTube)</span>
-                </label>
-
-                {profileForm.isCreator && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
-                      type="text"
-                      placeholder="📸 @instagram"
-                      value={profileForm.instagramHandle}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, instagramHandle: e.target.value })
-                      }
-                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="🎵 @tiktok"
-                      value={profileForm.tiktokHandle}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, tiktokHandle: e.target.value })
-                      }
-                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="▶️ @youtube"
-                      value={profileForm.youtubeHandle}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, youtubeHandle: e.target.value })
-                      }
-                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                    />
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
-                >
-                  {lang === 'en' ? 'Save Profile' : 'Guardar Alterações'}
-                </button>
-              </form>
-
-              {isCreatorOrFounder && (
-                <div className="bg-[#181028] border border-[#E879F9]/40 rounded-3xl p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                      ✨ Estúdio Criador & Códigos Promocionais
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddAffiliateModal(true)}
-                      className="px-3 py-1.5 rounded-xl bg-[#24163D] border border-[#E879F9]/50 text-[11px] font-bold text-[#E879F9]"
-                    >
-                      + Link de Afiliada
-                    </button>
-                  </div>
-
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!newPromoForm.brand.trim() || !newPromoForm.code.trim()) return;
-                      const createdCode = {
-                        id: 'pc-' + Date.now(),
-                        brand: newPromoForm.brand.trim(),
-                        code: newPromoForm.code.trim().toUpperCase(),
-                        desc: newPromoForm.desc.trim()
-                      };
-                      setAppState((prev) => ({
-                        ...prev,
-                        users: prev.users.map((u) =>
-                          u.id === currentUser.id
-                            ? { ...u, promoCodes: [...(u.promoCodes || []), createdCode] }
-                            : u
-                        )
-                      }));
-                      setNewPromoForm({ brand: '', code: '', desc: '' });
-                      showNotification('Código promocional adicionado!');
-                    }}
-                    className="grid grid-cols-1 sm:grid-cols-3 gap-2"
-                  >
-                    <input
-                      type="text"
-                      placeholder="Loja (ex: Wook)"
-                      value={newPromoForm.brand}
-                      onChange={(e) => setNewPromoForm({ ...newPromoForm, brand: e.target.value })}
-                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Código (ex: SOFIA10)"
-                      value={newPromoForm.code}
-                      onChange={(e) => setNewPromoForm({ ...newPromoForm, code: e.target.value })}
-                      className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="py-2 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
-                    >
-                      + Adicionar Código
-                    </button>
-                  </form>
-
-                  <div className="space-y-2">
-                    {(currentUser.promoCodes || []).map((pc) => (
-                      <div
-                        key={pc.id}
-                        className="p-3 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between text-xs"
-                      >
-                        <span>
-                          <strong className="text-[#FAF5FF]">{pc.brand}:</strong>{' '}
-                          <span className="font-mono text-[#E879F9]">{pc.code}</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ====================================================================
-            ABA 5: NEWSLETTER & ADMIN (EXCLUSIVO FUNDADORA)
-           ==================================================================== */}
-        {activeTab === 'admin' && isFounder && (
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-serif text-xl font-black text-[#FAF5FF]">
-                  👑 Painel de Administração & Newsletter
-                </h2>
-                <p className="text-xs text-[#C4B5FD]">
-                  Acesso exclusivo para {FOUNDER_ADMIN_EMAIL}.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const rows = [
-                    ['Nome', 'Handle', 'Email', 'Tipo', 'Instagram', 'TikTok', 'YouTube', 'Newsletter'],
-                    ...appState.users.map((u) => [
-                      u.name,
-                      u.handle,
-                      u.email,
-                      u.role,
-                      u.instagramHandle || '',
-                      u.tiktokHandle || '',
-                      u.youtubeHandle || '',
-                      u.newsletterOptIn ? 'Sim' : 'Não'
-                    ])
-                  ];
-                  const csvContent =
-                    'data:text/csv;charset=utf-8,' +
-                    rows.map((r) => r.map((v) => '"' + v + '"').join(',')).join('\n');
-                  const link = document.createElement('a');
-                  link.href = encodeURI(csvContent);
-                  link.download = 'groovyreads-membros.csv';
-                  link.click();
-                  showNotification('Lista CSV exportada!');
-                }}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center gap-1.5"
-              >
-                <DownloadCloud className="w-4 h-4" />
-                <span>Exportar CSV</span>
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#2D1D49] font-mono text-[10px] text-[#A78BFA] uppercase">
-                    <th className="py-2 pr-3">Membro</th>
-                    <th className="py-2 pr-3">Email</th>
-                    <th className="py-2 pr-3">Tipo</th>
-                    <th className="py-2 pr-3">Redes Sociais</th>
-                    <th className="py-2">Newsletter</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#2D1D49]">
-                  {appState.users.map((u) => (
-                    <tr key={u.id}>
-                      <td className="py-2.5 pr-3 font-bold text-[#FAF5FF]">
-                        {u.name} <span className="font-mono text-[#E879F9]">{u.handle}</span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#C4B5FD]">{u.email}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[10px] uppercase text-[#38BDF8]">
-                        {u.role}
-                      </td>
-                      <td className="py-2.5 pr-3 font-mono text-[10px] text-[#C4B5FD]">
-                        {[u.instagramHandle, u.tiktokHandle, u.youtubeHandle]
-                          .filter(Boolean)
-                          .join(' • ') || '—'}
-                      </td>
-                      <td className="py-2.5 font-mono text-[10px]">
-                        {u.newsletterOptIn ? '✅ Ativa' : '—'}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E5DFD3] font-mono text-[10px] text-[#57524A] uppercase">
+                      <th className="py-2 pr-3">Membro</th>
+                      <th className="py-2 pr-3">Email</th>
+                      <th className="py-2 pr-3">Perfil</th>
+                      <th className="py-2 pr-3">Redes Sociais</th>
+                      <th className="py-2">Newsletter</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5DFD3]">
+                    {appState.users.map((u) => (
+                      <tr key={u.id}>
+                        <td className="py-2.5 pr-3 font-semibold text-[#181715]">
+                          {u.name} <span className="font-mono text-[#1F4E3D]">{u.handle}</span>
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#57524A]">{u.email}</td>
+                        <td className="py-2.5 pr-3 font-mono text-[10px] uppercase text-[#9E472A]">
+                          {u.role}
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-[10px] text-[#57524A]">
+                          {[u.instagramHandle, u.tiktokHandle, u.youtubeHandle]
+                            .filter(Boolean)
+                            .join(' | ') || 'N/A'}
+                        </td>
+                        <td className="py-2.5 font-mono text-[10px]">
+                          {u.newsletterOptIn ? 'Ativa' : 'Inativa'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+          )}
+        </main>
+      </div>
+
+      {/* RODAPÉ GLOBAL COM HIPERLIGAÇÕES LEGAIS */}
+      <footer className="border-t border-[#E5DFD3] bg-white">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#57524A]">
+          <div className="flex items-center gap-2">
+            <GroovyBrandIcon className="w-5 h-5" />
+            <span>GroovyReads © 2026</span>
           </div>
-        )}
-      </main>
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType('privacy');
+              }}
+              className="hover:text-[#1F4E3D] underline flex items-center gap-1"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{t.privacyPolicy}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setLegalModalType('terms');
+              }}
+              className="hover:text-[#1F4E3D] underline flex items-center gap-1"
+            >
+              <Scale className="w-3.5 h-3.5" />
+              <span>{t.termsOfService}</span>
+            </button>
+          </div>
+        </div>
+      </footer>
 
       {/* ======================================================================
-          MODAL: ADICIONAR NOVO LIVRO (GOOGLE BOOKS + OPEN LIBRARY + MANUAL)
+          MODAL: CONFIRMAR ELIMINAÇÃO DEFINITIVA DE CONTA
+         ====================================================================== */}
+      {showDeleteAccountModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#9E472A] rounded-md w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-lg font-bold text-[#9E472A]">
+                {lang === 'en' ? 'Confirm Account Deletion' : 'Confirmar Eliminação de Conta'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountModal(false)}
+                className="p-1 text-[#57524A]"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-[#3F3C36] leading-relaxed">
+              {lang === 'en'
+                ? 'This action cannot be undone. All your books, reading progress, clubs and profile data will be erased. Type APAGAR below to confirm:'
+                : 'Esta ação é irreversível. Todos os teus livros, progresso de leitura, clubes e dados de perfil serão eliminados. Escreve APAGAR abaixo para confirmar:'}
+            </p>
+            <input
+              type="text"
+              placeholder="APAGAR"
+              value={deleteAccountConfirmText}
+              onChange={(e) => setDeleteAccountConfirmText(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border font-mono text-xs"
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountModal(false)}
+                className="flex-1 py-2 rounded-md border border-[#D8D1C5] text-xs font-semibold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deleteAccountConfirmText.trim().toUpperCase() !== 'APAGAR'}
+                onClick={handleDeleteOwnAccount}
+                className="flex-1 py-2 rounded-md bg-[#9E472A] disabled:opacity-40 text-[#FBF9F5] font-semibold text-xs"
+              >
+                Apagar Permanentemente
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL: ADICIONAR NOVO LIVRO
          ====================================================================== */}
       {showAddBookModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-lg p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-lg p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {lang === 'en' ? 'Add New Book to Shelf' : 'Adicionar Novo Livro à Estante'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddBookModal(false)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-2 bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49]">
+            <div className="space-y-2 bg-[#FBF9F5] p-3 rounded-md border border-[#E5DFD3]">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={catalogSearchQuery}
                   onChange={(e) => setCatalogSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSearchCatalogBooks(catalogSearchQuery, 'newBook');
+                    }
+                  }}
                   placeholder={t.searchCatalogPlaceholder}
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs"
+                  className="flex-1 px-3 py-2 rounded-md border text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => handleSearchCatalogBooks(catalogSearchQuery, 'newBook')}
-                  className="px-3 py-2 rounded-xl bg-[#A855F7] text-white text-xs font-bold"
+                  className="px-3 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] text-xs font-semibold"
                 >
                   {isSearchingCatalog ? t.searching : t.searchBtn}
                 </button>
               </div>
-              {catalogResults.length > 0 && (
-                <div className="space-y-1.5 max-h-36 overflow-y-auto pt-1">
+              {catalogResults.length > 0 ? (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pt-1">
                   {catalogResults.map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        triggerHaptic(10);
                         setNewBookForm((prev) => ({
                           ...prev,
                           title: item.title,
                           author: item.author,
-                          totalPages: item.pages || prev.totalPages,
-                          coverUrl: item.coverUrl || prev.coverUrl
-                        }))
-                      }
-                      className="w-full text-left p-2 rounded-xl bg-[#181028] hover:bg-[#24163D] flex items-center justify-between gap-2 text-xs"
+                          totalPages: item.pages || prev.totalPages
+                        }));
+                        showNotification(
+                          lang === 'en'
+                            ? 'Book details filled.'
+                            : 'Dados preenchidos: ' + item.title
+                        );
+                      }}
+                      className="w-full text-left p-2 rounded-md bg-white hover:bg-[#F3EFE6] border border-[#E5DFD3] flex items-center justify-between gap-2 text-xs"
                     >
-                      <span className="font-bold truncate">
-                        {item.title} — <span className="text-[#A78BFA]">{item.author}</span>
+                      <span className="font-semibold truncate">
+                        {item.title} ({item.author})
                       </span>
-                      <span className="font-mono text-[9px] text-[#38BDF8] shrink-0">
+                      <span className="font-mono text-[9px] text-[#1F4E3D] shrink-0">
                         {item.source}
                       </span>
                     </button>
                   ))}
                 </div>
+              ) : (
+                catalogSearchAttempted &&
+                !isSearchingCatalog && (
+                  <p className="text-[11px] text-[#57524A] pt-1">
+                    {lang === 'en'
+                      ? 'No results found in online catalogs. You can type the title and author directly below.'
+                      : 'Nenhum resultado encontrado nos catálogos online. Podes escrever o título e autor diretamente abaixo.'}
+                  </p>
+                )
               )}
             </div>
 
@@ -3953,14 +4297,14 @@ export default function App() {
                   placeholder="Título do Livro"
                   value={newBookForm.title}
                   onChange={(e) => setNewBookForm({ ...newBookForm, title: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
                 <input
                   type="text"
                   placeholder="Autor(a)"
                   value={newBookForm.author}
                   onChange={(e) => setNewBookForm({ ...newBookForm, author: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
               </div>
 
@@ -3971,12 +4315,12 @@ export default function App() {
                   placeholder="Total Páginas"
                   value={newBookForm.totalPages}
                   onChange={(e) => setNewBookForm({ ...newBookForm, totalPages: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
                 <select
                   value={newBookForm.status}
                   onChange={(e) => setNewBookForm({ ...newBookForm, status: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 >
                   <option value="tbr">TBR (Quero Ler)</option>
                   <option value="reading">A Ler</option>
@@ -3985,23 +4329,15 @@ export default function App() {
                 <select
                   value={newBookForm.mood}
                   onChange={(e) => setNewBookForm({ ...newBookForm, mood: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 >
                   {MOODS.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.emoji} {lang === 'en' ? m.labelEn : m.labelPt}
+                      {lang === 'en' ? m.labelEn : m.labelPt}
                     </option>
                   ))}
                 </select>
               </div>
-
-              <input
-                type="url"
-                placeholder="URL da Capa (opcional)"
-                value={newBookForm.coverUrl}
-                onChange={(e) => setNewBookForm({ ...newBookForm, coverUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-              />
 
               <div className="flex flex-wrap gap-1.5">
                 {TROPES_LIST.map((tr) => {
@@ -4010,22 +4346,23 @@ export default function App() {
                     <button
                       key={tr}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        triggerHaptic(8);
                         setNewBookForm((prev) => ({
                           ...prev,
                           tropes: active
                             ? prev.tropes.filter((x) => x !== tr)
                             : [...prev.tropes, tr]
-                        }))
-                      }
+                        }));
+                      }}
                       className={
-                        'px-2 py-1 rounded-lg font-mono text-[10px] border ' +
+                        'px-2 py-1 rounded-sm font-mono text-[10px] border ' +
                         (active
-                          ? 'bg-[#24163D] border-[#E879F9] text-[#E879F9]'
-                          : 'bg-[#0E0918] border-[#2D1D49] text-[#A78BFA]')
+                          ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                          : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#57524A]')
                       }
                     >
-                      #{tr}
+                      {tr}
                     </button>
                   );
                 })}
@@ -4033,7 +4370,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
               >
                 {lang === 'en' ? 'Add to Bookshelf' : 'Guardar na Estante'}
               </button>
@@ -4043,17 +4380,17 @@ export default function App() {
       )}
 
       {/* ======================================================================
-          MODAL: EDITAR LIVRO & RETIRAR DA ESTANTE
+          MODAL: EDITAR LIVRO E RETIRAR DA ESTANTE
          ====================================================================== */}
       {editingBookModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-lg p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-lg p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">Editar Livro</h3>
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">Editar Livro</h3>
               <button
                 type="button"
                 onClick={() => setEditingBookModal(null)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -4066,7 +4403,7 @@ export default function App() {
                 onChange={(e) =>
                   setEditingBookModal({ ...editingBookModal, title: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <input
                 type="text"
@@ -4074,7 +4411,7 @@ export default function App() {
                 onChange={(e) =>
                   setEditingBookModal({ ...editingBookModal, author: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -4083,14 +4420,14 @@ export default function App() {
                   onChange={(e) =>
                     setEditingBookModal({ ...editingBookModal, totalPages: e.target.value })
                   }
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
                 <select
                   value={editingBookModal.status}
                   onChange={(e) =>
                     setEditingBookModal({ ...editingBookModal, status: e.target.value })
                   }
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 >
                   <option value="tbr">TBR</option>
                   <option value="reading">A Ler</option>
@@ -4098,19 +4435,10 @@ export default function App() {
                   <option value="dnf">DNF</option>
                 </select>
               </div>
-              <input
-                type="url"
-                placeholder="URL da Capa"
-                value={editingBookModal.coverUrl || ''}
-                onChange={(e) =>
-                  setEditingBookModal({ ...editingBookModal, coverUrl: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
-              />
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                  className="flex-1 py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
                 >
                   Guardar
                 </button>
@@ -4121,7 +4449,7 @@ export default function App() {
                     setEditingBookModal(null);
                     setBookToDelete(target);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-[#0E0918] border border-[#F472B6] text-[#F472B6] font-bold text-xs"
+                  className="px-4 py-2.5 rounded-md border border-[#9E472A] text-[#9E472A] font-semibold text-xs"
                 >
                   Retirar da Estante
                 </button>
@@ -4133,12 +4461,12 @@ export default function App() {
 
       {/* MODAL: CONFIRMAR RETIRAR LIVRO DA ESTANTE */}
       {bookToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#F472B6]/60 rounded-3xl w-full max-w-sm p-6 space-y-4 text-center">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#9E472A] rounded-md w-full max-w-sm p-6 space-y-4">
+            <h3 className="font-editorial text-lg font-bold text-[#181715]">
               Retirar livro da estante?
             </h3>
-            <p className="text-xs text-[#C4B5FD]">
+            <p className="text-xs text-[#57524A]">
               Tens a certeza que queres remover <strong>"{bookToDelete.title}"</strong> da tua
               estante?
             </p>
@@ -4146,16 +4474,16 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setBookToDelete(null)}
-                className="flex-1 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs font-bold"
+                className="flex-1 py-2 rounded-md border border-[#D8D1C5] text-xs font-semibold"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDeleteBook}
-                className="flex-1 py-2 rounded-xl bg-[#EC4899] text-white font-black text-xs uppercase"
+                className="flex-1 py-2 rounded-md bg-[#9E472A] text-[#FBF9F5] font-semibold text-xs"
               >
-                Sim, Retirar
+                Confirmar Remoção
               </button>
             </div>
           </div>
@@ -4164,16 +4492,16 @@ export default function App() {
 
       {/* MODAL: REGISTAR PROGRESSO */}
       {progressModalBook && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {progressModalBook.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setProgressModalBook(null)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -4181,7 +4509,7 @@ export default function App() {
 
             <form onSubmit={handleSaveProgress} className="space-y-3">
               <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                <label className="block font-mono text-[10px] text-[#57524A] mb-1">
                   Página Atual (Total: {progressModalBook.totalPages})
                 </label>
                 <input
@@ -4190,7 +4518,7 @@ export default function App() {
                   max={progressModalBook.totalPages}
                   value={progressInputPage}
                   onChange={(e) => setProgressInputPage(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold"
+                  className="w-full px-3 py-2 rounded-md border font-mono text-sm font-semibold"
                 />
               </div>
 
@@ -4199,22 +4527,22 @@ export default function App() {
                 placeholder="Citação favorita ou nota de leitura..."
                 value={progressInputQuote}
                 onChange={(e) => setProgressInputQuote(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
 
-              <label className="flex items-center gap-2 text-xs text-[#C4B5FD]">
+              <label className="flex items-center gap-2 text-xs text-[#57524A]">
                 <input
                   type="checkbox"
                   checked={progressShareFeed}
                   onChange={(e) => setProgressShareFeed(e.target.checked)}
-                  className="accent-[#EC4899]"
+                  className="accent-[#1F4E3D]"
                 />
-                <span>Partilhar progresso no Feed do Clube</span>
+                <span>Partilhar progresso na Atividade do Clube</span>
               </label>
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
               >
                 Guardar Progresso
               </button>
@@ -4223,24 +4551,26 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: ROLETA TBR JAR */}
+      {/* MODAL: SORTEADOR TBR */}
       {showTbrJarModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#38BDF8]/50 rounded-3xl w-full max-w-md p-6 space-y-4 text-center">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">🎲 Roleta TBR Jar</h3>
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
+                Escolher Leitura da TBR
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowTbrJarModal(false)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-left">
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                <label className="block font-mono text-[10px] text-[#57524A] mb-1">
                   Máx. Páginas: {tbrMaxPages}
                 </label>
                 <input
@@ -4250,15 +4580,15 @@ export default function App() {
                   step="50"
                   value={tbrMaxPages}
                   onChange={(e) => setTbrMaxPages(Number(e.target.value))}
-                  className="w-full accent-[#EC4899]"
+                  className="w-full accent-[#1F4E3D]"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">Trope</label>
+                <label className="block font-mono text-[10px] text-[#57524A] mb-1">Trope</label>
                 <select
                   value={tbrTropeFilter}
                   onChange={(e) => setTbrTropeFilter(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="w-full px-2 py-1.5 rounded-md border text-xs"
                 >
                   <option value="">Qualquer Trope</option>
                   {TROPES_LIST.map((tr) => (
@@ -4273,18 +4603,20 @@ export default function App() {
             <button
               type="button"
               onClick={handleSpinTbrJar}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+              className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
             >
-              {isSpinningTbr ? 'A girar o disco...' : '🎲 Sortear Próxima Leitura'}
+              {isSpinningTbr ? 'A selecionar...' : 'Selecionar Próxima Leitura'}
             </button>
 
             {tbrPickedBook && (
-              <div className="p-4 rounded-2xl bg-[#0E0918] border border-[#E879F9] space-y-2">
-                <p className="font-mono text-[10px] text-[#38BDF8] uppercase">Livro Sorteado!</p>
-                <h4 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <div className="p-4 rounded-md bg-[#FBF9F5] border border-[#1F4E3D] space-y-2">
+                <p className="font-mono text-[10px] text-[#1F4E3D] uppercase font-semibold">
+                  Sugestão Selecionada
+                </p>
+                <h4 className="font-editorial text-lg font-bold text-[#181715]">
                   {tbrPickedBook.title}
                 </h4>
-                <p className="text-xs text-[#C4B5FD]">
+                <p className="text-xs text-[#57524A]">
                   {tbrPickedBook.author} • {tbrPickedBook.totalPages} pág.
                 </p>
                 <button
@@ -4292,11 +4624,11 @@ export default function App() {
                   onClick={() => {
                     handleToggleBookStatus(tbrPickedBook.id, 'reading');
                     setShowTbrJarModal(false);
-                    showNotification('"' + tbrPickedBook.title + '" movido para A Ler! 📖');
+                    showNotification('"' + tbrPickedBook.title + '" movido para A Ler.');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs uppercase"
+                  className="px-4 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
                 >
-                  Começar a Ler Agora
+                  Mover para A Ler
                 </button>
               </div>
             )}
@@ -4306,27 +4638,28 @@ export default function App() {
 
       {/* MODAL: EDITAR META ANUAL */}
       {showGoalModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-xs p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">Objetivo Anual</h3>
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-xs p-6 space-y-4">
+            <h3 className="font-editorial text-lg font-bold text-[#181715]">Objetivo Anual</h3>
             <input
               type="number"
               min="1"
               value={goalInputValue}
               onChange={(e) => setGoalInputValue(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-sm font-bold"
+              className="w-full px-3 py-2 rounded-md border font-mono text-sm font-semibold"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowGoalModal(false)}
-                className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
+                className="flex-1 py-2 rounded-md border border-[#D8D1C5] text-xs"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => {
+                  triggerHaptic(12);
                   setAppState((prev) => ({
                     ...prev,
                     users: prev.users.map((u) =>
@@ -4336,9 +4669,9 @@ export default function App() {
                     )
                   }));
                   setShowGoalModal(false);
-                  showNotification('Objetivo anual atualizado!');
+                  showNotification('Objetivo anual atualizado.');
                 }}
-                className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs"
+                className="flex-1 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
               >
                 Guardar
               </button>
@@ -4349,27 +4682,28 @@ export default function App() {
 
       {/* MODAL: NOVA LISTA TEMÁTICA */}
       {showNewListModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-xs p-6 space-y-4">
-            <h3 className="font-serif text-lg font-black text-[#FAF5FF]">Nova Lista Temática</h3>
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-xs p-6 space-y-4">
+            <h3 className="font-editorial text-lg font-bold text-[#181715]">Nova Lista Temática</h3>
             <input
               type="text"
-              placeholder="ex: Favoritos BookTok"
+              placeholder="Nome da lista"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+              className="w-full px-3 py-2 rounded-md border text-xs"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowNewListModal(false)}
-                className="flex-1 py-2 rounded-xl bg-[#0E0918] text-xs"
+                className="flex-1 py-2 rounded-md border border-[#D8D1C5] text-xs"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => {
+                  triggerHaptic(12);
                   if (!newListName.trim()) return;
                   setAppState((prev) => ({
                     ...prev,
@@ -4385,7 +4719,7 @@ export default function App() {
                   setNewListName('');
                   setShowNewListModal(false);
                 }}
-                className="flex-1 py-2 rounded-xl bg-[#38BDF8] text-[#0E0918] font-black text-xs"
+                className="flex-1 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs"
               >
                 Criar
               </button>
@@ -4399,8 +4733,9 @@ export default function App() {
          ====================================================================== */}
       {selectedMemberProfile &&
         (() => {
-          const memberAvatar =
-            AVATARS.find((a) => a.id === selectedMemberProfile.avatarId) || AVATARS[0];
+          const memberBadge =
+            MONOGRAM_BADGES.find((a) => a.id === selectedMemberProfile.avatarId) ||
+            MONOGRAM_BADGES[0];
           const memberBooks = appState.books.filter(
             (b) => b.userId === selectedMemberProfile.id && !b.isPrivate
           );
@@ -4429,24 +4764,24 @@ export default function App() {
           );
 
           return (
-            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-              <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-2xl p-6 space-y-5 my-8 shadow-[0_0_40px_rgba(232,121,249,0.25)] max-h-[90vh] overflow-y-auto">
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+              <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-2xl p-6 space-y-5 my-8 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5">
                     <div
                       className={
-                        'w-14 h-14 rounded-2xl bg-gradient-to-br ' +
-                        memberAvatar.bg +
-                        ' flex items-center justify-center text-3xl shrink-0'
+                        'w-12 h-12 rounded-md ' +
+                        memberBadge.bg +
+                        ' flex items-center justify-center font-editorial text-xl font-bold shrink-0'
                       }
                     >
-                      {memberAvatar.emoji}
+                      {(selectedMemberProfile.name || 'G').charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-serif text-xl font-black text-[#FAF5FF]">
+                      <h3 className="font-editorial text-xl font-bold text-[#181715]">
                         {selectedMemberProfile.name}
                       </h3>
-                      <p className="font-mono text-xs text-[#E879F9]">
+                      <p className="font-mono text-xs text-[#1F4E3D]">
                         {selectedMemberProfile.handle}
                       </p>
                     </div>
@@ -4454,138 +4789,142 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedMemberProfile(null)}
-                    className="p-1 text-[#A78BFA]"
+                    className="p-1 text-[#57524A]"
                   >
                     <XCircle className="w-5 h-5" />
                   </button>
                 </div>
 
-                <p className="text-xs text-[#C4B5FD]">{selectedMemberProfile.bio}</p>
+                {selectedMemberProfile.bio && (
+                  <p className="text-xs text-[#57524A]">{selectedMemberProfile.bio}</p>
+                )}
 
                 {(selectedMemberProfile.instagramHandle ||
                   selectedMemberProfile.tiktokHandle ||
                   selectedMemberProfile.youtubeHandle) && (
-                  <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[#38BDF8]">
+                  <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[#1F4E3D]">
                     {selectedMemberProfile.instagramHandle && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
-                        📸 {selectedMemberProfile.instagramHandle}
+                      <span className="px-2.5 py-1 rounded-sm bg-[#FBF9F5] border border-[#E5DFD3]">
+                        Instagram: {selectedMemberProfile.instagramHandle}
                       </span>
                     )}
                     {selectedMemberProfile.tiktokHandle && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
-                        🎵 {selectedMemberProfile.tiktokHandle}
+                      <span className="px-2.5 py-1 rounded-sm bg-[#FBF9F5] border border-[#E5DFD3]">
+                        TikTok: {selectedMemberProfile.tiktokHandle}
                       </span>
                     )}
                     {selectedMemberProfile.youtubeHandle && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0E0918] border border-[#2D1D49]">
-                        ▶️ {selectedMemberProfile.youtubeHandle}
+                      <span className="px-2.5 py-1 rounded-sm bg-[#FBF9F5] border border-[#E5DFD3]">
+                        YouTube: {selectedMemberProfile.youtubeHandle}
                       </span>
                     )}
                   </div>
                 )}
 
                 <div className="grid grid-cols-3 gap-2 font-mono text-center">
-                  <div className="bg-[#0E0918] border border-[#2D1D49] p-3 rounded-2xl">
-                    <span className="block text-base font-black text-[#FAF5FF]">
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3 rounded-md">
+                    <span className="block text-base font-bold text-[#181715]">
                       {memberReadCount}
                     </span>
-                    <span className="text-[10px] text-[#A78BFA]">{t.booksRead}</span>
+                    <span className="text-[10px] text-[#57524A]">{t.booksRead}</span>
                   </div>
-                  <div className="bg-[#0E0918] border border-[#2D1D49] p-3 rounded-2xl">
-                    <span className="block text-base font-black text-[#FAF5FF]">
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3 rounded-md">
+                    <span className="block text-base font-bold text-[#181715]">
                       {memberPagesCount}
                     </span>
-                    <span className="text-[10px] text-[#A78BFA]">{t.pagesRead}</span>
+                    <span className="text-[10px] text-[#57524A]">{t.pagesRead}</span>
                   </div>
-                  <div className="bg-[#0E0918] border border-[#2D1D49] p-3 rounded-2xl">
-                    <span className="block text-base font-black text-[#EC4899]">
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] p-3 rounded-md">
+                    <span className="block text-base font-bold text-[#9E472A]">
                       {(selectedMemberProfile.readingDays || []).length}d
                     </span>
-                    <span className="text-[10px] text-[#A78BFA]">Streak</span>
+                    <span className="text-[10px] text-[#57524A]">Dias</span>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="font-mono text-[10px] uppercase text-[#E879F9] font-bold">
-                    📚 {lang === 'en' ? 'Public Bookshelf' : 'Estante Pública'} ({memberBooks.length})
+                  <h4 className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                    {lang === 'en' ? 'Public Bookshelf' : 'Estante Pública'} ({memberBooks.length})
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-                    {memberBooks.map((b) => (
-                      <div
-                        key={b.id}
-                        className="p-2.5 rounded-xl bg-[#0E0918] border border-[#2D1D49] flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <RetroBookCover
-                            title={b.title}
-                            author={b.author}
-                            coverUrl={b.coverUrl}
-                            paletteIndex={b.paletteIndex}
-                            size="xs"
-                          />
-                          <div className="min-w-0">
-                            <p className="font-serif text-xs font-bold text-[#FAF5FF] truncate">
-                              {b.title}
-                            </p>
-                            <p className="text-[10px] text-[#A78BFA] truncate">{b.author}</p>
+                  {memberBooks.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                      {memberBooks.map((b) => (
+                        <div
+                          key={b.id}
+                          className="p-2.5 rounded-md bg-[#FBF9F5] border border-[#E5DFD3] flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <EditorialBookCover
+                              title={b.title}
+                              author={b.author}
+                              paletteIndex={b.paletteIndex}
+                              size="xs"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-editorial text-xs font-bold text-[#181715] truncate">
+                                {b.title}
+                              </p>
+                              <p className="text-[10px] text-[#57524A] truncate">{b.author}</p>
+                            </div>
                           </div>
+                          <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-white border border-[#E5DFD3] text-[#1F4E3D] uppercase shrink-0">
+                            {b.status}
+                          </span>
                         </div>
-                        <span className="font-mono text-[9px] px-2 py-0.5 rounded-md bg-[#181028] text-[#E879F9] uppercase shrink-0">
-                          {b.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#787166]">Sem livros públicos registados.</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3 space-y-1.5">
-                    <h4 className="font-mono text-[10px] uppercase text-[#38BDF8] font-bold">
-                      📖 Buddy Reads ({memberBuddyReads.length})
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-3 space-y-1.5">
+                    <h4 className="font-mono text-[10px] uppercase text-[#1F4E3D] font-semibold">
+                      Buddy Reads ({memberBuddyReads.length})
                     </h4>
                     {memberBuddyReads.length > 0 ? (
                       memberBuddyReads.map((br) => (
-                        <p key={br.id} className="text-xs text-[#FAF5FF] truncate">
-                          • {br.bookTitle}
+                        <p key={br.id} className="text-xs text-[#181715] truncate">
+                          {br.bookTitle}
                         </p>
                       ))
                     ) : (
-                      <p className="text-[11px] text-[#A78BFA]">Sem Buddy Reads ativos.</p>
+                      <p className="text-[11px] text-[#787166]">Sem Buddy Reads ativos.</p>
                     )}
                   </div>
 
-                  <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3 space-y-1.5">
-                    <h4 className="font-mono text-[10px] uppercase text-[#F472B6] font-bold">
-                      🏛️ Clubes de Leitura ({memberClubs.length})
+                  <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-3 space-y-1.5">
+                    <h4 className="font-mono text-[10px] uppercase text-[#9E472A] font-semibold">
+                      Clubes de Leitura ({memberClubs.length})
                     </h4>
                     {memberClubs.length > 0 ? (
                       memberClubs.map((c) => (
-                        <p key={c.id} className="text-xs text-[#FAF5FF] truncate">
-                          • {c.name} ({c.currentBookTitle})
+                        <p key={c.id} className="text-xs text-[#181715] truncate">
+                          {c.name} ({c.currentBookTitle})
                         </p>
                       ))
                     ) : (
-                      <p className="text-[11px] text-[#A78BFA]">Ainda não participa em clubes.</p>
+                      <p className="text-[11px] text-[#787166]">Ainda não participa em clubes.</p>
                     )}
                   </div>
                 </div>
 
-                <div className="bg-[#0E0918] border border-[#2D1D49] rounded-2xl p-3 space-y-1.5">
-                  <h4 className="font-mono text-[10px] uppercase text-[#E879F9] font-bold">
-                    💬{' '}
+                <div className="bg-[#FBF9F5] border border-[#E5DFD3] rounded-md p-3 space-y-1.5">
+                  <h4 className="font-mono text-[10px] uppercase text-[#57524A] font-semibold">
                     {lang === 'en'
                       ? 'Comments on Reading Updates'
                       : 'Comentários nas Atualizações de Leitura'}
                   </h4>
                   {memberFeedComments.length > 0 ? (
                     memberFeedComments.map((cm) => (
-                      <p key={cm.id} className="text-xs text-[#C4B5FD]">
-                        <strong className="text-[#FAF5FF]">[{cm.bookTitle}]</strong> "{cm.text}"
+                      <p key={cm.id} className="text-xs text-[#3F3C36]">
+                        <strong>[{cm.bookTitle}]</strong> "{cm.text}"
                       </p>
                     ))
                   ) : (
-                    <p className="text-[11px] text-[#A78BFA]">
-                      Ainda sem comentários no feed do clube.
+                    <p className="text-[11px] text-[#787166]">
+                      Ainda sem comentários na atividade do clube.
                     </p>
                   )}
                 </div>
@@ -4594,19 +4933,18 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
+                      triggerHaptic(12);
                       const target = selectedMemberProfile;
                       setSelectedMemberProfile(null);
                       setNewBuddyForm({
                         bookTitle: '',
                         bookAuthor: '',
-                        coverUrl: '',
                         invitedHandle: target.handle
                       });
                       setShowCreateBuddyModal(true);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                    className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
                   >
-                    📖{' '}
                     {lang === 'en'
                       ? 'Start Buddy Read with ' + selectedMemberProfile.handle
                       : 'Convidar ' + selectedMemberProfile.handle + ' para Buddy Read'}
@@ -4621,16 +4959,16 @@ export default function App() {
           MODAL: CRIAR NOVO BUDDY READ (APENAS LIVROS EM COMUM NA ESTANTE "A LER")
          ====================================================================== */}
       {showCreateBuddyModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {lang === 'en' ? 'Create New Buddy Read' : 'Criar Novo Buddy Read'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCreateBuddyModal(false)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -4639,6 +4977,7 @@ export default function App() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                triggerHaptic(15);
                 if (!newBuddyForm.bookTitle.trim()) {
                   showNotification(
                     lang === 'en'
@@ -4654,20 +4993,15 @@ export default function App() {
                   invitedHandle: formatSocialHandle(newBuddyForm.invitedHandle),
                   bookTitle: newBuddyForm.bookTitle.trim(),
                   bookAuthor: newBuddyForm.bookAuthor.trim() || 'Autor(a)',
-                  coverUrl: newBuddyForm.coverUrl.trim(),
-                  affiliateUrl: '',
-                  affiliateStore: '',
                   comments: [
                     {
                       id: 'brc-' + Date.now(),
                       userName: currentUser.name,
                       page: 1,
                       text: newBuddyForm.invitedHandle
-                        ? 'Sala criada com ' +
-                          formatSocialHandle(newBuddyForm.invitedHandle) +
-                          '! Vamos ler juntos ✨'
-                        : 'Sala aberta para leitura conjunta! Comentem indicando a página 📖',
-                      createdAt: 'Agora mesmo'
+                        ? 'Sala criada com ' + formatSocialHandle(newBuddyForm.invitedHandle) + '.'
+                        : 'Sala aberta para leitura conjunta.',
+                      createdAt: new Date().toLocaleDateString('pt-PT')
                     }
                   ]
                 };
@@ -4677,22 +5011,20 @@ export default function App() {
                 }));
                 setShowCreateBuddyModal(false);
                 showNotification(
-                  lang === 'en'
-                    ? 'Buddy Read created!'
-                    : 'Sala de Buddy Read criada com sucesso! 💜'
+                  lang === 'en' ? 'Buddy Read created.' : 'Sala de Buddy Read criada.'
                 );
               }}
               className="space-y-3"
             >
               <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                <label className="block font-mono text-[10px] text-[#57524A] mb-1">
                   {lang === 'en'
                     ? 'Friend @handle (optional filter)'
                     : 'Convidar amigo pelo @ (opcional)'}
                 </label>
                 <input
                   type="text"
-                  placeholder="ex: @clarapaginas"
+                  placeholder="@handle"
                   value={newBuddyForm.invitedHandle}
                   onChange={(e) =>
                     setNewBuddyForm({
@@ -4701,12 +5033,12 @@ export default function App() {
                       bookTitle: ''
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] font-mono text-xs text-[#E879F9]"
+                  className="w-full px-3 py-2 rounded-md border font-mono text-xs"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block font-mono text-[10px] text-[#38BDF8] font-bold">
+                <label className="block font-mono text-[10px] text-[#1F4E3D] font-semibold">
                   {lang === 'en'
                     ? 'Shared Books on "Reading" Shelf'
                     : 'Livros em Comum na Estante "A Ler"'}
@@ -4720,44 +5052,45 @@ export default function App() {
                         <button
                           key={sb.id}
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            triggerHaptic(10);
                             setNewBuddyForm({
                               ...newBuddyForm,
                               bookTitle: sb.title,
-                              bookAuthor: sb.author,
-                              coverUrl: sb.coverUrl || ''
-                            })
-                          }
+                              bookAuthor: sb.author
+                            });
+                          }}
                           className={
-                            'w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition-all ' +
+                            'w-full p-2.5 rounded-md border flex items-center gap-3 text-left transition-colors ' +
                             (selected
-                              ? 'bg-[#24163D] border-[#E879F9]'
-                              : 'bg-[#0E0918] border-[#2D1D49] hover:border-[#3B265E]')
+                              ? 'bg-[#F3EFE6] border-[#1F4E3D]'
+                              : 'bg-[#FBF9F5] border-[#E5DFD3] hover:border-[#1F4E3D]')
                           }
                         >
-                          <RetroBookCover
+                          <EditorialBookCover
                             title={sb.title}
                             author={sb.author}
-                            coverUrl={sb.coverUrl}
                             paletteIndex={sb.paletteIndex}
                             size="xs"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="font-serif text-xs font-black text-[#FAF5FF] truncate">
+                            <p className="font-editorial text-xs font-bold text-[#181715] truncate">
                               {sb.title}
                             </p>
-                            <p className="text-[10px] text-[#A78BFA] truncate">{sb.author}</p>
+                            <p className="text-[10px] text-[#57524A] truncate">{sb.author}</p>
                           </div>
-                          {selected && <span className="text-xs text-[#E879F9] font-bold">✓</span>}
+                          {selected && (
+                            <span className="font-mono text-xs text-[#1F4E3D] font-bold">OK</span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="p-3 rounded-2xl bg-[#0E0918] border border-[#EC4899]/40 text-xs text-[#F472B6]">
+                  <div className="p-3 rounded-md bg-[#FBF9F5] border border-[#9E472A]/40 text-xs text-[#9E472A]">
                     {lang === 'en'
-                      ? 'No books in common on the "Reading" shelf yet. Both readers must mark the book as "Reading" first!'
-                      : 'Ainda não têm nenhum livro em comum na estante "A Ler". Ambos os leitores precisam de ter o mesmo livro marcado como "A Ler"!'}
+                      ? 'No books in common on the "Reading" shelf yet. Both readers must mark the book as "Reading" first.'
+                      : 'Ainda não têm nenhum livro em comum na estante "A Ler". Ambos os leitores precisam de ter o mesmo livro marcado como "A Ler".'}
                   </div>
                 )}
               </div>
@@ -4765,7 +5098,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={sharedReadingBooksForBuddy.length === 0}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] disabled:opacity-40 text-white font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-md bg-[#1F4E3D] disabled:opacity-40 text-[#FBF9F5] font-semibold text-xs uppercase"
               >
                 {lang === 'en' ? 'Open Buddy Read Room' : 'Abrir Sala de Buddy Read'}
               </button>
@@ -4775,13 +5108,13 @@ export default function App() {
       )}
 
       {/* ======================================================================
-          MODAL: CRIAR / GERIR CLUBE DE LEITURA (ESTILO FABLE)
+          MODAL: CRIAR / GERIR CLUBE DE LEITURA
          ====================================================================== */}
       {(showCreateClubModal || editingClubModal) && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {editingClubModal
                   ? lang === 'en'
                     ? 'Manage Reading Club'
@@ -4796,7 +5129,7 @@ export default function App() {
                   setShowCreateClubModal(false);
                   setEditingClubModal(null);
                 }}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -4805,6 +5138,7 @@ export default function App() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                triggerHaptic(15);
                 if (editingClubModal) {
                   setAppState((prev) => ({
                     ...prev,
@@ -4814,7 +5148,7 @@ export default function App() {
                   }));
                   setEditingClubModal(null);
                   showNotification(
-                    lang === 'en' ? 'Club updated!' : 'Clube de leitura atualizado!'
+                    lang === 'en' ? 'Club updated.' : 'Clube de leitura atualizado.'
                   );
                 } else {
                   if (!newClubForm.name.trim() || !newClubForm.currentBookTitle.trim()) return;
@@ -4827,7 +5161,6 @@ export default function App() {
                     description: newClubForm.description.trim(),
                     currentBookTitle: newClubForm.currentBookTitle.trim(),
                     currentBookAuthor: newClubForm.currentBookAuthor.trim() || 'Autor(a)',
-                    currentBookCover: newClubForm.currentBookCover.trim(),
                     readingGoal: newClubForm.readingGoal.trim(),
                     deadlineDate: newClubForm.deadlineDate,
                     members: [currentUser.handle],
@@ -4835,8 +5168,8 @@ export default function App() {
                       {
                         id: 'cd-' + Date.now(),
                         userName: currentUser.name,
-                        text: 'Clube criado! Leitura atual: ' + newClubForm.currentBookTitle + ' ✨',
-                        createdAt: 'Agora'
+                        text: 'Clube criado. Leitura atual: ' + newClubForm.currentBookTitle + '.',
+                        createdAt: new Date().toLocaleDateString('pt-PT')
                       }
                     ]
                   };
@@ -4846,7 +5179,7 @@ export default function App() {
                   }));
                   setShowCreateClubModal(false);
                   showNotification(
-                    lang === 'en' ? 'Reading club created!' : 'Clube de leitura criado! 🏛️'
+                    lang === 'en' ? 'Reading club created.' : 'Clube de leitura criado.'
                   );
                 }
               }}
@@ -4862,18 +5195,18 @@ export default function App() {
                     ? setEditingClubModal({ ...editingClubModal, name: e.target.value })
                     : setNewClubForm({ ...newClubForm, name: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <textarea
                 rows="2"
-                placeholder={lang === 'en' ? 'Club Description' : 'Descrição / Tema do Clube'}
+                placeholder={lang === 'en' ? 'Club Description' : 'Descrição do Clube'}
                 value={editingClubModal ? editingClubModal.description : newClubForm.description}
                 onChange={(e) =>
                   editingClubModal
                     ? setEditingClubModal({ ...editingClubModal, description: e.target.value })
                     : setNewClubForm({ ...newClubForm, description: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
@@ -4893,7 +5226,7 @@ export default function App() {
                         })
                       : setNewClubForm({ ...newClubForm, currentBookTitle: e.target.value })
                   }
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
                 <input
                   type="text"
@@ -4911,14 +5244,14 @@ export default function App() {
                         })
                       : setNewClubForm({ ...newClubForm, currentBookAuthor: e.target.value })
                   }
-                  className="px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="px-3 py-2 rounded-md border text-xs"
                 />
               </div>
               <input
                 type="text"
                 placeholder={
                   lang === 'en'
-                    ? 'Reading Goal (e.g. Read Chapters 1-10)'
+                    ? 'Reading Goal (e.g. Chapters 1 to 10)'
                     : 'Meta de Leitura (ex: Ler até ao Cap. 12)'
                 }
                 value={editingClubModal ? editingClubModal.readingGoal : newClubForm.readingGoal}
@@ -4927,10 +5260,10 @@ export default function App() {
                     ? setEditingClubModal({ ...editingClubModal, readingGoal: e.target.value })
                     : setNewClubForm({ ...newClubForm, readingGoal: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <div>
-                <label className="block font-mono text-[10px] text-[#A78BFA] mb-1">
+                <label className="block font-mono text-[10px] text-[#57524A] mb-1">
                   {lang === 'en' ? 'Reading Deadline Date' : 'Data Limite de Leitura'}
                 </label>
                 <input
@@ -4943,12 +5276,12 @@ export default function App() {
                       ? setEditingClubModal({ ...editingClubModal, deadlineDate: e.target.value })
                       : setNewClubForm({ ...newClubForm, deadlineDate: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                  className="w-full px-3 py-2 rounded-md border text-xs"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
               >
                 {editingClubModal
                   ? lang === 'en'
@@ -4964,72 +5297,93 @@ export default function App() {
       )}
 
       {/* ======================================================================
-          MODAL: NOVO LINK DE AFILIADA (COM PESQUISA GOOGLE BOOKS + OPEN LIBRARY)
+          MODAL: NOVO LINK DE AFILIADA (PESQUISA OPEN LIBRARY + GOOGLE + APPLE)
          ====================================================================== */}
       {showAddAffiliateModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {lang === 'en' ? 'Add Affiliate Book Link' : 'Novo Link de Afiliada'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddAffiliateModal(false)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-2 bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49]">
+            <div className="space-y-2 bg-[#FBF9F5] p-3 rounded-md border border-[#E5DFD3]">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={affiliateCatalogQuery}
                   onChange={(e) => setAffiliateCatalogQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSearchCatalogBooks(affiliateCatalogQuery, 'affiliate');
+                    }
+                  }}
                   placeholder={t.searchCatalogPlaceholder}
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#181028] border border-[#3B265E] text-xs text-[#FAF5FF]"
+                  className="flex-1 px-3 py-2 rounded-md border text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => handleSearchCatalogBooks(affiliateCatalogQuery, 'affiliate')}
-                  className="px-3 py-2 rounded-xl bg-[#A855F7] text-white text-xs font-bold"
+                  className="px-3 py-2 rounded-md bg-[#1F4E3D] text-[#FBF9F5] text-xs font-semibold"
                 >
                   {isSearchingAffiliateCatalog ? t.searching : t.searchBtn}
                 </button>
               </div>
-              {affiliateCatalogResults.length > 0 && (
-                <div className="space-y-1.5 max-h-36 overflow-y-auto pt-1">
+              {affiliateCatalogResults.length > 0 ? (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pt-1">
                   {affiliateCatalogResults.map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        triggerHaptic(10);
                         setNewAffiliateForm((prev) => ({
                           ...prev,
                           title: item.title,
-                          author: item.author,
-                          coverUrl: item.coverUrl || prev.coverUrl
-                        }))
-                      }
-                      className="w-full text-left p-2 rounded-xl bg-[#181028] hover:bg-[#24163D] flex items-center justify-between gap-2 text-xs"
+                          author: item.author
+                        }));
+                        showNotification(
+                          lang === 'en'
+                            ? 'Book details filled.'
+                            : 'Dados preenchidos: ' + item.title
+                        );
+                      }}
+                      className="w-full text-left p-2 rounded-md bg-white hover:bg-[#F3EFE6] border border-[#E5DFD3] flex items-center justify-between gap-2 text-xs"
                     >
-                      <span className="font-bold truncate">
-                        {item.title} — <span className="text-[#A78BFA]">{item.author}</span>
+                      <span className="font-semibold truncate">
+                        {item.title} ({item.author})
                       </span>
-                      <span className="font-mono text-[9px] text-[#38BDF8] shrink-0">
+                      <span className="font-mono text-[9px] text-[#1F4E3D] shrink-0">
                         {item.source}
                       </span>
                     </button>
                   ))}
                 </div>
+              ) : (
+                affiliateSearchAttempted &&
+                !isSearchingAffiliateCatalog && (
+                  <p className="text-[11px] text-[#57524A] pt-1">
+                    {lang === 'en'
+                      ? 'No results found. Enter the title and author below.'
+                      : 'Nenhum resultado encontrado. Escreve o título e autor diretamente abaixo.'}
+                  </p>
+                )
               )}
             </div>
 
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                triggerHaptic(15);
                 if (
                   !currentUser ||
                   !newAffiliateForm.title.trim() ||
@@ -5042,7 +5396,6 @@ export default function App() {
                   creatorName: currentUser.name,
                   title: newAffiliateForm.title.trim(),
                   author: newAffiliateForm.author.trim() || 'Autor(a)',
-                  coverUrl: newAffiliateForm.coverUrl.trim(),
                   curatorNote: newAffiliateForm.curatorNote.trim(),
                   affiliateUrl: newAffiliateForm.affiliateUrl.trim(),
                   affiliateStore: newAffiliateForm.affiliateStore || 'Comprar Livro',
@@ -5056,14 +5409,13 @@ export default function App() {
                 setNewAffiliateForm({
                   title: '',
                   author: '',
-                  coverUrl: '',
                   curatorNote: '',
                   affiliateUrl: '',
                   affiliateStore: 'Comprar na Wook',
                   featuredTag: 'Recomendação'
                 });
                 showNotification(
-                  lang === 'en' ? 'Affiliate link added!' : 'Link de afiliada publicado! ✨'
+                  lang === 'en' ? 'Affiliate link added.' : 'Link de afiliada publicado.'
                 );
               }}
               className="space-y-3"
@@ -5076,7 +5428,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, title: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <input
                 type="text"
@@ -5085,7 +5437,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, author: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <input
                 type="url"
@@ -5095,7 +5447,7 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, affiliateUrl: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <input
                 type="text"
@@ -5104,20 +5456,20 @@ export default function App() {
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, affiliateStore: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <textarea
                 rows="2"
-                placeholder="Porque recomendas este livro?"
+                placeholder="Nota de recomendação"
                 value={newAffiliateForm.curatorNote}
                 onChange={(e) =>
                   setNewAffiliateForm({ ...newAffiliateForm, curatorNote: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#0E0918] border border-[#3B265E] text-xs"
+                className="w-full px-3 py-2 rounded-md border text-xs"
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase"
+                className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase"
               >
                 Publicar na Livraria
               </button>
@@ -5127,19 +5479,19 @@ export default function App() {
       )}
 
       {/* ======================================================================
-          MODAL: CARTÃO STORIES / WRAPPED PNG
+          MODAL: CARTÃO DE PARTILHA PNG
          ====================================================================== */}
       {socialCardModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                Estúdio Stories / TikTok (PNG)
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
+                Cartão de Partilha (PNG)
               </h3>
               <button
                 type="button"
                 onClick={() => setSocialCardModal(null)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -5147,19 +5499,22 @@ export default function App() {
 
             <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
               {[
-                { id: 'neon80s', label: '💜 Roxo Neon' },
-                { id: 'cyberBlue', label: '💎 Cyber Blue' },
-                { id: 'amberRetro', label: '📼 Retro 70s' }
+                { id: 'paperLight', label: 'Papel Claro' },
+                { id: 'terracottaWarm', label: 'Areia Quente' },
+                { id: 'forestDark', label: 'Verde Escuro' }
               ].map((th) => (
                 <button
                   key={th.id}
                   type="button"
-                  onClick={() => setCardTheme(th.id)}
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setCardTheme(th.id);
+                  }}
                   className={
-                    'py-2 rounded-xl border font-bold ' +
+                    'py-2 rounded-md border font-semibold ' +
                     (cardTheme === th.id
-                      ? 'bg-[#24163D] border-[#E879F9] text-[#FAF5FF]'
-                      : 'bg-[#0E0918] border-[#2D1D49] text-[#A78BFA]')
+                      ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FBF9F5]'
+                      : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#57524A]')
                   }
                 >
                   {th.label}
@@ -5170,38 +5525,44 @@ export default function App() {
             <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
               <button
                 type="button"
-                onClick={() => setCardFormat('story')}
+                onClick={() => {
+                  triggerHaptic(8);
+                  setCardFormat('story');
+                }}
                 className={
-                  'py-1.5 rounded-xl border ' +
+                  'py-1.5 rounded-md border ' +
                   (cardFormat === 'story'
-                    ? 'bg-[#E879F9] text-[#0E0918] font-bold'
-                    : 'bg-[#0E0918] border-[#2D1D49] text-[#C4B5FD]')
+                    ? 'bg-[#1F4E3D] text-[#FBF9F5] font-semibold'
+                    : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#57524A]')
                 }
               >
-                Story / TikTok (9:16)
+                Vertical (9:16)
               </button>
               <button
                 type="button"
-                onClick={() => setCardFormat('post')}
+                onClick={() => {
+                  triggerHaptic(8);
+                  setCardFormat('post');
+                }}
                 className={
-                  'py-1.5 rounded-xl border ' +
+                  'py-1.5 rounded-md border ' +
                   (cardFormat === 'post'
-                    ? 'bg-[#E879F9] text-[#0E0918] font-bold'
-                    : 'bg-[#0E0918] border-[#2D1D49] text-[#C4B5FD]')
+                    ? 'bg-[#1F4E3D] text-[#FBF9F5] font-semibold'
+                    : 'bg-[#FBF9F5] border-[#E5DFD3] text-[#57524A]')
                 }
               >
-                Feed (4:5)
+                Publicação (4:5)
               </button>
             </div>
 
-            <div className="flex justify-center bg-[#0E0918] p-3 rounded-2xl border border-[#2D1D49]">
-              <canvas ref={canvasRef} className="max-h-72 w-auto rounded-xl" />
+            <div className="flex justify-center bg-[#FBF9F5] p-3 rounded-md border border-[#E5DFD3]">
+              <canvas ref={canvasRef} className="max-h-72 w-auto border border-[#D8D1C5]" />
             </div>
 
             <button
               type="button"
               onClick={handleDownloadSocialCard}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white font-black text-xs uppercase flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-md bg-[#1F4E3D] text-[#FBF9F5] font-semibold text-xs uppercase flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4" />
               {lang === 'en' ? 'Download PNG' : 'Descarregar PNG'}
@@ -5214,32 +5575,29 @@ export default function App() {
           MODAL: INSTALAR APP NO TELEMÓVEL
          ====================================================================== */}
       {showInstallMobileModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181028] border border-[#E879F9]/50 rounded-3xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D1C5] rounded-md w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-black text-[#FAF5FF]">
-                📱{' '}
+              <h3 className="font-editorial text-lg font-bold text-[#181715]">
                 {lang === 'en' ? 'Install GroovyReads on Mobile' : 'Instalar App no Telemóvel'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowInstallMobileModal(false)}
-                className="p-1 text-[#A78BFA]"
+                className="p-1 text-[#57524A]"
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
-            <div className="space-y-3 text-xs text-[#C4B5FD]">
-              <div className="p-3 rounded-2xl bg-[#0E0918] border border-[#2D1D49]">
-                <strong className="text-[#E879F9] block mb-1">🍎 iPhone (Safari):</strong>
-                Toca no ícone <strong>Partilhar</strong> (quadrado com seta para cima) e escolhe{' '}
-                <strong>"Adicionar ao Ecrã Principal"</strong>.
+            <div className="space-y-3 text-xs text-[#3F3C36]">
+              <div className="p-3 rounded-md bg-[#FBF9F5] border border-[#E5DFD3]">
+                <strong className="text-[#1F4E3D] block mb-1">iOS (Safari):</strong>
+                Toca no botão Partilhar e seleciona <strong>Adicionar ao Ecrã Principal</strong>.
               </div>
-              <div className="p-3 rounded-2xl bg-[#0E0918] border border-[#2D1D49]">
-                <strong className="text-[#38BDF8] block mb-1">🤖 Android (Chrome):</strong>
-                Toca nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolhe{' '}
-                <strong>"Instalar aplicação"</strong> ou{' '}
-                <strong>"Adicionar ao ecrã principal"</strong>.
+              <div className="p-3 rounded-md bg-[#FBF9F5] border border-[#E5DFD3]">
+                <strong className="text-[#1F4E3D] block mb-1">Android (Chrome):</strong>
+                Toca no menu do navegador e seleciona <strong>Instalar aplicação</strong> ou{' '}
+                <strong>Adicionar ao ecrã principal</strong>.
               </div>
             </div>
           </div>
